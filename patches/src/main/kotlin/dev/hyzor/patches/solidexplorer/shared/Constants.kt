@@ -15,13 +15,6 @@ object Constants {
     const val LICENSE_STATE = "Lpl/solidexplorer/licensing/LicenseState;"
 
     /**
-     * `SELicenseManager.Product` — one à-la-carte Play Billing product (the individual colour
-     * schemes). Its `isPurchased()` reads the billing-derived `mIsPurchased` field, *not* the
-     * licence record, so forging the record alone does not make these products owned.
-     */
-    const val LICENSE_PRODUCT = "Lpl/solidexplorer/licensing/SELicenseManager\$Product;"
-
-    /**
      * Solid Explorer's `Application` subclass. It owns the analytics/Crashlytics switch
      * (`setAnalyticsEnabled`), which is also the consent toggle the app's own onboarding calls.
      */
@@ -31,14 +24,20 @@ object Constants {
         name = "Solid Explorer",
         packageName = "pl.solidexplorer2",
 
-        // The tested artifact is the 3.6.6 APKM from APKMirror (base.apk + arm64-v8a,
-        // armeabi-v7a, x86 and x86_64 splits, versionCode 306061). All of the patched code
+        // The tested artifact is the 3.6.5 APKM from APKMirror (base.apk + arm64-v8a,
+        // armeabi-v7a, x86 and x86_64 splits, versionCode 306051). All of the patched code
         // lives in base.apk; the splits only carry native libraries.
+        //
+        // 3.6.6 is deliberately not a target: it added a `resolvesIcons()` filter and an
+        // icon-pack licence proxy that hide the Pro icon sets when the licence reports Pro but
+        // the Pro icon packs cannot be resolved (the patched build loses Paper, Shadow Squares
+        // and Shadow Circles where stock 3.6.6 lists all eight). Re-derive the icon-pack and
+        // billing behaviour before adding it.
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x039BE5,
 
         targets = listOf(
-            AppTarget(version = "3.6.6", versionCode = 306061),
+            AppTarget(version = "3.6.5", versionCode = 306051),
         ),
     )
 }

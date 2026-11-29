@@ -1,27 +1,43 @@
 # Solid Explorer
 
-Package `pl.solidexplorer2`, supported target `3.6.6` (versionCode `306061`, APKM).
+Package `pl.solidexplorer2`, supported target `3.6.5` (versionCode `306051`, APKM).
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/`](../../patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/).
 
 | Patch | Default | What it does |
 |---|---|---|
-| Enable Pro | on | Reports the free licence as Pro and makes the à-la-carte colour schemes owned, so the Pro features unlock and the ads are gone. |
+| Enable Pro | on | Reports the free licence as Pro, so the Pro features unlock and the ads are gone. |
 | Disable telemetry | on | Forces the app's analytics switch off and pins the Firebase/Google Analytics collection flags in the manifest. |
 
 ## Port notes
 
 "Enable Pro" is a port of the Solid Explorer 3.6.1 patch in
-[hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches). The licence-state
-condition, the à-la-carte product hook and "Disable telemetry" are adapted from
+[hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches). The `isPro()` condition
+and "Disable telemetry" are adapted from
 [BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra),
 both GPLv3.
 
-The licensing code did not change between 3.6.1 and 3.6.6: `LicenseDetails`, `LicenseState` and
-`adsEnabled()` are the same classes with the same shapes, and all four anchors resolve unchanged
-in 3.6.5 and 3.6.6. The tested artifact is the APKMirror 3.6.6 APKM (`base.apk` plus
-`arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64` splits, versionCode `306061`); 3.6.5 stays in
-`.tmp/` as the rollback build. All of the patched code is in `base.apk`; the splits only carry native libraries and
-are merged through unchanged.
+The tested artifact is the APKMirror 3.6.5 APKM (`base.apk` plus `arm64-v8a`, `armeabi-v7a`,
+`x86` and `x86_64` splits, versionCode `306051`). All of the patched code is in `base.apk`; the
+splits only carry native libraries.
+
+### Why 3.6.6 is not supported yet
+
+3.6.6 is *not* a target. Its changelog says "fixed license recognition issues", and it does
+change how paid content is resolved:
+
+- `IconSetsChooser` gained a `resolvesIcons(IconSetPlugin)` filter that calls
+  `getIcon(SEFile)` / `getIcon("text/*")` and drops an icon set whose plugin cannot resolve.
+- `pl.solidexplorer.plugins.iconpacks.IconPacksProxy` gained a licence check
+  (`checkLicenseAsync`, `LicenseDetails.isPro()`), i.e. the icon-pack delivery path now
+  consults the licence itself.
+
+With the licence reporting Pro, a patched 3.6.6 build loses the Pro icon sets: the emulator
+lists eight sets on **stock** 3.6.6 (Paper, Shadow Squares and Shadow Circles carrying the Pro
+badge) but only five on the patched build, and "Enable Pro" alone reproduces it. The app appears
+to treat "Pro" as "these sets are owned and must be resolvable", and hides them when the paid
+icon-pack payload is not installed. The colour-scheme list also hangs on 3.6.6, though that
+screen cannot be judged on the emulator (see below). Porting 3.6.6 properly means re-deriving
+the icon-pack and billing behaviour first, not just bumping the target.
 
 ## How the app decides you are Pro
 
@@ -53,18 +69,10 @@ Everything else reads that record:
 `LicenseCache` and from Play Billing reconciliation, and every one of those paths funnels
 through the single `LicenseDetails.<init>`.
 
-The individual colour schemes are **not** part of the record. They are à-la-carte Play Billing
-products: `SELicenseManager.Product.isPurchased()` returns the billing-derived `mIsPurchased`
-field (`PurchaseResult.b`, "this SKU is in the cached purchase list"), and `ColorSchemesAdapter`
-/ `ColorSchemeChooser` apply the scheme when it is true and open the purchase flow when it is
-not.
-
 ## Enable Pro
 
-Two hooks, both at the licensing layer.
-
-**1. The licence record.** At the end of `LicenseDetails.<init>`, if `isPro()` is false the
-state is rewritten to `PREMIUM_PRO`:
+At the end of `LicenseDetails.<init>`, if `isPro()` is false the state is rewritten to
+`PREMIUM_PRO`:
 
 ```smali
 invoke-virtual {p0}, LicenseDetails;->isPro()Z
@@ -80,17 +88,13 @@ Why `isPro()` rather than `adsEnabled()`, which the upstream 3.6.1 hook used: `a
 only true for `UNLICENSED`, so a record in `TRIAL`, `ERROR`, `UNKNOWN` or `CHECKING` was left
 locked. That matters on devices where the licence does not resolve — the app explicitly falls
 back to `ERROR` ("State unresolved after initialize — falling back to ERROR", and
-`LicenseManager` does the same when the billing client cannot be set up and the licence cache is
-empty), and `isStateResolved()` reports those states as unresolved. `isPro()` is "not already
+`LicensingManager` does the same when the billing client cannot be set up and the licence cache
+is empty), and `isStateResolved()` reports those states as unresolved. `isPro()` is "not already
 entitled", so it covers them, while `SUBSCRIBER` and `PREMIUM_PRO` are left alone and a real
 subscriber keeps the subscriber UI instead of being relabelled.
 
 Rewriting the field rather than the getters matters: `adsEnabled()` and `isPro()` compare the
 field directly, so patching `getState()` alone would leave the ads on.
-
-**2. The à-la-carte products.** `SELicenseManager.Product.isPurchased()` is forced to return
-`true`, so tapping a colour scheme applies it instead of opening its purchase dialog. This is
-independent of the licence record: without it, a "Pro" build still prompts to buy each scheme.
 
 The `LicenseState` field of `LicenseDetails` has a single-letter name (`a` in 3.6.5) that R8 is
 free to change, so the field is taken from the constructor's own `iput-object` rather than
@@ -99,9 +103,21 @@ also needs one free local register (it uses `v0`), so it checks the constructor'
 count before injecting — with no locals, `v0` would alias `p0` and the injected `move-result`
 would corrupt `this`, which would only fail as a runtime `VerifyError`.
 
-Only the state and the product ownership flag are forged. The product id, the trial dates and
-the rest of the record are what the app received, and nothing server-side changes; a purchase or
-a subscription the backend refuses is still refused.
+Only the state is forged: the product id, the trial dates and the rest of the record are what
+the app received, and nothing server-side changes.
+
+### Colour schemes (not patched)
+
+The individual colour schemes are **not** part of the licence record. They are à-la-carte Play
+Billing products: `SELicenseManager.Product.isPurchased()` returns the billing-derived
+`mIsPurchased` field, and `ColorSchemesAdapter` / `ColorSchemeChooser` apply a scheme when it
+is true and open the purchase flow when it is not.
+
+A hook forcing that getter to `true` was tried and dropped: on 3.6.5 the scheme list needs a
+working `queryProduct` call, which needs Play Billing, so the effect could not be observed here
+at all (and on a build without Play the list simply spins). With the scheme set being free /
+Pro-provided, forcing the flag had no visible effect either. It can be revisited once there is a
+device with working Play Billing to compare against.
 
 ## Disable telemetry
 
@@ -120,11 +136,11 @@ the caller set it.
 
 A second, internal `resourcePatch` pins the Firebase and Google Analytics collection flags in
 `AndroidManifest.xml`. The 3.6.5 manifest already ships
-`firebase_analytics_collection_enabled=false` and `firebase_crashlytics_collection_enabled=false`
-and the SDKs are initialised by Firebase's manifest registrars, so the runtime switch is the one
-that matters; the patch adds the rest of the canonical "off" keys
-(`firebase_analytics_collection_deactivated`, the performance and in-app-messaging flags and the
-Google Analytics storage/ad-id flags) so a future build that starts reading them stays silent.
+`firebase_analytics_collection_enabled=false` and `firebase_crashlytics_collection_enabled=false`,
+so the runtime switch is the one that matters; the patch adds the rest of the canonical "off"
+keys (`firebase_analytics_collection_deactivated`, the performance and in-app-messaging flags
+and the Google Analytics storage/ad-id flags) so a future build that starts reading them stays
+silent.
 
 Firebase **Auth** is untouched: sign-in and the licence backend keep working, and the patch
 only silences reporting.
@@ -133,42 +149,33 @@ only silences reporting.
 
 Static checks:
 
-- `tools/verify_fingerprints.py` resolves all four anchors against the stock APKM:
-  `LicenseDetails.<init>` (five-argument), `LicenseDetails.isPro()`, `Product.isPurchased()` and
-  `SEApp.setAnalyticsEnabled(Z)`.
-- Morphe Desktop 2.4.0 applies the bundle to the stock 3.6.6 APKM with `--validate --exclusive`:
-  every fingerprint matches exactly once and only the three patched classes change (the record,
-  the product and `SEApp`).
-- The patched DEX was disassembled and the three injections checked: the `isPro()` guard in the
-  constructor, `const/4 v0, 0x1; return v0` in `isPurchased()`, and `const/4 p0, 0x0` at the head
-  of `setAnalyticsEnabled()`.
+- `tools/verify_fingerprints.py` resolves both anchors against the stock APKM:
+  `LicenseDetails.<init>` (five-argument) and `SEApp.setAnalyticsEnabled(Z)`.
+- Morphe Desktop 2.4.0 applies the bundle to the stock APKM with `--validate --exclusive`:
+  every fingerprint matches exactly once (the fingerprint's field filter pins the single
+  `iput-object` of the state field).
+- The patched DEX was disassembled: `if-nez` + `PREMIUM_PRO` before the constructor's
+  `return-void`, and `const/4 p0, 0x0` at the head of `setAnalyticsEnabled()`.
 - The patched manifest was decoded with `aapt2 dump xmltree`: all twelve collection keys are
   present exactly once, with the "off" values (`_deactivated=true`, everything else `false`).
 
-Device runs on an Android 16 x86_64 emulator (`sdk_gphone64_x86_64`, API 36). 3.6.5 was tested
-first (fresh install, onboarded), and 3.6.6 was installed over it with the same signing key, so
-the checks below were repeated with data intact:
+Device run on an Android 16 x86_64 emulator (`sdk_gphone64_x86_64`, API 36), patched 3.6.5
+installed fresh and onboarded:
 
 | Check | Result |
 |---|---|
-| Drawer header | **Pro** badge next to the app name (3.6.5 and 3.6.6) |
-| Settings → Icon set → **Paper** (a Pro set, 3.6.5) | applies (green check), no paywall |
-| Cold start / file browsing | works on both, no `FATAL EXCEPTION` in logcat |
+| Drawer header | **Pro** badge next to the app name |
+| Settings → Icon set | all eight sets listed, no Pro locks; **Paper** applies (green check) with no paywall |
+| Cold start / file browsing | works, no `FATAL EXCEPTION` in logcat |
 | Profile → Privacy options | the "Send usage statistics" switch is still shown (it is the preference), but the switch it drives is forced off |
 
 Not exercised:
 
-- **The Pro icon sets on 3.6.6.** 3.6.6 lists fewer icon sets than 3.6.5 and does not offer
-  "Paper" in the list at all on this emulator, so the Pro-set check above is a 3.6.5 result; the
-  3.6.6 evidence is the Pro badge (the same `isPro()` path) plus the disassembled hook. Whether
-  3.6.6 hides those sets behind a billing query could not be established without working Play
-  Billing.
-- **The colour schemes.** `ColorSchemesAdapter` needs `SELicenseManager.queryProduct`, which
-  needs Play Billing, and this emulator's Play Store rejects the app's billing client
-  ("In-app billing API version 3 is not supported on this device"), so the list never renders —
-  on the stock build as well. The hook is verified statically (above); the "Unable to restore
-  purchase" snackbar that appears on that screen comes from the same billing failure and is
-  present on stock too, not from this patch.
+- **The colour schemes.** The list needs `SELicenseManager.queryProduct`, which needs Play
+  Billing, and this emulator's Play Store rejects the app's billing client ("In-app billing API
+  version 3 is not supported on this device"), so it never renders — on the stock build as
+  well. The "Unable to restore purchase" snackbar on that screen comes from the same billing
+  failure and is present on stock too, not from these patches.
 - **Analytics actually stopping.** The switch is forced and the SDK flags are pinned, but the
   emulator has no working Play services, so no upload could be observed either way.
 - Folder encryption, backup sync and the paywall screens in general; the icon-set gate uses the

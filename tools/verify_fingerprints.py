@@ -165,7 +165,7 @@ TARGETS = {
         ("Lcom/spocky/projengmenu/PTApplication;", "d"):
             ("V", True, "Unlock Premium", "licence re-check writer"),
     },
-    # Solid Explorer 3.6.6 (unchanged from 3.6.5):
+    # Solid Explorer 3.6.5:
     #   LicenseDetails.<init>(LicenseState, String, Long, Long, String)V
     #                          the immutable licence record and the one place the state is
     #                          written; the patch rewrites it to PREMIUM_PRO when isPro() is
@@ -174,10 +174,6 @@ TARGETS = {
     #   LicenseDetails.isPro()Z
     #                          {SUBSCRIBER, PREMIUM_PRO}; the hook's condition and the same
     #                          predicate FeatureGate uses. Not obfuscated in 3.6.5.
-    #   SELicenseManager$Product.isPurchased()Z
-    #                          à-la-carte colour-scheme ownership from the billing cache, which
-    #                          the licence record does not influence. The class has one ()Z
-    #                          method; the patch pins the name and that shape.
     #   SEApp.setAnalyticsEnabled(Z)V
     #                          public static; writes analyticsEnabled and starts/stops the
     #                          tracker and crash service. The telemetry hook overwrites p0.
@@ -186,8 +182,6 @@ TARGETS = {
             ("V", True, "Enable Pro", "licence record; state field rewritten"),
         ("Lpl/solidexplorer/licensing/LicenseDetails;", "isPro"):
             ("Z", True, "Enable Pro", "hook condition (subscriber/trial/unresolved states)"),
-        ("Lpl/solidexplorer/licensing/SELicenseManager$Product;", "isPurchased"):
-            ("Z", True, "Enable Pro", "à-la-carte product ownership (colour schemes)"),
         ("Lpl/solidexplorer/SEApp;", "setAnalyticsEnabled"):
             ("V", True, "Disable telemetry", "analytics/Crashlytics switch forced off"),
     },
@@ -320,7 +314,6 @@ REQUIRED_PARAMS = {
             ],
         ],
         ("Lpl/solidexplorer/licensing/LicenseDetails;", "isPro"): [[]],
-        ("Lpl/solidexplorer/licensing/SELicenseManager$Product;", "isPurchased"): [[]],
         ("Lpl/solidexplorer/SEApp;", "setAnalyticsEnabled"): [["Z"]],
     },
     "nzb360": {
