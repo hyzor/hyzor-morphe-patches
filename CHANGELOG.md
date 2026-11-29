@@ -1,3 +1,9 @@
+## [1.12.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.0...v1.12.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* build the bundle download URL from github.com ([e09b7e2](https://github.com/hyzor/hyzor-morphe-patches/commit/e09b7e2d925b40f7b355cd0599d1374d0d530d11)), closes [#bundle](https://github.com/hyzor/hyzor-morphe-patches/issues/bundle)
+
 ## [1.12.1-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.1-dev.2...v1.12.1-dev.3) (2026-11-29)
 
 ## [1.12.1-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.1-dev.1...v1.12.1-dev.2) (2026-11-29)
