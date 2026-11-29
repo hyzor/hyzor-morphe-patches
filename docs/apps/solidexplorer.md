@@ -151,13 +151,18 @@ the checks below were repeated with data intact:
 
 | Check | Result |
 |---|---|
-| Drawer header | **Pro** badge next to the app name |
-| Settings → Icon set → **Paper** (a Pro set) | applies (green check), no paywall |
-| Cold start / file browsing | works, no `FATAL EXCEPTION` in logcat |
+| Drawer header | **Pro** badge next to the app name (3.6.5 and 3.6.6) |
+| Settings → Icon set → **Paper** (a Pro set, 3.6.5) | applies (green check), no paywall |
+| Cold start / file browsing | works on both, no `FATAL EXCEPTION` in logcat |
 | Profile → Privacy options | the "Send usage statistics" switch is still shown (it is the preference), but the switch it drives is forced off |
 
 Not exercised:
 
+- **The Pro icon sets on 3.6.6.** 3.6.6 lists fewer icon sets than 3.6.5 and does not offer
+  "Paper" in the list at all on this emulator, so the Pro-set check above is a 3.6.5 result; the
+  3.6.6 evidence is the Pro badge (the same `isPro()` path) plus the disassembled hook. Whether
+  3.6.6 hides those sets behind a billing query could not be established without working Play
+  Billing.
 - **The colour schemes.** `ColorSchemesAdapter` needs `SELicenseManager.queryProduct`, which
   needs Play Billing, and this emulator's Play Store rejects the app's billing client
   ("In-app billing API version 3 is not supported on this device"), so the list never renders —
