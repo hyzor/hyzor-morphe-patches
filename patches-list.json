@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.11.0-dev.2",
+  "version": "1.11.0-dev.3",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -304,6 +304,61 @@
                 "ARMEABI_V7A": 90200,
                 "X86_64": 90200,
                 "X86": 90200
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable tracking",
+      "description": "Stops Projectivy's analytics events, Firebase Performance configuration, advertising-ID lookup and the Firebase Installations and Crashlytics settings requests.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.spocky.projengmenu",
+          "name": "Projectivy Launcher",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F08029",
+          "signatures": null,
+          "formFactor": "TV",
+          "targets": [
+            {
+              "version": "4.74",
+              "versionCodes": {
+                "ARM64_V8A": 101,
+                "ARMEABI_V7A": 101,
+                "X86_64": 101,
+                "X86": 101
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.spocky.projengmenu",
+          "name": "Projectivy Launcher",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#F08029",
+          "signatures": null,
+          "formFactor": "TV",
+          "targets": [
+            {
+              "version": "4.74",
+              "versionCodes": {
+                "ARM64_V8A": 101,
+                "ARMEABI_V7A": 101,
+                "X86_64": 101,
+                "X86": 101
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1013,18 +1068,18 @@
           "packageName": "com.spocky.projengmenu",
           "name": "Projectivy Launcher",
           "description": null,
-          "apkFileType": "APKM",
+          "apkFileType": "APK",
           "appIconColor": "#F08029",
           "signatures": null,
-          "formFactor": "MOBILE",
+          "formFactor": "TV",
           "targets": [
             {
-              "version": "4.73",
+              "version": "4.74",
               "versionCodes": {
-                "ARM64_V8A": 98,
-                "ARMEABI_V7A": 98,
-                "X86_64": 98,
-                "X86": 98
+                "ARM64_V8A": 101,
+                "ARMEABI_V7A": 101,
+                "X86_64": 101,
+                "X86": 101
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1036,18 +1091,18 @@
           "packageName": "com.spocky.projengmenu",
           "name": "Projectivy Launcher",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#F08029",
           "signatures": null,
-          "formFactor": "MOBILE",
+          "formFactor": "TV",
           "targets": [
             {
-              "version": "4.73",
+              "version": "4.74",
               "versionCodes": {
-                "ARM64_V8A": 98,
-                "ARMEABI_V7A": 98,
-                "X86_64": 98,
-                "X86": 98
+                "ARM64_V8A": 101,
+                "ARMEABI_V7A": 101,
+                "X86_64": 101,
+                "X86": 101
               },
               "isExperimental": false,
               "minSdk": null,

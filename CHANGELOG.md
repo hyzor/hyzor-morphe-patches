@@ -1,3 +1,10 @@
+## [1.11.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.11.0-dev.2...v1.11.0-dev.3) (2026-11-29)
+
+### ✨ New Features
+
+* **projectivy:** support 4.74 and add Disable tracking ([c8b23dc](https://github.com/hyzor/hyzor-morphe-patches/commit/c8b23dcb42fa6dc7a817f4f0a48787d328032a73))
+* **projectivy:** support the 4.74 APKM build as well ([ddf628c](https://github.com/hyzor/hyzor-morphe-patches/commit/ddf628c5dd3f2b7d79896acf4a8faad39b1cd352))
+
 ## [1.11.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.11.0-dev.1...v1.11.0-dev.2) (2026-11-29)
 
 ### 🚀 Updated App Support
