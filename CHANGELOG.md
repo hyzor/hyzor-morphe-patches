@@ -1,3 +1,13 @@
+## [1.12.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.11.0...v1.12.0) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **solidexplorer:** keep 3.6.5 as the target and drop the unverified product hook ([60faefe](https://github.com/hyzor/hyzor-morphe-patches/commit/60faefeac0f7b2cb35bfe74c1c407bf9c714f180))
+
+### ✨ New Features
+
+* **solidexplorer:** improve the Pro unlock condition and add a telemetry patch ([e444538](https://github.com/hyzor/hyzor-morphe-patches/commit/e4445381d2b7cf780ba83bcba5e1fbfffc1084d0))
+
 ## [1.12.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.11.0...v1.12.0-dev.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
