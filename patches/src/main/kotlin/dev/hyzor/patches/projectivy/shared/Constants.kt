@@ -3,35 +3,26 @@ package dev.hyzor.patches.projectivy.shared
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.FormFactor
 
 object Constants {
-    // Projectivy 4.73 exists as two separately compiled builds with the same
-    // versionName/versionCode:
+    // Projectivy publishes the launcher two ways: a universal APK on the GitHub releases
+    // (spocky/miproja1) and an APKM bundle on APKMirror. 4.73 was supported as both, which
+    // needed two `Compatibility` declarations because `ApkFileType` is part of compatibility.
     //
-    //  - the APKMirror APKM (base.apk + arm64-v8a/xhdpi splits), and
-    //  - the universal APK published on GitHub (spocky/miproja1,
-    //    ProjectivyLauncher-4.73-c98-xda-release.apk, all four ABIs).
-    //
-    // They carry the same code but different R8 mappings (the APKM's premium flow is
-    // `Lze4;`, the GitHub build's is `Llf4;`), so the fingerprints only anchor on
-    // build-independent structure. Both are declared because `ApkFileType` is part of
-    // `Compatibility`; one declaration cannot cover both file types.
-    private val TARGET_4_73 = AppTarget(version = "4.73", versionCode = 98)
+    // 4.74 has only been inspected as the GitHub universal APK
+    // (ProjectivyLauncher-4.74-c101-xda-release.apk, versionCode 101, minSdk 23, all four
+    // ABIs), so this bundle declares that build only. Declaring the APKM as well without the
+    // artifact would advertise a target whose fingerprints have not been verified; add an
+    // APKM `Compatibility` back when a 4.74 bundle is available to resolve them against.
+    private val TARGET_4_74 = AppTarget(version = "4.74", versionCode = 101)
 
     val PROJECTIVY = Compatibility(
         name = "Projectivy Launcher",
         packageName = "com.spocky.projengmenu",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xF08029,
-        targets = listOf(TARGET_4_73),
-    )
-
-    /** The GitHub release: a single universal APK instead of an APKM bundle. */
-    val PROJECTIVY_APK = Compatibility(
-        name = "Projectivy Launcher",
-        packageName = "com.spocky.projengmenu",
         apkFileType = ApkFileType.APK,
+        formFactor = FormFactor.TV,
         appIconColor = 0xF08029,
-        targets = listOf(TARGET_4_73),
+        targets = listOf(TARGET_4_74),
     )
 }
