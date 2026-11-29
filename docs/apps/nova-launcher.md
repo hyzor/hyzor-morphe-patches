@@ -143,14 +143,26 @@ discards the batch without sending it and stops retrying. The 8.9.7 upstream pat
 The bundled Sentry SDK (`classes5/io/sentry`) is left alone: the app never calls `Sentry.init`,
 so it never runs.
 
-What this patch deliberately does *not* stop: Firebase's own manifest provider
-(`FirebaseInitProvider`) still initialises `FirebaseApp` at startup, so Firebase Installations
-and Remote Config still make their own calls to Google — on a re-signed build FIS even logs
-`403 Forbidden` because the signing certificate is not registered with the Firebase project.
-Nova reads feature flags from Remote Config, and letting `FirebaseApp` initialise on demand
-would reintroduce exactly those calls, so the consent gate is the right level to stop
-*Analytics/Crashlytics collection*. Making the app silent on the wire is what the internet
-patch is for.
+### The rule behind this patch: no functional degradation
+
+Every hook above silences a reporter; none of them changes what the launcher does. That rule is
+why Firebase's own Remote Config fetch is deliberately **not** touched — Nova reads feature
+flags from it, so forcing it to fail would pin those flags to the bundled defaults — and why the
+offline mode is a separate, opt-in patch instead of a side effect of this one.
+
+The cost of staying functional is that the Firebase SDK's own plumbing still runs:
+`FirebaseInitProvider` initialises `FirebaseApp` at startup, and the Remote Config fetch plus
+its Firebase Installations (FIS) registration still reach Google. Those are infrastructure
+calls, not analytics. On a re-signed build FIS even logs `403 Forbidden`, because the signing
+certificate is not registered with Nova's Firebase project.
+
+Analytics and crash collection stay off regardless, and not only because of the consent flag:
+`jy.c.b` and `jy.c.d` — the `FirebaseAnalytics` and `Crashlytics` clients — are assigned only
+inside the two consent-gated blocks, so they stay `null`. That also neutralises the third
+collection-enable site, `tw.u.a(Context)`, which reads the raw opt-in preference instead of the
+consent predicate: it null-checks both fields, so it becomes a no-op.
+
+Making the app silent on the wire is what the internet patch is for.
 
 ### Remove internet & tracking permissions (default off)
 

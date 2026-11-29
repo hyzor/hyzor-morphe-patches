@@ -347,8 +347,10 @@ gated. Client-side only: anything Nova asks its backend for still needs a real a
 
 The telemetry patch forces Nova's own analytics-consent predicate (`q0.d.h()`) to false, which
 stops the runtime re-enable of Firebase Analytics/Crashlytics, turns Amplitude off (including
-Session Replay) and skips the raw-data upload and the ad-mediation config fetch. It keeps
-working whether or not the internet permission is present.
+Session Replay) and skips the raw-data upload and the ad-mediation config fetch. It changes
+nothing the launcher does: the Firebase feature-flag (Remote Config) fetch is deliberately left
+alone so flags keep working, which also means Firebase's own plumbing still reaches Google.
+Making the app fully silent is the internet patch's job, not this one.
 
 The internet patch is a separate, opt-in OS-level safeguard: it removes `INTERNET` and the
 ad-tracking permissions and disables the Branch, Audience Network, FCM and GMS measurement
