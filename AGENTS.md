@@ -218,7 +218,14 @@ Outputs:
 The version comes from `version` in `gradle.properties`, and is bumped by the release
 pipeline, not by hand. `./gradlew :patches:generatePatchesList` regenerates
 `patches-list.json` from a built bundle — the release CI does this; don't run it for normal
-changes, and don't commit the result.
+changes, and don't commit the result. The task is passed the exact bundle this build produced
+(`jar.archiveFile`), so it never reads one of the older `.mpp` files in `patches/build/libs/`.
+
+`buildAndroid` also runs `checkAndroidApi`: it desugars the whole patches file with D8 and
+checks every class against the Android API 26 signatures (`gummy-bears`), so a `java.*` call
+that compiles but does not exist on a device fails the build instead of crashing the patched
+app at runtime. Run it alone with `./gradlew :patches:checkAndroidApi`; violations are
+reported to `patches/build/reports/animalsniffer/` (nothing is written when the check passes).
 
 `./gradlew clean` removes build outputs (and with them the artefacts you were testing).
 
@@ -673,16 +680,18 @@ force-stop the app so the next test starts cold.
   how parallel fixes turn into duplicate commits.
 - Conventional commits drive semantic-release:
   `fix` → patch, `feat` → minor, `perf` → patch, `bump` → “Updated App Support”,
-  `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release.
+  `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
+  (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
 - Scopes used here: `chesscom`, `duolingo`, `foldersync`, `nova`, `nytgames`, `nzb360`,
   `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
   a stable release. `chore`, `docs` and `ci` commits never publish. Merge `dev` into `main`
   with a merge commit — don't squash, the history is what semantic-release reads.
-- The release job runs `gradle-semantic-release-plugin`, regenerates `patches-list.json`, the
-  README patch block and `patches-bundle.json`, commits them with `[skip ci]`, publishes the
-  bundle and attests it, then backmerges `main` into `dev`.
+- The release job runs `gradle-semantic-release-plugin`, regenerates `patches-list.json` and
+  the README patch block, commits them with `[skip ci]`, publishes the bundle and attests it,
+  then commits `patches-bundle.json` in a second commit once the release asset exists (so the
+  download URL it advertises is live), and backmerges `main` into `dev`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
 
@@ -693,6 +702,10 @@ force-stop the app so the next test starts cold.
   with `read:packages` (`gpr.key`).
 - **Wrong JDK:** with JDK 27 as `JAVA_HOME` the `extensions/chesscom` javac step fails inside
   AGP's `JdkImageTransform` (`jlink` cannot sign the Android system-module jar). Use JDK 21.
+- **A JDK API Android does not have:** `java.util.HexFormat`, newer `java.time`/stream helpers
+  and similar compile against the JDK but throw `NoClassDefFoundError`/`NoSuchMethodError` on
+  a device. `checkAndroidApi` desugars the built bundle and fails the build on them; do not
+  disable the task to get a build through.
 - **Ambiguous fingerprints:** a duplicate match is only an error under `--validate`;
   without it the first match wins silently.
 - **Don't make a class mutable just to read it:** `mutableClassDefBy` inside
