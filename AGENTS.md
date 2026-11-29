@@ -29,9 +29,9 @@ conventions the repository follows.
 | NYT Games | `com.nytimes.crossword` | `6.50.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.27` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.104.5` | `patches/.../duolingo/` |
-| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.1` | `patches/.../nova/` |
+| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.2` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.14.0` | `patches/.../foldersync/` |
-| Projectivy Launcher | `com.spocky.projengmenu` | `4.73` | `patches/.../projectivy/` |
+| Projectivy Launcher | `com.spocky.projengmenu` | `4.74` | `patches/.../projectivy/` |
 | Solid Explorer | `pl.solidexplorer2` | `3.6.5` | `patches/.../solidexplorer/` |
 | nzb360 | `com.kevinforeman.nzb360` | `25.3` | `patches/.../nzb360/` |
 | Trakt | `tv.trakt.trakt` | `3.28.0` | `patches/.../trakt/` |
@@ -109,9 +109,25 @@ at the top of an app folder, or in the repository root.
 
 The old `.tmp/<app>/*` layout is legacy. When you touch an app that still uses it, create the
 versioned directory and move the files you need; don't add new files to the legacy layout.
-When a version is dropped from `Constants.kt`, delete its `.tmp/<app>/<version>/` directory;
-keep at most the current target plus one fallback. Decompiled trees and screenshots can go
-once the PR is merged — `.tmp/` is disposable by design.
+
+**Retained versions are the rollback store.** Supporting a version and keeping its local
+artefacts are separate decisions: the bundle ships one supported version per app, but the
+developers sometimes publish a buggy build, which is exactly when a previous good build is
+needed to compare against or fall back to. When a version is dropped from `Constants.kt`, keep
+its `.tmp/<app>/<version>/` directory and prune only what can be rebuilt:
+
+- keep `in/` (the stock APK — the one file that is painful to replace), the known-good patched
+  APK in `out/` with its apply JSON, the verification logs and screenshots, and the port notes;
+- drop decompiled trees, dex dumps, extracted splits, Morphe jars/keystores and caches — they
+  are regenerable from the stock APK.
+
+Keep the current supported target plus **up to three retained older versions** per app — four
+version directories at most. When adding a version would exceed that, delete the oldest retained
+version's whole directory: the backups cover the last few releases, they are not an archive.
+
+For example, Nova Launcher on 9.0.2 keeps `9.0.1`, `8.9.7` and `8.9.5`, and a future 9.0.3 would
+drop `8.9.5` when it is added. Count a directory as retained even if it only holds `in/` (a stock
+APK kept purely as a rollback source, e.g. 8.9.5).
 
 **Migrating a legacy app folder.** When an app still has files at the top of `.tmp/<app>/`,
 migrate it before adding new work:
@@ -120,12 +136,13 @@ migrate it before adding new work:
   replace.
 - Move final verification screenshots to `screenshots/` and small scripts, notes and PR
   bodies to `harness/`.
-- Move old stock APKs to `.tmp/_archive/<app>/<old-version>/in/`; delete `_archive/` once the
-  fallback is no longer needed.
-- Delete patched APKs, decompiled trees, dexdumps, extracted splits, Morphe jars/keystores,
-  logs, caches and one-off experiments. They are rebuildable; the stock APK is not.
-- Keep only the current target plus the archive. A clean version directory is usually a few
-  hundred MB of stock APK and evidence, not tens of GB.
+- Move old stock APKs into their own `.tmp/<app>/<old-version>/in/` rather than
+  `.tmp/_archive/`; each such directory is a rollback backup. Delete `.tmp/_archive/` once it
+  is empty.
+- Delete decompiled trees, dexdumps, extracted splits, Morphe jars/keystores and caches: they
+  are rebuildable. Keep the stock APK, the known-good patched APK and the evidence.
+- A clean retained version directory is a few hundred MB (stock APK plus evidence), not tens
+  of GB.
 
 ## Toolchain
 
@@ -464,6 +481,11 @@ target multiplies the fingerprint, build and device-verification work for little
 the new build is ready. Keep a previous target only with a concrete reason — for example, when
 jumping to a beta or alpha build, where keeping the last stable target gives users a fallback.
 
+Dropping a target is a `Compatibility` change only. The previous version's
+`.tmp/<app>/<old-version>/` directory is retained as a rollback backup — the current target plus
+up to three older versions (see the `.tmp` rules above) — so it is still there when a new release
+turns out to be buggy, and the oldest one is deleted when the cap is exceeded.
+
 #### Getting the stock APK (human handoff)
 
 APK acquisition is the one step an agent should not burn time on. APKMirror does not always
@@ -573,9 +595,9 @@ claim in the PR.
 | NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. |
 | Chess.com | Noam's Patches row appears; only selected patches are listed; ads gone; Arrows draws on the board; Stockfish analyses offline (after the patch-time download); optionally clone installs as `com.chess.noam` alongside the stock app. |
 | Duolingo | Fresh install + email login works; Super Dashboard and profile badge; debug options open; one launcher icon; RampUp timer only if the account has a challenge. |
-| Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. |
+| Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. With *Disable telemetry*: cold start leaves no `Amplitude` SDK lines in `logcat` (the stock build has them) and no `rawDataLog`/mediation traffic; Firebase's own manifest provider still initialises `FirebaseApp`, so Firebase Installations/Remote Config still call Google — that silence comes from *Remove internet…*, not from the consent hook. With *Remove internet…*: `adb shell dumpsys package com.teslacoilsw.launcher \| grep INTERNET` shows no permission, sockets fail with `android_getaddrinfo failed: EPERM`, and home, drawer, gestures and local search still work while weather and Nova Now stay empty. |
 | FolderSync | About / settings report the Premium version; no ads on the dashboard; more than two accounts and folder pairs can be created; the premium-only options are not locked. |
-| Projectivy Launcher | The Premium page and the premium-only editors (Display Profiles, theme/background import, parental control) open instead of redirecting to `PremiumActivity`. |
+| Projectivy Launcher | Both the universal APK and the arm64 APKM install and cold-start, and the Premium page and the premium-only editors (Display Profiles, theme/background import, parental control) open instead of redirecting to `PremiumActivity`. With *Disable tracking*: the app cold-starts normally and the emitted DEX has `PTUtils.e`, the Firebase Performance setter and the advertising-ID lookup returning at offset 0, with the Installations/Crashlytics URL builders loading `localhost` (tracking suppression itself is static-only; the app's own privacy setting already disables GA4 measurement). |
 | Solid Explorer | The drawer header shows the **Pro** badge, Settings → Icon set → **Paper** applies instead of opening the Pro paywall, and no ads appear. |
 | nzb360 | The side-menu header reads `nzb360 │ All ∞ Access`, Settings → Upgrade Center reads `Everything unlocked`, and every module in the Upgrade Center reads `Unlocked via ∞`. |
 | Trakt | Sign-in completes through a regular Custom Tab and returns to `MainActivity`; the profile shows the VIP badge; Discover → Filters opens the advanced VIP panel. |

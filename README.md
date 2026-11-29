@@ -9,9 +9,9 @@ Patches for apps I use, for use with [Morphe](https://morphe.software).
 | [NYT Games](docs/apps/nyt-games.md) | `com.nytimes.crossword` | `6.50.0` |
 | [Chess.com](docs/apps/chess-com.md) | `com.chess` | `4.10.27` |
 | [Duolingo](docs/apps/duolingo.md) | `com.duolingo` | `6.104.5` |
-| [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.1` |
+| [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.2` |
 | [FolderSync](docs/apps/foldersync.md) | `dk.tacit.android.foldersync.lite` | `4.14.0` |
-| [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.73` |
+| [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.74` |
 | [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.5` |
 | [nzb360](docs/apps/nzb360.md) | `com.kevinforeman.nzb360` | `25.3` |
 | [Trakt](docs/apps/trakt.md) | `tv.trakt.trakt` | `3.28.0` |
@@ -32,7 +32,7 @@ before you do. Updating an install signed by the same Morphe key keeps its data.
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.10.2](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.10.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;37 patches total
+> **[v1.11.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.11.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;40 patches total
 <details open>
 <summary>📦 NYT Games&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
@@ -102,6 +102,39 @@ before you do. Updating an install signed by the same Morphe key keeps its data.
 </details>
 
 <details open>
+<summary>📦 Nova Launcher&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 90200 (9.0.2) |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Disable telemetry](#disable-telemetry) | Stops Nova's telemetry and ad traffic at the source: the analytics consent gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session Replay), the Novalytics raw-data upload, and the ad-mediation configuration fetch. Nothing the launcher does changes; for a fully offline launcher use the internet patch. |  |
+| [Enable Prime](#enable-prime) | Unlocks Nova Launcher Prime by starting the app in the prime state and reporting an active subscription, so the settings and features gated on Prime are available. |  |
+| [Remove internet & tracking permissions](#remove-internet-tracking-permissions) | Removes the INTERNET permission for an OS-enforced offline mode, together with the ad-tracking and licence-check permissions, and disables the Branch Search, Audience Network, FCM and Google Play Services measurement components. |  |
+
+</details>
+
+<details open>
+<summary>📺 Projectivy Launcher (Android TV)&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 4.74 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Disable tracking](#disable-tracking) | Stops Projectivy's analytics events, Firebase Performance configuration, advertising-ID lookup and the Firebase Installations and Crashlytics settings requests. |  |
+| [Unlock Premium](#unlock-premium) | Unlocks Projectivy Launcher's premium features by starting the app in its registered state, so the purchase prompts and feature locks are gone. |  |
+
+</details>
+
+<details open>
 <summary>📦 Sleep as Android&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
@@ -144,21 +177,6 @@ before you do. Updating an install signed by the same Morphe key keeps its data.
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Enable Premium](#enable-premium) | Enables app features locked behind the subscription paywall. |  |
-
-</details>
-
-<details open>
-<summary>📦 Nova Launcher&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 90100 (9.0.1) |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Enable Prime](#enable-prime) | Unlocks Nova Launcher Prime by starting the app in the prime state and reporting an active subscription, so the settings and features gated on Prime are available. |  |
 
 </details>
 
@@ -220,21 +238,6 @@ before you do. Updating an install signed by the same Morphe key keeps its data.
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Unlock Premium](#unlock-premium) | Unlocks FolderSync's premium without the in-app purchase and removes the ads, so you get unlimited sync pairs and the advanced options. |  |
-
-</details>
-
-<details open>
-<summary>📦 Projectivy Launcher&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 4.73 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Unlock Premium](#unlock-premium) | Unlocks Projectivy Launcher's premium features by starting the app in its registered state, so the purchase prompts and feature locks are gone. |  |
 
 </details>
 
@@ -330,18 +333,32 @@ patch depends on.
 
 ## 📱 Nova Launcher
 
-Supported target: `90100 (9.0.1)` (APK, versionCode `90100`).
+Supported target: `90200 (9.0.2)` (APK, versionCode `90200`).
 
 | Patch | Default | What it does |
 |---|---|---|
 | Enable Prime | on | Unlocks the features gated on Nova Prime. |
+| Disable telemetry | on | Stops the analytics consent gate, Amplitude, the Novalytics upload and the ad-mediation fetch. |
+| Remove internet & tracking permissions | off | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
 
 Nova keeps the Prime decision on the device. The patch returns `true` from the static Prime
 gate (`rw.e1.b()`), forces the persisted `"1"` value read at startup to `0x200` (the app's own
 "direct licence" state), and returns `true` from the subscription-on-record check
-(`lx.v0.v()`), which also keeps the licence revocation path from starting. 9.0.1 split the old
-subscription check in two; only the Prime-level half is forced, so the newer Plus tier stays
-gated. Client-side only: anything Nova asks its backend for still needs a real account.
+(`lx.w0.v()`), which also keeps the licence revocation path from starting. 9.0.1 split the old
+subscription check in two and 9.0.2 keeps that split; only the Prime-level half is forced, so
+the newer Plus tier stays gated. Client-side only: anything Nova asks its backend for still needs a real account.
+
+The telemetry patch forces Nova's own analytics-consent predicate (`q0.t.i()`) to false, which
+stops the runtime re-enable of Firebase Analytics/Crashlytics, turns Amplitude off (including
+Session Replay) and skips the raw-data upload and the ad-mediation config fetch. It changes
+nothing the launcher does: the Firebase feature-flag (Remote Config) fetch is deliberately left
+alone so flags keep working, which also means Firebase's own plumbing still reaches Google.
+Making the app fully silent is the internet patch's job, not this one.
+
+The internet patch is a separate, opt-in OS-level safeguard: it removes `INTERNET` and the
+ad-tracking permissions and disables the Branch, Audience Network, FCM and GMS measurement
+components. The launcher itself keeps working, but weather, Nova Now cards, Sesame, Nova AI and
+update checks can no longer reach their servers — that is why it is off by default.
 
 [Port notes, hook map and on-device verification →](docs/apps/nova-launcher.md)
 
@@ -365,27 +382,34 @@ Anything FolderSync's backend verifies still sees the real account.
 
 ## 📱 Projectivy Launcher
 
-Supported target: `4.73` (versionCode `98`), as both the APKMirror APKM and the GitHub release
-APK.
+Supported target: `4.74` (versionCode `101`), as both the publisher's GitHub universal APK and
+the APKMirror APKM.
 
 | Patch | Default | What it does |
 |---|---|---|
 | Unlock Premium | on | Starts the app in its registered state, so the purchase prompts and feature locks are gone. |
+| Disable tracking | on | Stops the app's analytics events, Firebase Performance configuration, advertising-ID lookup and the Firebase Installations and Crashlytics settings requests. |
 
 The premium flag is one `StateFlow<Boolean>` created by `PTApplication`, and it is inverted:
 `true` means **not registered**. The patch flips the constructor's `Boolean.TRUE` seed to
 `FALSE` and turns the licence writer `d(Z)V` into `return-void`, so neither the startup re-check
 nor the Play Billing collector can set it back.
 
-The 4.73 release exists as two separately compiled builds with the same identity — the
-APKMirror APKM and the GitHub universal APK — and they do not share R8 names, so the
-fingerprints anchor on structure rather than class names, and both `APKM` and `APK` are
-declared (the file type is part of compatibility). An APKM carries only its own ABIs; the
-GitHub APK has all four. Every patch also depends on an internal resource patch that sets
-`android:extractNativeLibs="true"`, without which a repackaged build can fail on 16 KB-page
+The tracking patch ports hxreborn's five-hook Projectivy patch: it returns the app's analytics
+helper (`PTUtils.e`) and the Firebase Performance and advertising-ID calls early, and swaps the
+Firebase Installations and Crashlytics settings hosts for `localhost`, so those requests fail
+before they leave. It is not a firewall — Firebase's own initialisation and the app's privacy
+preference are left alone — but it removes the app's event collection and the two SDK endpoint
+builders.
+
+The GitHub APK is universal with all four ABIs, so one patched file works on 64-bit and
+32-bit TVs. The APKM from APKMirror is the arm64-v8a + xhdpi variant: its patched output keeps
+only `arm64-v8a` libraries, so it belongs on a 64-bit TV. Both containers are declared because
+the file type is part of compatibility. Every patch depends on an internal resource patch that
+sets `android:extractNativeLibs="true"`, without which a repackaged build can fail on 16 KB-page
 devices with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 
-[Build variants, install notes and verification →](docs/apps/projectivy-launcher.md)
+[Port notes, hook map and verification →](docs/apps/projectivy-launcher.md)
 
 ## 📱 Solid Explorer
 
@@ -550,13 +574,18 @@ attribution:
 - **Nova Launcher:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) and
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (both GPLv3),
-  re-resolved for 9.0.1.
+  re-resolved for 9.0.2. The privacy patches are ported back from
+  [springfurst/morphe-patches](https://github.com/springfurst/morphe-patches) (GPLv3), whose
+  Enable Prime patch derives from this repository.
 - **FolderSync:** port of
   [arandomhooman/hoomans-morphe-patches](https://github.com/arandomhooman/hoomans-morphe-patches)
   (GPLv3), re-resolved for 4.14.0.
 - **Projectivy Launcher:** port of the 4.71 "Unlock Premium" patch in
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
-  (GPLv3), re-resolved for 4.73 with the APK/APKM split targets.
+  (GPLv3), re-resolved for 4.74; the "Disable tracking" patch is ported from
+  [hxreborn/revanced-patches](https://gitlab.com/hxreborn/revanced-patches) (GPL-3.0-only)
+  through [nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches), re-resolved for
+  4.74.
 - **Solid Explorer:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3), re-resolved
   for 3.6.5.
