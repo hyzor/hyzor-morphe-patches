@@ -109,9 +109,20 @@ at the top of an app folder, or in the repository root.
 
 The old `.tmp/<app>/*` layout is legacy. When you touch an app that still uses it, create the
 versioned directory and move the files you need; don't add new files to the legacy layout.
-When a version is dropped from `Constants.kt`, delete its `.tmp/<app>/<version>/` directory;
-keep at most the current target plus one fallback. Decompiled trees and screenshots can go
-once the PR is merged — `.tmp/` is disposable by design.
+
+**Retained versions are the rollback store.** Supporting a version and keeping its local
+artefacts are separate decisions: the bundle ships one supported version per app, but the
+developers sometimes publish a buggy build, which is exactly when a previous good build is
+needed to compare against or fall back to. When a version is dropped from `Constants.kt`, keep
+its `.tmp/<app>/<version>/` directory and prune only what can be rebuilt:
+
+- keep `in/` (the stock APK — the one file that is painful to replace), the known-good patched
+  APK in `out/` with its apply JSON, the verification logs and screenshots, and the port notes;
+- drop decompiled trees, dex dumps, extracted splits, Morphe jars/keystores and caches — they
+  are regenerable from the stock APK.
+
+There is no fixed cap yet. Keep the versions that are still plausible rollback targets and
+prune the rest oldest-first; revisit the number when `.tmp/` gets unwieldy.
 
 **Migrating a legacy app folder.** When an app still has files at the top of `.tmp/<app>/`,
 migrate it before adding new work:
@@ -120,12 +131,13 @@ migrate it before adding new work:
   replace.
 - Move final verification screenshots to `screenshots/` and small scripts, notes and PR
   bodies to `harness/`.
-- Move old stock APKs to `.tmp/_archive/<app>/<old-version>/in/`; delete `_archive/` once the
-  fallback is no longer needed.
-- Delete patched APKs, decompiled trees, dexdumps, extracted splits, Morphe jars/keystores,
-  logs, caches and one-off experiments. They are rebuildable; the stock APK is not.
-- Keep only the current target plus the archive. A clean version directory is usually a few
-  hundred MB of stock APK and evidence, not tens of GB.
+- Move old stock APKs into their own `.tmp/<app>/<old-version>/in/` rather than
+  `.tmp/_archive/`; each such directory is a rollback backup. Delete `.tmp/_archive/` once it
+  is empty.
+- Delete decompiled trees, dexdumps, extracted splits, Morphe jars/keystores and caches: they
+  are rebuildable. Keep the stock APK, the known-good patched APK and the evidence.
+- A clean retained version directory is a few hundred MB (stock APK plus evidence), not tens
+  of GB.
 
 ## Toolchain
 
@@ -463,6 +475,10 @@ port the existing patches to it and drop the old target instead of carrying both
 target multiplies the fingerprint, build and device-verification work for little benefit once
 the new build is ready. Keep a previous target only with a concrete reason — for example, when
 jumping to a beta or alpha build, where keeping the last stable target gives users a fallback.
+
+Dropping a target is a `Compatibility` change only. The previous version's
+`.tmp/<app>/<old-version>/` directory is retained as a rollback backup (see the `.tmp` rules
+above), so it is still there when a new release turns out to be buggy.
 
 #### Getting the stock APK (human handoff)
 
