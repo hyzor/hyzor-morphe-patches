@@ -528,7 +528,7 @@ export GITHUB_TOKEN=<token with read:packages>
 The bundle lands in `patches/build/libs/patches-*.mpp`.
 
 New patching work uses the globally installed Morphe CLI (`morphe --version` →
-Morphe Desktop 2.3.0) and the project signing key kept outside this repository at
+Morphe Desktop 2.4.0) and the project signing key kept outside this repository at
 `$HOME/Projects/hyzor/.signing/hyzor-morphe-patches.keystore`. Never let Morphe generate a
 key, and never commit the key. The full command, the key's alias and the
 `.tmp/<app>/<version>/` working-directory convention are in
