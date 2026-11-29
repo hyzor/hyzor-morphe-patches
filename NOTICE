@@ -55,9 +55,12 @@ The FolderSync patch (patches/src/main/kotlin/dev/hyzor/patches/foldersync) is d
 arandomhooman/hoomans-morphe-patches (https://github.com/arandomhooman/hoomans-morphe-patches),
 GPLv3, with additional FolderSync 4.14.0 support.
 
-The Projectivy Launcher patch (patches/src/main/kotlin/dev/hyzor/patches/projectivy) is derived
-from Entree3k/Morning-Entree-Patches (https://github.com/Entree3k/Morning-Entree-Patches), GPLv3,
-with additional Projectivy Launcher 4.73 support.
+The Projectivy Launcher patches (patches/src/main/kotlin/dev/hyzor/patches/projectivy) are
+derived from two upstream works: "Unlock Premium" from Entree3k/Morning-Entree-Patches
+(https://github.com/Entree3k/Morning-Entree-Patches), GPLv3; and "Disable tracking" from
+hxreborn/revanced-patches (https://gitlab.com/hxreborn/revanced-patches), GPL-3.0-only, via
+nl-morphe-patches (https://gitlab.com/johninnld/nl-morphe-patches). Both are re-resolved for
+Projectivy Launcher 4.74, with additional port work in this repository.
 
 The Solid Explorer patch (patches/src/main/kotlin/dev/hyzor/patches/solidexplorer) is derived
 from hoo-dles/morphe-patches (https://github.com/hoo-dles/morphe-patches), GPLv3, with

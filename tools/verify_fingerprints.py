@@ -150,14 +150,15 @@ TARGETS = {
         ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "getPremiumVersionPurchased"):
             ("Z", True, "Unlock Premium", "the \"premium_version\" preference"),
     },
-    # Projectivy Launcher 4.73:
+    # Projectivy Launcher 4.74:
     #   PTApplication.<init>   seeds the Boolean StateFlow with Boolean.TRUE ("locked");
     #                          the patch swaps that one constant for FALSE
     #   PTApplication.d(Z)     the only later writer (billing + startup re-check); the patch
     #                          makes it return immediately. The name is obfuscated and moves
     #                          with the release, so it is pinned here only as a fast exact-name
     #                          pre-check; the real fingerprint matches the (Z)V shape plus the
-    #                          cj3.l / PTApplication.x / ze4.h accesses.
+    #                          PTApplication.x flow field and eight-day constant (the obfuscated
+    #                          helper names differ between the APK and the APKM).
     "Projectivy Launcher": {
         ("Lcom/spocky/projengmenu/PTApplication;", "<init>"):
             ("V", True, "Unlock Premium", "premium StateFlow seed (Boolean.TRUE)"),
@@ -371,6 +372,21 @@ REQUIRED_PARAMS = {
 # only anchor is a string literal: an obfuscated class or method name would not survive an update,
 # so the name tables above cannot check them.
 STRINGS = {
+    # Projectivy Launcher 4.74: the tracking fingerprints anchor only on these literals (the
+    # obfuscated class and method names move with every build), so the string table is the
+    # fast pre-check for them.
+    "Projectivy Launcher": {
+        "item_category":
+            "Disable tracking: analytics event helper (PTUtils.e)",
+        "Firebase Performance is Enabled":
+            "Disable tracking: Firebase Performance enable setter",
+        "com.google.android.gms.ads.identifier.service.START":
+            "Disable tracking: advertising-ID service bind",
+        "https://firebaseinstallations.googleapis.com/v1/":
+            "Disable tracking: Installations URL builder",
+        "firebase-settings.crashlytics.com":
+            "Disable tracking: Crashlytics settings URL builder",
+    },
     "Trakt": {
         "mobile_https_auth_callback_enabled_2":
             "Fix sign-in: Remote Config key read by the auth coroutine",

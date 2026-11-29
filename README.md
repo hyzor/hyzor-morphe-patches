@@ -11,7 +11,7 @@ Patches for apps I use, for use with [Morphe](https://morphe.software).
 | [Duolingo](docs/apps/duolingo.md) | `com.duolingo` | `6.104.5` |
 | [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.2` |
 | [FolderSync](docs/apps/foldersync.md) | `dk.tacit.android.foldersync.lite` | `4.14.0` |
-| [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.73` |
+| [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.74` |
 | [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.5` |
 | [nzb360](docs/apps/nzb360.md) | `com.kevinforeman.nzb360` | `25.3` |
 | [Trakt](docs/apps/trakt.md) | `tv.trakt.trakt` | `3.28.0` |
@@ -381,27 +381,34 @@ Anything FolderSync's backend verifies still sees the real account.
 
 ## 📱 Projectivy Launcher
 
-Supported target: `4.73` (versionCode `98`), as both the APKMirror APKM and the GitHub release
-APK.
+Supported target: `4.74` (versionCode `101`), as both the publisher's GitHub universal APK and
+the APKMirror APKM.
 
 | Patch | Default | What it does |
 |---|---|---|
 | Unlock Premium | on | Starts the app in its registered state, so the purchase prompts and feature locks are gone. |
+| Disable tracking | on | Stops the app's analytics events, Firebase Performance configuration, advertising-ID lookup and the Firebase Installations and Crashlytics settings requests. |
 
 The premium flag is one `StateFlow<Boolean>` created by `PTApplication`, and it is inverted:
 `true` means **not registered**. The patch flips the constructor's `Boolean.TRUE` seed to
 `FALSE` and turns the licence writer `d(Z)V` into `return-void`, so neither the startup re-check
 nor the Play Billing collector can set it back.
 
-The 4.73 release exists as two separately compiled builds with the same identity — the
-APKMirror APKM and the GitHub universal APK — and they do not share R8 names, so the
-fingerprints anchor on structure rather than class names, and both `APKM` and `APK` are
-declared (the file type is part of compatibility). An APKM carries only its own ABIs; the
-GitHub APK has all four. Every patch also depends on an internal resource patch that sets
-`android:extractNativeLibs="true"`, without which a repackaged build can fail on 16 KB-page
+The tracking patch ports hxreborn's five-hook Projectivy patch: it returns the app's analytics
+helper (`PTUtils.e`) and the Firebase Performance and advertising-ID calls early, and swaps the
+Firebase Installations and Crashlytics settings hosts for `localhost`, so those requests fail
+before they leave. It is not a firewall — Firebase's own initialisation and the app's privacy
+preference are left alone — but it removes the app's event collection and the two SDK endpoint
+builders.
+
+The GitHub APK is universal with all four ABIs, so one patched file works on 64-bit and
+32-bit TVs. The APKM from APKMirror is the arm64-v8a + xhdpi variant: its patched output keeps
+only `arm64-v8a` libraries, so it belongs on a 64-bit TV. Both containers are declared because
+the file type is part of compatibility. Every patch depends on an internal resource patch that
+sets `android:extractNativeLibs="true"`, without which a repackaged build can fail on 16 KB-page
 devices with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 
-[Build variants, install notes and verification →](docs/apps/projectivy-launcher.md)
+[Port notes, hook map and verification →](docs/apps/projectivy-launcher.md)
 
 ## 📱 Solid Explorer
 
@@ -574,7 +581,10 @@ attribution:
   (GPLv3), re-resolved for 4.14.0.
 - **Projectivy Launcher:** port of the 4.71 "Unlock Premium" patch in
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
-  (GPLv3), re-resolved for 4.73 with the APK/APKM split targets.
+  (GPLv3), re-resolved for 4.74; the "Disable tracking" patch is ported from
+  [hxreborn/revanced-patches](https://gitlab.com/hxreborn/revanced-patches) (GPL-3.0-only)
+  through [nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches), re-resolved for
+  4.74.
 - **Solid Explorer:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3), re-resolved
   for 3.6.5.
