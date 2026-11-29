@@ -108,7 +108,7 @@ account.
 ## Privacy patches
 
 The two privacy patches from [issue #71](https://github.com/hyzor/hyzor-morphe-patches/issues/71)
-are independent: one is a `bytecodePatch`, the other a `resourcePatch`, and neither declares a
+are independent: one edits DEX, the other the manifest, and neither declares a
 dependency on the other. The telemetry patch is on by default; the internet-removal patch is
 opt-in because it changes what the launcher can do.
 

@@ -20,9 +20,8 @@ import app.morphe.patcher.Match
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -75,7 +74,7 @@ private val redirectedHosts = listOf(
  * anything Projectivy's backend reports is still reported.
  */
 @Suppress("unused")
-val disableTrackingPatch = bytecodePatch(
+val disableTrackingPatch = patch(
     name = "Disable tracking",
     description = "Stops Projectivy's analytics events, Firebase Performance configuration, " +
         "advertising-ID lookup and the Firebase Installations and Crashlytics settings requests.",
@@ -108,7 +107,7 @@ val disableTrackingPatch = bytecodePatch(
  * release that moves a literal could make one match two methods. Failing with the count here
  * keeps that from silently patching the wrong one, whether or not Morphe runs with `--validate`.
  */
-private fun BytecodePatchContext.uniqueMatch(fingerprint: Fingerprint, role: String): Match {
+private fun uniqueMatch(fingerprint: Fingerprint, role: String): Match {
     val matches = fingerprint.matchAll()
     if (matches.size != 1) {
         throw PatchException(

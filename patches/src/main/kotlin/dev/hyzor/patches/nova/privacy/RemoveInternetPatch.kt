@@ -9,7 +9,8 @@
 package dev.hyzor.patches.nova.privacy
 
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.nova.shared.Constants.NOVA_LAUNCHER
 import org.w3c.dom.Element
 
@@ -84,7 +85,7 @@ private const val REQUIRED_PERMISSION = "android.permission.INTERNET"
  * servers, so this is an explicit opt-in rather than a default.
  */
 @Suppress("unused")
-val removeInternetPatch = resourcePatch(
+val removeInternetPatch = patch(
     name = "Remove internet & tracking permissions",
     description = "Removes the INTERNET permission for an OS-enforced offline mode, together " +
         "with the ad-tracking and licence-check permissions, and disables the Branch Search, " +

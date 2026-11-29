@@ -342,9 +342,9 @@ integrity checks inside an app start to fail.
 
 ### Patch types and lifecycle
 
-- `bytecodePatch { }` — edits DEX. Most patches here.
-- `resourcePatch { }` — decodes resources and edits them (XML, manifest, arbitrary files).
-- `rawResourcePatch { }` — edits files without decoding resources (cheaper; none are used here).
+Every patch is declared with `patch { }`, which can edit DEX and decoded resources in the same
+patch. Each context is decoded the first time the patch needs it. The older `bytecodePatch`,
+`resourcePatch` and `rawResourcePatch` builders are deprecated and no longer used here.
 
 Each patch declares:
 
@@ -410,18 +410,18 @@ can follow which screen is open.
 
 ### Resources and the manifest
 
-`resourcePatch` decodes resources with ARSCLib. Typical operations in this repo:
+Patch blocks decode resources with ARSCLib on first use. Typical operations in this repo:
 
 ```kotlin
 document("res/values/strings.xml").use { doc -> /* edit XML */ }
-get("res/drawable/icon.xml").writeText(...)
+resourceFile("res/drawable/icon.xml").writeText(...)
 document("AndroidManifest.xml").use { doc -> /* add an activity, rename the package */ }
 ```
 
 Files in `patches/src/main/resources/` are bundled into the `.mpp`; a patch reads them from
 its own classloader (`javaClass.classLoader.getResourceAsStream(...)`) and writes them into
-the app (`get("res/…")` returns the APK-side file). The chess.com Lichess badge drawables
-are copied this way; the settings icon is written from a Kotlin string constant.
+the app (`resourceFile("res/…")` returns the APK-side file). The chess.com Lichess badge
+drawables are copied this way; the settings icon is written from a Kotlin string constant.
 
 ### In-app settings
 
