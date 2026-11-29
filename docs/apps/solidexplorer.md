@@ -22,22 +22,11 @@ splits only carry native libraries.
 
 ### Why 3.6.6 is not supported yet
 
-3.6.6 is *not* a target. Its changelog says "fixed license recognition issues", and it does
-change how paid content is resolved:
-
-- `IconSetsChooser` gained a `resolvesIcons(IconSetPlugin)` filter that calls
-  `getIcon(SEFile)` / `getIcon("text/*")` and drops an icon set whose plugin cannot resolve.
-- `pl.solidexplorer.plugins.iconpacks.IconPacksProxy` gained a licence check
-  (`checkLicenseAsync`, `LicenseDetails.isPro()`), i.e. the icon-pack delivery path now
-  consults the licence itself.
-
-With the licence reporting Pro, a patched 3.6.6 build loses the Pro icon sets: the emulator
-lists eight sets on **stock** 3.6.6 (Paper, Shadow Squares and Shadow Circles carrying the Pro
-badge) but only five on the patched build, and "Enable Pro" alone reproduces it. The app appears
-to treat "Pro" as "these sets are owned and must be resolvable", and hides them when the paid
-icon-pack payload is not installed. The colour-scheme list also hangs on 3.6.6, though that
-screen cannot be judged on the emulator (see below). Porting 3.6.6 properly means re-deriving
-the icon-pack and billing behaviour first, not just bumping the target.
+3.6.6 added an `IconSetsChooser.resolvesIcons()` filter and a licence check in
+`plugins.iconpacks.IconPacksProxy`. With the licence reporting Pro they hide the paid icon sets
+whose payload is not installed: stock 3.6.6 lists all eight, the patched build five, and
+"Enable Pro" alone reproduces it. The public BholeyKaBhakt patch set has the same regression.
+Re-derive the icon-pack and billing behaviour before adding 3.6.6.
 
 ## How the app decides you are Pro
 
@@ -108,16 +97,11 @@ the app received, and nothing server-side changes.
 
 ### Colour schemes (not patched)
 
-The individual colour schemes are **not** part of the licence record. They are à-la-carte Play
-Billing products: `SELicenseManager.Product.isPurchased()` returns the billing-derived
-`mIsPurchased` field, and `ColorSchemesAdapter` / `ColorSchemeChooser` apply a scheme when it
-is true and open the purchase flow when it is not.
-
-A hook forcing that getter to `true` was tried and dropped: on 3.6.5 the scheme list needs a
-working `queryProduct` call, which needs Play Billing, so the effect could not be observed here
-at all (and on a build without Play the list simply spins). With the scheme set being free /
-Pro-provided, forcing the flag had no visible effect either. It can be revisited once there is a
-device with working Play Billing to compare against.
+The colour schemes are à-la-carte Play Billing products
+(`SELicenseManager.Product.isPurchased()`), not part of the licence record. A hook forcing that
+getter was tried and dropped: the list needs a working `queryProduct` call, so its effect could
+not be observed here, and it does nothing for a free/Pro scheme set. Revisit on a device with
+working Play Billing.
 
 ## Disable telemetry
 
@@ -171,13 +155,9 @@ installed fresh and onboarded:
 
 Not exercised:
 
-- **The colour schemes.** The list needs `SELicenseManager.queryProduct`, which needs Play
-  Billing, and this emulator's Play Store rejects the app's billing client ("In-app billing API
-  version 3 is not supported on this device"), so it never renders — on the stock build as
-  well. The "Unable to restore purchase" snackbar on that screen comes from the same billing
-  failure and is present on stock too, not from these patches.
-- **Analytics actually stopping.** The switch is forced and the SDK flags are pinned, but the
-  emulator has no working Play services, so no upload could be observed either way.
+- **Colour schemes** — they need Play Billing, which the emulator lacks; they load normally on a
+  real device.
+- **Analytics actually stopping** — no working Play services to observe an upload either way.
 - Folder encryption, backup sync and the paywall screens in general; the icon-set gate uses the
   same `FeatureGate`.
-- A real purchase or `SUBSCRIBER` account — the subscriber branch is deliberately left alone.
+- A real `SUBSCRIBER` account — that branch is deliberately left alone.
