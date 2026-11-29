@@ -121,8 +121,13 @@ its `.tmp/<app>/<version>/` directory and prune only what can be rebuilt:
 - drop decompiled trees, dex dumps, extracted splits, Morphe jars/keystores and caches — they
   are regenerable from the stock APK.
 
-There is no fixed cap yet. Keep the versions that are still plausible rollback targets and
-prune the rest oldest-first; revisit the number when `.tmp/` gets unwieldy.
+Keep the current supported target plus **up to three retained older versions** per app — four
+version directories at most. When adding a version would exceed that, delete the oldest retained
+version's whole directory: the backups cover the last few releases, they are not an archive.
+
+For example, Nova Launcher on 9.0.2 keeps `9.0.1`, `8.9.7` and `8.9.5`, and a future 9.0.3 would
+drop `8.9.5` when it is added. Count a directory as retained even if it only holds `in/` (a stock
+APK kept purely as a rollback source, e.g. 8.9.5).
 
 **Migrating a legacy app folder.** When an app still has files at the top of `.tmp/<app>/`,
 migrate it before adding new work:
@@ -477,8 +482,9 @@ the new build is ready. Keep a previous target only with a concrete reason — f
 jumping to a beta or alpha build, where keeping the last stable target gives users a fallback.
 
 Dropping a target is a `Compatibility` change only. The previous version's
-`.tmp/<app>/<old-version>/` directory is retained as a rollback backup (see the `.tmp` rules
-above), so it is still there when a new release turns out to be buggy.
+`.tmp/<app>/<old-version>/` directory is retained as a rollback backup — the current target plus
+up to three older versions (see the `.tmp` rules above) — so it is still there when a new release
+turns out to be buggy, and the oldest one is deleted when the cap is exceeded.
 
 #### Getting the stock APK (human handoff)
 
