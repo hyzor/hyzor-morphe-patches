@@ -5,7 +5,7 @@
  * Ported from the Solid Explorer 3.6.1 "Enable Pro" patch in hoo-dles/morphe-patches
  * (GPLv3), re-resolved for 3.6.4 and unchanged in 3.6.5.
  *
- * The à-la-carte product anchor follows the "Unlock Pro" patch in
+ * The `isPro()` condition is adapted from the "Unlock Pro" patch in
  * BholeyKaBhakt/android-patches-xtra (GPLv3).
  */
 
@@ -16,7 +16,6 @@ import app.morphe.patcher.fieldAccess
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import dev.hyzor.patches.solidexplorer.shared.Constants.LICENSE_DETAILS
-import dev.hyzor.patches.solidexplorer.shared.Constants.LICENSE_PRODUCT
 import dev.hyzor.patches.solidexplorer.shared.Constants.LICENSE_STATE
 
 /**
@@ -53,27 +52,4 @@ object LicenseDetailsCtorFingerprint : Fingerprint(
             type = LICENSE_STATE,
         ),
     ),
-)
-
-/**
- * `SELicenseManager.Product.isPurchased()Z` — whether one à-la-carte product (a colour scheme)
- * is owned.
- *
- * The value comes from `mIsPurchased`, which `SELicenseManager` fills from the cached Play
- * Billing transactions (`PurchaseResult.b` = "this SKU is in the purchase list"). It is a
- * different source of truth from [LicenseDetails], so forcing the licence state to
- * `PREMIUM_PRO` does not make these products owned: `ColorSchemesAdapter` and
- * `ColorSchemeChooser` check this getter and fall through to the purchase flow when it is
- * false.
- *
- * The class has exactly one `()Z` method, so the name is pinned for clarity and the shape is
- * what keeps the match unique; a renamed or added boolean getter makes the fingerprint miss
- * (a patch-time failure) rather than silently patching the wrong method.
- */
-object ProductIsPurchasedFingerprint : Fingerprint(
-    definingClass = LICENSE_PRODUCT,
-    name = "isPurchased",
-    returnType = "Z",
-    parameters = emptyList(),
-    accessFlags = listOf(AccessFlags.PUBLIC),
 )

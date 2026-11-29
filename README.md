@@ -12,7 +12,7 @@ Patches for apps I use, for use with [Morphe](https://morphe.software).
 | [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.2` |
 | [FolderSync](docs/apps/foldersync.md) | `dk.tacit.android.foldersync.lite` | `4.14.0` |
 | [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.74` |
-| [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.6` |
+| [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.5` |
 | [nzb360](docs/apps/nzb360.md) | `com.kevinforeman.nzb360` | `25.3` |
 | [Trakt](docs/apps/trakt.md) | `tv.trakt.trakt` | `3.28.0` |
 | [Sparkle TV](docs/apps/sparkle.md) | `se.hedekonsult.sparkle` | `2.4.0` |
@@ -413,7 +413,7 @@ devices with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 
 ## 📱 Solid Explorer
 
-Supported target: `3.6.6` (APKM, versionCode `306061`).
+Supported target: `3.6.5` (APKM, versionCode `306051`).
 
 | Patch | Default | What it does |
 |---|---|---|
@@ -426,9 +426,7 @@ of the record's constructor the patch rewrites any state that is not already Pro
 `PREMIUM_PRO`, which unlocks the Pro features (folder encryption, the storage analyser, backup
 sync, icon sets) and stops the ad views from being created. Using `isPro()` rather than "reports
 ads" also covers the states the app falls back to when billing or the backend fails, so the
-unlock does not depend on the licence resolving; a real subscriber keeps the subscriber UI. The
-individual colour schemes carry a separate Play Billing ownership flag, so the patch forces
-`Product.isPurchased()` as well.
+unlock does not depend on the licence resolving; a real subscriber keeps the subscriber UI.
 
 "Disable telemetry" pins `SEApp.setAnalyticsEnabled(false)` — the switch the app's own privacy
 screen uses — and adds the Firebase/Google Analytics "collection off" manifest flags, so neither

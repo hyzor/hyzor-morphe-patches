@@ -5,8 +5,8 @@
  * Ported from the Solid Explorer 3.6.1 "Enable Pro" patch in hoo-dles/morphe-patches
  * (GPLv3), re-resolved for 3.6.4 and unchanged in 3.6.5.
  *
- * The licence-state condition and the à-la-carte product hook are adapted from the "Unlock Pro"
- * patch in BholeyKaBhakt/android-patches-xtra (GPLv3).
+ * The `isPro()` licence-state condition is adapted from the "Unlock Pro" patch in
+ * BholeyKaBhakt/android-patches-xtra (GPLv3).
  */
 
 package dev.hyzor.patches.solidexplorer.pro
@@ -22,7 +22,6 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import dev.hyzor.patches.solidexplorer.shared.Constants.LICENSE_DETAILS
 import dev.hyzor.patches.solidexplorer.shared.Constants.LICENSE_STATE
 import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER
-import dev.hyzor.patches.util.returnEarly
 
 /**
  * Solid Explorer keeps the free/paid decision in `LicenseDetails`, an immutable record holding
@@ -47,23 +46,18 @@ import dev.hyzor.patches.util.returnEarly
  * instead of calling the getters (which is why patching `getState()` alone would not remove
  * the ads).
  *
- * ### Two hooks
+ * ### What it does
  *
- * 1. **The licence record.** At the end of the constructor, if `isPro()` is false the state is
- *    rewritten to `PREMIUM_PRO`.
+ * At the end of the constructor, if `isPro()` is false the state is rewritten to
+ * `PREMIUM_PRO`.
  *
- *    The condition is `isPro()` rather than `adsEnabled()`: `adsEnabled()` only matches
- *    `UNLICENSED`, so a record in `ERROR`, `UNKNOWN` or `CHECKING` — the states
- *    `LicensingManager` falls back to when billing setup or the backend fails, and the states
- *    `isStateResolved()` reports as unresolved — kept the paywall locked. `isPro()` is
- *    "not already entitled", which covers those states and `TRIAL` as well, while still
- *    leaving `SUBSCRIBER` and `PREMIUM_PRO` untouched so a real subscriber keeps the
- *    subscriber UI instead of being relabelled.
- *
- * 2. **The à-la-carte products.** `SELicenseManager.Product.isPurchased()` is forced to `true`
- *    so the individual colour schemes apply instead of opening their purchase dialog. That
- *    getter reads the billing-derived `mIsPurchased` field, which the licence record does not
- *    influence — see [ProductIsPurchasedFingerprint].
+ * The condition is `isPro()` rather than `adsEnabled()`: `adsEnabled()` only matches
+ * `UNLICENSED`, so a record in `ERROR`, `UNKNOWN` or `CHECKING` — the states
+ * `LicensingManager` falls back to when billing setup or the backend fails, and the states
+ * `isStateResolved()` reports as unresolved — kept the paywall locked. `isPro()` is
+ * "not already entitled", which covers those states and `TRIAL` as well, while still
+ * leaving `SUBSCRIBER` and `PREMIUM_PRO` untouched so a real subscriber keeps the
+ * subscriber UI instead of being relabelled.
  *
  * ### Deriving the field, and the register
  *
@@ -76,8 +70,8 @@ import dev.hyzor.patches.util.returnEarly
  * being built) and the injected `move-result` would corrupt `this` — a VerifyError at runtime,
  * not a patch-time failure. The free-register count is therefore checked before injecting.
  *
- * Only the state and the product ownership flag are forged: the product id, trial dates and
- * rest of the record stay as the app received them, and nothing server-side changes.
+ * Only the state is forged: the product id, trial dates and rest of the record stay as the app
+ * received them, and nothing server-side changes.
  */
 @Suppress("unused")
 val enableProPatch = bytecodePatch(
@@ -139,6 +133,5 @@ val enableProPatch = bytecodePatch(
             ExternalLabel("keep", returnInstruction),
         )
 
-        ProductIsPurchasedFingerprint.method.returnEarly(true)
     }
 }
