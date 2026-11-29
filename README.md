@@ -1,21 +1,7 @@
 # 🧩 Hyzor Patches
 
-Patches for apps I use, for use with [Morphe](https://morphe.software).
-
-| App | Package | Supported versions |
-|---|---|---|
-| [Sleep as Android](docs/apps/sleep-as-android.md) | `com.urbandroid.sleep` | `20261016` |
-| [SnoreLab](docs/apps/snorelab.md) | `com.snorelab.app` | `2.33.7.7953` |
-| [NYT Games](docs/apps/nyt-games.md) | `com.nytimes.crossword` | `6.50.0` |
-| [Chess.com](docs/apps/chess-com.md) | `com.chess` | `4.10.27` |
-| [Duolingo](docs/apps/duolingo.md) | `com.duolingo` | `6.104.5` |
-| [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.2` |
-| [FolderSync](docs/apps/foldersync.md) | `dk.tacit.android.foldersync.lite` | `4.14.0` |
-| [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.74` |
-| [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.5` |
-| [nzb360](docs/apps/nzb360.md) | `com.kevinforeman.nzb360` | `25.3` |
-| [Trakt](docs/apps/trakt.md) | `tv.trakt.trakt` | `3.28.0` |
-| [Sparkle TV](docs/apps/sparkle.md) | `se.hedekonsult.sparkle` | `2.4.0` |
+Patches for apps I use, for use with [Morphe](https://morphe.software). Every patch is
+client-side only: it changes how an app decides, never what the app's server grants.
 
 ### How to use these patches
 
@@ -25,479 +11,132 @@ Add this source to Morphe:
 https://morphe.software/add-source?github=hyzor/hyzor-morphe-patches
 ```
 
-Then patch a stock APK (or APKM/XAPK bundle) of a supported version. The output is
-re-signed by Morphe, so the stock app has to be uninstalled first — back up your data
-before you do. Updating an install signed by the same Morphe key keeps its data.
+Then patch a stock APK (or APKM/XAPK bundle) of a supported version. Morphe re-signs the
+output, so uninstall the stock app first and back up your data. Updating an install signed
+by the same Morphe key keeps its data.
 
-## 🩹 Patches list
+## 🩹 Patches
 
-<!-- PATCHES_START EXPANDED -->
-> **[v1.12.0](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.12.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;41 patches total
-<details open>
-<summary>📦 NYT Games&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
+Bundle index. The full description of every patch, its options and its supported versions
+is in [PATCHES.md](PATCHES.md).
 
-**🎯 Supported versions:**
+<!-- PATCHES_START -->
+> **[v1.12.0](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.12.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**41 patches** across **12 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
-| 6.50.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [AMOLED Black](#amoled-black) | Paints the app's own dark theme pure black (#000000) instead of dark grey, for OLED screens. Native UI only: the games themselves are WebViews with their own web CSS and stay dark grey. |  |
-| [Unlock Subscription](#unlock-subscription) | Reports the account as an active Games subscriber, unlocking subscriber-only archives and bonus puzzles. Client side only; the backend may still refuse some content. |  |
-
-</details>
-
-<details open>
-<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;20 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 4.10.27-googleplay |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [AMOLED black](#amoled-black) | Pure black backgrounds instead of chess.com's dark grey, in the newer and the older screens. Switch it in Noam's Patches (then restart the app). |  |
-| [Accent color](#accent-color) | Your own colour in place of chess.com's green, chosen in Noam's Patches → Accent color: buttons, highlights, icons and text of the app. |  |
-| [Arcade animations](#arcade-animations) | Adds the chess.com website's Arcade piece animations to the classic board (live games and the Puzzle Rush, Puzzle Battle, Learning and Review puzzle modes): light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. The newer board used by bot games, the Daily Puzzle, Solve Puzzles and Lichess Puzzles is not covered yet. Switch it in Noam's Patches. |  |
-| [Arrows in games](#arrows-in-games) | Adds Arrows and Clear buttons to the live, daily and pass-and-play game bars, and a small chip over the board in bot games. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |  |
-| [Board colors](#board-colors) | Choose the board's square colours: your own, or one of chess.com's colour themes, on every board of the app. In Noam's Patches → Board colors. |  |
-| [Clone Chess.com](#clone-chess-com) | Renames the app to com.chess.noam so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install. |  |
-| [Customize Home screen](#customize-home-screen) | Choose which tiles and sections the Home screen shows, and the order of the tiles. |  |
-| [Customize bottom bar](#customize-bottom-bar) | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train) and their order, in Noam's Patches → Bottom bar. |  |
-| [Hide Premium-only content](#hide-premium-only-content) | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked. |  |
-| [Lichess Puzzles](#lichess-puzzles) | Puzzles from Lichess becomes the Puzzles tab's big button, with chess.com's Solve Puzzles above it. Lichess's puzzles play in chess.com's own puzzle screen (board, coach, sounds), rated on the phone the way Lichess rates them; nothing is sent to chess.com. |  |
-| [Limits as toasts](#limits-as-toasts) | When a free limit is reached (Game Review, puzzles, lessons, drills, videos…) a short toast says so instead of a full-screen Premium offer, and promotional pop-ups are not shown. Nothing is unlocked: the limits stay exactly as they are. |  |
-| [No ads](#no-ads) | Banner, full-screen and game-over ads are not loaded or shown, and neither are their Remove Ads links: the app's own "ads enabled" state and the account's show-ads flag, which are off for members, stay off. |  |
-| [No rating prompts](#no-rating-prompts) | The app doesn't ask you to rate it on Google Play. Switch it in Noam's Patches. |  |
-| [Noam's Patches settings](#noam-s-patches-settings) | Adds a Noam's Patches row at the top of the More tab, where the other patches of this bundle are switched on and off. Patches you did not select do not show up there. |  |
-| [Stockfish analysis](#stockfish-analysis) | Stockfish 19 on your phone, offline (arm64): best-move arrows on finished games, the analysis boards, the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), and an eval bar where chess.com has none of its own. It never shows while a game is being played or in puzzles. Patching downloads the official Stockfish 19 (80 MB) from Stockfish's GitHub, so it needs internet. |  |
-| [Time controls under a minute](#time-controls-under-a-minute) | The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, with or without increment, the way the website allows. Labels read "30 sec" and "0:30+1". |  |
-| [Unlimited Game Review](#unlimited-game-review) | Game Review asks who reviews the game: chess.com, Lichess's servers (online, with your Lichess account) or, with the Stockfish analysis patch, Stockfish on your phone (offline, no daily limit). A Lichess or phone review is scored the Lichess way (accuracy, centipawn loss, and inaccuracies, mistakes and blunders) and shown in chess.com's own review screen. Finished games only; a live game on screen is never analysed. |  |
-| [Unlimited Play Coach](#unlimited-play-coach) | Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode. |  |
-| [Unlock Premium content](#unlock-premium-content) | The app's own premium-tier check always answers with the top tier, so content gated on it (lessons, drills, insights, themes, puzzle-rush extras and anything else that reads the account's tier) treats the account as a member. The server still decides what you may actually play online. |  |
-| [Unlock all bots](#unlock-all-bots) | Every bot in Versus Bots can be played, including ones only Premium members may play. |  |
-
-</details>
-
-<details open>
-<summary>📦 Duolingo&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 6.104.5 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Disable dynamic app icon](#disable-dynamic-app-icon) | Prevents Duolingo from changing the app icon. Only the default icon will be available. |  |
-| [Enable Premium](#enable-premium) | Enables app features locked behind the subscription paywall. Some features like AI video calls may not work. | • Type |
-| [Enable debug mode](#enable-debug-mode) | Enables hidden debug menu in settings. |  |
-| [Unlimited RampUp time](#unlimited-rampup-time) | The timer for RampUp challenges will never decrease. |  |
-
-</details>
-
-<details open>
-<summary>📦 Nova Launcher&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 90200 (9.0.2) |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Disable telemetry](#disable-telemetry) | Stops Nova's telemetry and ad traffic at the source: the analytics consent gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session Replay), the Novalytics raw-data upload, and the ad-mediation configuration fetch. Nothing the launcher does changes; for a fully offline launcher use the internet patch. |  |
-| [Enable Prime](#enable-prime) | Unlocks Nova Launcher Prime by starting the app in the prime state and reporting an active subscription, so the settings and features gated on Prime are available. |  |
-| [Remove internet & tracking permissions](#remove-internet-tracking-permissions) | Removes the INTERNET permission for an OS-enforced offline mode, together with the ad-tracking and licence-check permissions, and disables the Branch Search, Audience Network, FCM and Google Play Services measurement components. |  |
-
-</details>
-
-<details open>
-<summary>📦 Solid Explorer&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 3.6.5 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Disable telemetry](#disable-telemetry) | Stops Solid Explorer's Firebase Analytics and Crashlytics collection, both at the app's own analytics switch and through the SDK manifest flags. |  |
-| [Enable Pro](#enable-pro) | Enables the features locked behind the Pro subscription. |  |
-
-</details>
-
-<details open>
-<summary>📺 Projectivy Launcher (Android TV)&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 4.74 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Disable tracking](#disable-tracking) | Stops Projectivy's analytics events, Firebase Performance configuration, advertising-ID lookup and the Firebase Installations and Crashlytics settings requests. |  |
-| [Unlock Premium](#unlock-premium) | Unlocks Projectivy Launcher's premium features by starting the app in its registered state, so the purchase prompts and feature locks are gone. |  |
-
-</details>
-
-<details open>
-<summary>📦 Sleep as Android&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 20261016 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Enable Cloud Premium](#enable-cloud-premium) | Reports the Sleep Cloud subscription as active. Client side only; the backend may still refuse. |  |
-| [Enable Premium](#enable-premium) | Unlocks Sleep as Android Premium. Tap Wait I already Paid when Prompted |  |
-
-</details>
-
-<details open>
-<summary>📺 Sparkle TV (Android TV)&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 2.4.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Enable Plus](#enable-plus) | Unlocks the Plus subscription features, including DVR, timeshift, multiview, VOD (movies & series), multi-source setup and channel/category editing. |  |
-
-</details>
-
-<details open>
-<summary>📦 SnoreLab&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 2.33.7.7953 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Enable Premium](#enable-premium) | Enables app features locked behind the subscription paywall. |  |
-
-</details>
-
-<details open>
-<summary>📦 Trakt&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 3.28.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Fix sign-in](#fix-sign-in) | Signs in through a regular browser tab so the OAuth callback can return to a re-signed build. If the browser offers to open Trakt, choose it. |  |
-| [Unlock VIP](#unlock-vip) | Reports the signed-in account as VIP to the app's own checks, unlocking the local VIP gates (the recap screens, the VIP badge and the other surfaces gated on that flag). Client side only: limits and perks the Trakt API enforces server-side still follow the real account tier. |  |
-
-</details>
-
-<details open>
-<summary>📦 nzb360&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 25.3 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Unlock All Access](#unlock-all-access) | Unlocks All Access without the in-app purchase, so every service module and the Upgrade Center behave as if the subscription is active. |  |
-
-</details>
-
-<details open>
-<summary>📦 FolderSync&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 4.14.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Unlock Premium](#unlock-premium) | Unlocks FolderSync's premium without the in-app purchase and removes the ads, so you get unlimited sync pairs and the advanced options. |  |
-
-</details>
-
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**Chess.com**](PATCHES.md#chesscom-comchess) | 20 | `4.10.27-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
+| 2 | [**Duolingo**](PATCHES.md#duolingo-comduolingo) | 4 | `6.104.5` | [`com.duolingo`](https://play.google.com/store/apps/details?id=com.duolingo) |
+| 3 | [**FolderSync**](PATCHES.md#foldersync-dktacitandroidfoldersynclite) | 1 | `4.14.0` | [`dk.tacit.android.foldersync.lite`](https://play.google.com/store/apps/details?id=dk.tacit.android.foldersync.lite) |
+| 4 | [**Nova Launcher**](PATCHES.md#nova-launcher-comteslacoilswlauncher) | 3 | `90200 (9.0.2)` | [`com.teslacoilsw.launcher`](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher) |
+| 5 | [**NYT Games**](PATCHES.md#nyt-games-comnytimescrossword) | 2 | `6.50.0` | [`com.nytimes.crossword`](https://play.google.com/store/apps/details?id=com.nytimes.crossword) |
+| 6 | [**nzb360**](PATCHES.md#nzb360-comkevinforemannzb360) | 1 | `25.3` | [`com.kevinforeman.nzb360`](https://play.google.com/store/apps/details?id=com.kevinforeman.nzb360) |
+| 7 | [**Projectivy Launcher (Android TV)**](PATCHES.md#projectivy-launcher-android-tv-comspockyprojengmenu) | 2 | `4.74` | [`com.spocky.projengmenu`](https://play.google.com/store/apps/details?id=com.spocky.projengmenu) |
+| 8 | [**Sleep as Android**](PATCHES.md#sleep-as-android-comurbandroidsleep) | 2 | `20261016` | [`com.urbandroid.sleep`](https://play.google.com/store/apps/details?id=com.urbandroid.sleep) |
+| 9 | [**SnoreLab**](PATCHES.md#snorelab-comsnorelabapp) | 1 | `2.33.7.7953` | [`com.snorelab.app`](https://play.google.com/store/apps/details?id=com.snorelab.app) |
+| 10 | [**Solid Explorer**](PATCHES.md#solid-explorer-plsolidexplorer2) | 2 | `3.6.5` | [`pl.solidexplorer2`](https://play.google.com/store/apps/details?id=pl.solidexplorer2) |
+| 11 | [**Sparkle TV (Android TV)**](PATCHES.md#sparkle-tv-android-tv-sehedekonsultsparkle) | 1 | `2.4.0` | [`se.hedekonsult.sparkle`](https://play.google.com/store/apps/details?id=se.hedekonsult.sparkle) |
+| 12 | [**Trakt**](PATCHES.md#trakt-tvtrakttrakt) | 2 | `3.28.0` | [`tv.trakt.trakt`](https://play.google.com/store/apps/details?id=tv.trakt.trakt) |
 <!-- PATCHES_END -->
 
-## 📱 Sleep as Android
+## 📱 Apps
 
-Supported target: `20261016`.
+How each patch set works, in a paragraph. The linked page is that app's handbook: the hook
+map, the port history, the known issues and the on-device verification record.
 
-| Patch | Default | What it does |
-|---|---|---|
-| Enable Premium | on | Unlocks the in-app premium features. |
-| Enable Cloud Premium | off | Reports the Sleep Cloud subscription as active (client-side only). |
+### Sleep as Android
 
-Sleep as Android validates purchases on-device: Play Billing's signature is checked against
-an RSA key in `classes4.dex`, the result is written as a plain `BS = 42` in the `TVF`
-preferences, and `TrialFilter` turns that into `isTrial = false`. The patches rewrite that
-decision — and clear the two tamper signals a re-signed sideload sets — instead of forging a
-receipt. The paid `com.urbandroid.sleep.full.key` unlocker does not work alongside them:
-Morphe re-signs the app, so the `checkSignatures()` comparison between the two packages
-fails.
+Premium is decided on-device: the Play Billing signature check is rewritten and the two
+tamper flags cleared, so the paid `com.urbandroid.sleep.full.key` unlocker is neither needed
+nor compatible. APK only.
 
 [How the app decides you are premium →](docs/apps/sleep-as-android.md)
 
-## 📱 SnoreLab
+### SnoreLab
 
-Supported target: `2.33.7.7953` (XAPK).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Enable Premium | on | Unlocks the in-app premium features. |
-
-The patch forces the local premium source (`up.h.q()` and `mp.d.p(...)`) to `true`, so the
-billing merge always reports `Premium`; the backend still sees the real account.
-
-Recording needs microphone access: without it, **Start** silently bounces back to the
-landing page, because `NightViewActivity` finishes itself when `RECORD_AUDIO` is missing.
-Grant it in the app's permissions, or
-`adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`, and re-check after
-every install — reinstalling forgets runtime permissions.
+Forces the local premium source (`up.h.q()`, `mp.d.p(...)`) so the billing merge always
+reports Premium; the backend still sees the real account. Recording needs the microphone
+permission — grant it again after every reinstall. XAPK.
 
 [Port notes, verification and billing details →](docs/apps/snorelab.md)
 
-## 📱 NYT Games
+### NYT Games
 
-Supported target: `6.50.0` (APKM).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Unlock Subscription | on | Reports the account as an active Games subscriber (client-side only). |
-| AMOLED Black | on | Native UI only: paints the app's own dark theme pure black (`#000000`). |
-
-The patch forces `SubauthEntitlementClientImpl.P()` (`isSubscribedForGames`), the bit the
-rest of the app reads as "subscribed", while leaving the signed-in and linked bits alone.
-Archives and bonus puzzles open. Anything the NYT backend decides (account pages, purchase,
-restore) still sees the real account, and one-time Game **Packs** are not covered.
-
-AMOLED Black covers the native UI only: Wordle, Connections, Strands and friends are
-WebViews with the website's own dark theme and stay dark grey.
+Forces `SubauthEntitlementClientImpl.P()`, the bit the app reads as Games-subscribed, so
+archives and bonus puzzles open. AMOLED Black covers the native UI only — the games are
+WebViews with the website's own dark theme.
 
 [Port notes, verification and the AMOLED write-up →](docs/apps/nyt-games.md)
 
-## 📱 Chess.com
+### Chess.com
 
-Supported target: `4.10.27-googleplay`. Older builds, including 4.10.23, are no longer
-supported.
-
-20 patches, most backed by the bundle's Java extension. The **Noam's Patches** row in the
-More tab turns the feature patches on and off, and only the patches you selected appear
-there. Stockfish analysis downloads the official arm64 engine (about 80 MB) while patching,
-so it needs internet; Clone Chess.com installs the app as `com.chess.noam` next to the real
-one and is off by default.
+Twenty patches on the bundle's Java extension: the **Noam's Patches** row switches features
+on and off, Stockfish downloads the official arm64 engine (~80 MB) while patching, and Clone
+installs alongside the stock app as `com.chess.noam`. Only the current target is supported.
 
 [Patch groups, caveats and credits →](docs/apps/chess-com.md)
 
-## 📱 Duolingo
+### Duolingo
 
-Supported target: `6.104.5` (APKM, versionCode 2494).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Enable Premium | on | Reports the signed-in account as Super (or MAX) so the client unlocks subscriber features. |
-| Disable dynamic app icon | off | Removes the disabled launcher aliases so only the default icon remains. |
-| Enable debug mode | off | Adds the hidden **Debug options** menu to Settings. |
-| Unlimited RampUp time | off | Pins the RampUp challenge timer at one hour. |
-
-The premium fields are written on the `User` wrapped by the `LoggedIn` state, so only the
-signed-in account changes and a friend's profile still shows their real state. Email login
-on the re-signed build depends on the login-integrity patch, which every other Duolingo
-patch depends on.
+Writes the premium fields on the `LoggedIn` `User` only, so the signed-in account reads
+Super (or MAX) while other profiles stay real. Email login on the re-signed build needs the
+login-integrity patch, which every other Duolingo patch depends on.
 
 [6.104.5 hook changes and on-device verification →](docs/apps/duolingo.md)
 
-## 📱 Nova Launcher
+### Nova Launcher
 
-Supported target: `90200 (9.0.2)` (APK, versionCode `90200`).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Enable Prime | on | Unlocks the features gated on Nova Prime. |
-| Disable telemetry | on | Stops the analytics consent gate, Amplitude, the Novalytics upload and the ad-mediation fetch. |
-| Remove internet & tracking permissions | off | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
-
-Nova keeps the Prime decision on the device. The patch returns `true` from the static Prime
-gate (`rw.e1.b()`), forces the persisted `"1"` value read at startup to `0x200` (the app's own
-"direct licence" state), and returns `true` from the subscription-on-record check
-(`lx.w0.v()`), which also keeps the licence revocation path from starting. 9.0.1 split the old
-subscription check in two and 9.0.2 keeps that split; only the Prime-level half is forced, so
-the newer Plus tier stays gated. Client-side only: anything Nova asks its backend for still needs a real account.
-
-The telemetry patch forces Nova's own analytics-consent predicate (`q0.t.i()`) to false, which
-stops the runtime re-enable of Firebase Analytics/Crashlytics, turns Amplitude off (including
-Session Replay) and skips the raw-data upload and the ad-mediation config fetch. It changes
-nothing the launcher does: the Firebase feature-flag (Remote Config) fetch is deliberately left
-alone so flags keep working, which also means Firebase's own plumbing still reaches Google.
-Making the app fully silent is the internet patch's job, not this one.
-
-The internet patch is a separate, opt-in OS-level safeguard: it removes `INTERNET` and the
-ad-tracking permissions and disables the Branch, Audience Network, FCM and GMS measurement
-components. The launcher itself keeps working, but weather, Nova Now cards, Sesame, Nova AI and
-update checks can no longer reach their servers — that is why it is off by default.
+Returns `true` from the static Prime gate and the subscription-on-record check, and seeds the
+app's own direct-licence state; the newer Plus tier stays gated. Telemetry off stops the
+consent gate, Amplitude and the ad fetch; the internet patch removes `INTERNET` outright and
+is off by default.
 
 [Port notes, hook map and on-device verification →](docs/apps/nova-launcher.md)
 
-## 📱 FolderSync
+### FolderSync
 
-Supported target: `4.14.0` (APKM, versionCode `2020100216`).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Unlock Premium | on | Reports the lite build as the paid version and turns off its ads. |
-
-FolderSync keeps the licence in one `VersionFeaturesConfig` record and rebuilds it from Play
-Billing on every preference change, so forcing only the preference getter would be undone a
-moment after startup. The patch forces the constructor's `isPaidVersion` argument instead, which
-covers every config the app builds, and forces `getPremiumVersionPurchased()` for the readers
-that use the preference directly. `showAds` follows the same flag, so the dashboard ads are
-gone, and the lite build already ships `Int.MAX_VALUE` for the account and folder-pair limits.
-Anything FolderSync's backend verifies still sees the real account.
+Forces `VersionFeaturesConfig`'s `isPaidVersion` argument, so every config the app rebuilds
+is paid and `showAds` follows. The lite build already ships `Int.MAX_VALUE` account and
+folder-pair limits.
 
 [Port notes, billing details and verification →](docs/apps/foldersync.md)
 
-## 📱 Projectivy Launcher
+### Projectivy Launcher
 
-Supported target: `4.74` (versionCode `101`), as both the publisher's GitHub universal APK and
-the APKMirror APKM.
-
-| Patch | Default | What it does |
-|---|---|---|
-| Unlock Premium | on | Starts the app in its registered state, so the purchase prompts and feature locks are gone. |
-| Disable tracking | on | Stops the app's analytics events, Firebase Performance configuration, advertising-ID lookup and the Firebase Installations and Crashlytics settings requests. |
-
-The premium flag is one `StateFlow<Boolean>` created by `PTApplication`, and it is inverted:
-`true` means **not registered**. The patch flips the constructor's `Boolean.TRUE` seed to
-`FALSE` and turns the licence writer `d(Z)V` into `return-void`, so neither the startup re-check
-nor the Play Billing collector can set it back.
-
-The tracking patch ports hxreborn's five-hook Projectivy patch: it returns the app's analytics
-helper (`PTUtils.e`) and the Firebase Performance and advertising-ID calls early, and swaps the
-Firebase Installations and Crashlytics settings hosts for `localhost`, so those requests fail
-before they leave. It is not a firewall — Firebase's own initialisation and the app's privacy
-preference are left alone — but it removes the app's event collection and the two SDK endpoint
-builders.
-
-The GitHub APK is universal with all four ABIs, so one patched file works on 64-bit and
-32-bit TVs. The APKM from APKMirror is the arm64-v8a + xhdpi variant: its patched output keeps
-only `arm64-v8a` libraries, so it belongs on a 64-bit TV. Both containers are declared because
-the file type is part of compatibility. Every patch depends on an internal resource patch that
-sets `android:extractNativeLibs="true"`, without which a repackaged build can fail on 16 KB-page
-devices with `INSTALL_FAILED_NO_MATCHING_ABIS`.
+Flips the inverted `StateFlow<Boolean>` premium flag and neutralises the licence writer;
+tracking off ports the five-hook patch for analytics, Firebase Performance, the ad ID and the
+Installations/Crashlytics hosts. Ships as both the universal APK and the arm64 APKM.
 
 [Port notes, hook map and verification →](docs/apps/projectivy-launcher.md)
 
-## 📱 Solid Explorer
+### Solid Explorer
 
-Supported target: `3.6.5` (APKM, versionCode `306051`).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Enable Pro | on | Reports the free licence as Pro, so the Pro features unlock and the ads are gone. |
-| Disable telemetry | on | Stops Firebase Analytics and Crashlytics collection at the app's own analytics switch and through the SDK manifest flags. |
-
-The licence is one immutable `LicenseDetails` record, and every gate reads its `LicenseState`:
-`FeatureGate.isAccessGranted()` and `isPro()` accept `SUBSCRIBER` and `PREMIUM_PRO`. At the end
-of the record's constructor the patch rewrites any state that is not already Pro to
-`PREMIUM_PRO`, which unlocks the Pro features (folder encryption, the storage analyser, backup
-sync, icon sets) and stops the ad views from being created. Using `isPro()` rather than "reports
-ads" also covers the states the app falls back to when billing or the backend fails, so the
-unlock does not depend on the licence resolving; a real subscriber keeps the subscriber UI.
-
-"Disable telemetry" pins `SEApp.setAnalyticsEnabled(false)` — the switch the app's own privacy
-screen uses — and adds the Firebase/Google Analytics "collection off" manifest flags, so neither
-Analytics nor Crashlytics collects even on a fresh install. Firebase Auth is untouched, so
-sign-in and the licence backend keep working.
+Rewrites any non-Pro `LicenseState` to `PREMIUM_PRO` at the `LicenseDetails` constructor, so
+every gate unlocks and the ad views are never created. Telemetry off uses the app's own
+analytics switch plus the Firebase manifest flags.
 
 [Port notes, hook map and verification →](docs/apps/solidexplorer.md)
 
-## 📱 nzb360
+### nzb360
 
-Supported target: `25.3` (versionCode `537`, universal APK).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Unlock All Access | on | Reports All Access as active, so every service module and the Upgrade Center unlock. |
-
-All Access is decided on the device by `NZB360LicenseHelper`: `isAASubscriptionActive()` gates
-`isUnlocked(Service, Z)`, and the two `isLocked` wrappers the UI calls invert it. The patch
-rewrites those four licence checks plus `Contract$UIState.isSubscribed()` for the Upgrade
-Center, and seeds the plan toggle on `"Yearly"`. The modules added in 25.3 need no change
-because the unlock is at the All Access level; credits and Feature Bounties are separate and are
-not granted, and anything the backend verifies still sees the real account.
+Rewrites the four `NZB360LicenseHelper` checks and the Upgrade Center's `isSubscribed()`, so
+All Access is active for every service module. Credits and Feature Bounties stay ungranted.
 
 [Port notes, hook map and verification →](docs/apps/nzb360.md)
 
-## 📱 Trakt
+### Trakt
 
-Supported target: `3.28.0` (APKM, versionCode `452`).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Fix sign-in | on | Signs in through a regular browser tab so the OAuth callback can return to a re-signed build. If the browser offers to open Trakt, choose it. |
-| Unlock VIP | on | Reports the signed-in account as VIP to the app's own checks, unlocking the local VIP gates. |
-
-VIP is one boolean on the Kotlinx-serialized `User` model. The patch sets it in both
-constructors that write it — the primary one used when mapping the API response and the
-serialization synthetic used when decoding a cached session — so the local VIP gates (the recap
-screens, the VIP badge, Discover → Filters) see a VIP account. Server-enforced limits and perks
-still follow the real tier.
-
-3.28 signs in through AuthTab with an `https://app.trakt.tv/…` redirect, and Chrome only
-completes that hand-off after Digital Asset Links verification, which a Morphe-signed build
-fails. `Fix sign-in` forces the HTTPS callback on and routes the flow to the app's regular
-Custom Tab path, which `MainActivity` already accepts; the callback may ask for **Open in
-Trakt** once. Without it, AuthTab fails and the retired `trakt://auth` redirect is refused.
+Sets the VIP bit on both `User` constructors — the API mapping and the cached-session
+decoder. Fix sign-in routes OAuth through a regular Custom Tab, because Digital Asset Links
+verification fails on a re-signed build.
 
 [Sign-in, hook map and verification →](docs/apps/trakt.md)
 
-## 📱 Sparkle TV
+### Sparkle TV
 
-Supported target: `2.4.0` (APK, versionCode `204004`, Android TV only).
-
-| Patch | Default | What it does |
-|---|---|---|
-| Enable Plus | on | Unlocks the Plus subscription features: DVR, timeshift, multiview, VOD, multi-source setup and channel/category editing. |
-
-Sparkle keeps the licence in one bitmask and asks one static gatekeeper
-(`kh.x.e(Context, int mask, int required, String prompt)`) from every premium surface, so
-returning `true` at its entry opens all of them. The patch also forces the mask that
-`MainActivity.K` and `LibUtils.h` distribute to `0xFF`, pins the feature bits the gatekeeper
-compares against, and neutralises the native handshake plus the debugger and
-purchase-signature checks. The setup wizard keeps its own copy of the mask: it is seeded and
-then re-asserted in the overview updater (a Play Billing failure callback writes `0` into it),
-and the six fragments that cache it are clamped. The VOD background artwork is capped at
-960 x 540dp — still 4K at density 4 — because the stock 2000dp values ask Glide for an
-8000 x 8000 bitmap on a 640 dpi TV, which Android refuses to draw and which killed
-Movies/Series on entry.
-
-Timeshift is untouched — the patch only changes the licence decision, never the session or
-buffer classes. Client-side only: anything the backend verifies still sees the real account.
+Returns `true` at the single `kh.x.e` gatekeeper and pins the licence mask, including the
+setup wizard's own copy. VOD artwork is capped at 960×540dp so movies and series render on a
+4K/640 dpi TV. Android TV, APK.
 
 [Licence model, hook map and verification →](docs/apps/sparkle.md)
 
