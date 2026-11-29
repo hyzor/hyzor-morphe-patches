@@ -41,8 +41,8 @@ is in [PATCHES.md](PATCHES.md).
 
 ## 📱 Apps
 
-How each patch set works, in a paragraph. The linked page has the hook map, the port history
-and the on-device verification record.
+How each patch set works, in a paragraph. The linked page is that app's handbook: the hook
+map, the port history, the known issues and the on-device verification record.
 
 ### Sleep as Android
 
