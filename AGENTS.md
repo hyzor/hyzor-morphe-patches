@@ -755,9 +755,10 @@ force-stop the app so the next test starts cold.
   README bundle index and `PATCHES.md`, commits them with `[skip ci]`, publishes the bundle
   and attests it, then commits `patches-bundle.json` in a second commit once the release
   asset exists (so the download URL it advertises is live), and backmerges `main` into `dev`.
-  `downloadUrlTemplate` hard-codes `https://github.com`: the pinned `@MorpheApp/changelog`
-  does not substitute `${host}` (it renders it literally), and this repository is on
-  github.com, not GitHub Enterprise.
+  `downloadUrlTemplate` uses `${host}`, which the pinned `@MorpheApp/changelog` substitutes
+  (host support, `bd1d5aa`), so the domain follows the repository instead of being hard-coded.
+  The release *path* is still GitHub's; on a move to GitLab, change it to
+  `https://${host}/${owner}/${repo}/-/releases/v${version}/downloads/patches-${version}.mpp`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
 
