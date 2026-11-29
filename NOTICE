@@ -43,10 +43,13 @@ The Duolingo patches (patches/src/main/kotlin/dev/hyzor/patches/duolingo) are de
 from hoo-dles/morphe-patches (https://github.com/hoo-dles/morphe-patches), GPLv3, with
 additional Duolingo 6.104.3 support.
 
-The Nova Launcher patch (patches/src/main/kotlin/dev/hyzor/patches/nova) is derived from
+The Nova Launcher patches (patches/src/main/kotlin/dev/hyzor/patches/nova) are derived from
 rushiranpise/morphe-patches (https://github.com/rushiranpise/morphe-patches) and
 hoo-dles/morphe-patches (https://github.com/hoo-dles/morphe-patches), both GPLv3, with
-additional Nova Launcher 8.9.7 support.
+additional Nova Launcher 9.0.1 support. The privacy patches ("Disable telemetry" and
+"Remove internet & tracking permissions") are ported from springfurst/morphe-patches
+(https://github.com/springfurst/morphe-patches), GPLv3, re-resolved for 9.0.1; that bundle's
+own Enable Prime patch was in turn ported from this repository.
 
 The FolderSync patch (patches/src/main/kotlin/dev/hyzor/patches/foldersync) is derived from
 arandomhooman/hoomans-morphe-patches (https://github.com/arandomhooman/hoomans-morphe-patches),

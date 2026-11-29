@@ -7,6 +7,8 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/nova/`](../../patches/src/ma
 | Patch | Default | What it does |
 |---|---|---|
 | Enable Prime | on | Unlocks the features gated on Nova Prime. |
+| Disable telemetry | on | Stops the analytics consent gate, Amplitude, the Novalytics upload and the ad-mediation fetch. |
+| Remove internet & tracking permissions | off | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
 
 ## Why 8.9.5 is not supported
 
@@ -101,6 +103,84 @@ The patch deliberately forces only `v()`. Forcing `w()` as well would report Plu
 Only client-side decisions change. Anything Nova asks its backend for still needs a real
 account.
 
+## Privacy patches
+
+The two privacy patches from [issue #71](https://github.com/hyzor/hyzor-morphe-patches/issues/71)
+are independent: one is a `bytecodePatch`, the other a `resourcePatch`, and neither declares a
+dependency on the other. The telemetry patch is on by default; the internet-removal patch is
+opt-in because it changes what the launcher can do.
+
+### Disable telemetry (default on)
+
+`q0.d.h(Context)` is the app's analytics-consent predicate: it reads the opt-in preference
+(`Pref3.j()`) and then requires `q0.d.s(Context)` to be false. That single boolean decides four
+separate things:
+
+- `NovaApplication.onCreate` gates the Firebase block on it — the block that calls
+  `Analytics.zzq(TRUE)` and `Crashlytics.setCrashlyticsCollectionEnabled`. The stock manifest
+  already ships `firebase_analytics_collection_enabled`,
+  `firebase_crashlytics_collection_enabled` and `google_analytics_adid_collection_enabled` as
+  `false`, so this method *is* the runtime re-enable the privacy request describes.
+- the same `onCreate` passes it to `ix.b.b(Context, Z, Lx/a)` as Amplitude's enable flag.
+- `q0.d.j(Context)` applies it: Firebase/Crashlytics collection flags,
+  `Amplitude.setOptOut(!consent)`, and whether `ix.k.c()` (the session-replay/config path) runs.
+- `NovaLauncher.onStart` copies it into the reporting flag that short-circuits metrics.
+
+Forcing `h()` to `false` therefore restores the app's own "do not collect" default at all four
+call sites at once. All four are telemetry consumers; none drives UI state. On top of that the
+patch keeps three network-level kills, so it still holds if something re-enables consent:
+
+- the Amplitude initialiser returns before creating the instance, so no Session Replay plugin
+  is loaded (`ix.b.b` stays null; every static wrapper on `ix.b` null-checks it),
+- the Novalytics raw upload returns `Boolean.TRUE`,
+- the ad-mediation config fetch returns `null`.
+
+The Novalytics polarity matters. `SubmitRawDataLogWork` deletes the local batch when the upload
+returns `true` and schedules a WorkManager retry when it returns `false`, so returning `true`
+discards the batch without sending it and stops retrying. The 8.9.7 upstream patch returned
+`false`, which on 9.0.1 would have looped the worker against a removed permission.
+
+The bundled Sentry SDK (`classes5/io/sentry`) is left alone: the app never calls `Sentry.init`,
+so it never runs.
+
+### The rule behind this patch: no functional degradation
+
+Every hook above silences a reporter; none of them changes what the launcher does. That rule is
+why Firebase's own Remote Config fetch is deliberately **not** touched — Nova reads feature
+flags from it, so forcing it to fail would pin those flags to the bundled defaults — and why the
+offline mode is a separate, opt-in patch instead of a side effect of this one.
+
+The cost of staying functional is that the Firebase SDK's own plumbing still runs:
+`FirebaseInitProvider` initialises `FirebaseApp` at startup, and the Remote Config fetch plus
+its Firebase Installations (FIS) registration still reach Google. Those are infrastructure
+calls, not analytics. On a re-signed build FIS even logs `403 Forbidden`, because the signing
+certificate is not registered with Nova's Firebase project.
+
+Analytics and crash collection stay off regardless, and not only because of the consent flag:
+`jy.c.b` and `jy.c.d` — the `FirebaseAnalytics` and `Crashlytics` clients — are assigned only
+inside the two consent-gated blocks, so they stay `null`. That also neutralises the third
+collection-enable site, `tw.u.a(Context)`, which reads the raw opt-in preference instead of the
+consent predicate: it null-checks both fields, so it becomes a no-op.
+
+Making the app silent on the wire is what the internet patch is for.
+
+### Remove internet & tracking permissions (default off)
+
+A manifest-only patch. It removes seven permissions — `INTERNET`, `AD_ID`,
+`ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, both
+`BIND_GET_INSTALL_REFERRER_SERVICE` variants and `CHECK_LICENSE` — and sets
+`android:enabled="false"` on the 20 Branch Search, Meta Audience Network, Nova FCM and GMS
+measurement components.
+
+`INTERNET` is the OS-level safeguard: with it gone the launcher cannot reach any endpoint,
+including the Firebase collection endpoints its crash reporter would use through Google Play
+Services. The core launcher keeps working — home screen, drawer, gestures, widgets, local
+backup/restore and local search are all local.
+
+The cost is the internet-facing surface: weather, Nova Now promo cards, Sesame integrations,
+Nova AI and update checks stay empty. That is why the patch is `default = false` and has to be
+selected explicitly.
+
 ## Verification
 
 - `python3 tools/verify_fingerprints.py <stock 9.0.1 apk>` resolves all three pinned methods.
@@ -130,3 +210,47 @@ account.
 - On this emulator the Hide apps list renders empty if the settings screen is opened without
   the launcher's app list having been loaded first; opening the app drawer populates it. That
   reproduced without involving the patch.
+
+### Privacy patches, static checks
+
+All against the stock 9.0.1 APK in `.tmp/nova_launcher/9.0.1/in/`:
+
+- `python3 tools/verify_fingerprints.py <stock apk>` resolves the four privacy anchors and the
+  three string literals, alongside the three Prime anchors.
+- Each patch applied alone, and both together, with `--validate`: every fingerprint matched
+  exactly once. The combined apply reported `Changed 4 of 50954 classes to mutable`.
+- Patched manifest (`aapt2 dump xmltree`): all seven permissions are gone, and the 20 target
+  components carry `android:enabled="false"`. 32 components are disabled in total; the other
+  12 (AndroidX work proxies, the Sesame bridge, `HomeReset`, `SecondaryDisplayLauncher`) already
+  ship that way in the stock APK.
+- Patched DEX, decompiled from the new `classes7.dex` shard: `q0.d.h()` is
+  `const/4 v0, 0x0; return v0`, `ix.b.b()` is `return-void`, `x00.b.a()` is
+  `sget-object v0, Ljava/lang/Boolean;->TRUE; return-object v0`, and `xw.c.a()` is
+  `const/4 v0, 0x0; return-object v0`.
+- Independence, checked on the two single-patch outputs: telemetry-only keeps `INTERNET` and
+  adds `classes7.dex`; internet-only removes the permission and leaves the six original dex
+  shards untouched.
+
+### Privacy patches, on-device
+
+Emulator `emulator-5554` (`sdk_gphone64_x86_64`, Android 16 / API 36). The previously installed
+Nova used an older per-app key, so the first install failed with
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE` and needed one uninstall, as documented for other
+installs on this device. Everything below was signed with the project key.
+
+| Build | Cold start | Evidence |
+|---|---|---|
+| stock 9.0.1 | ok | `Amplitude` logs 3 SDK lines (`Skip event for opt out config`, `Google Play Services not available`) |
+| Disable telemetry only | ok, no fatal exception | `INTERNET` still granted; **0** `Amplitude` lines — the SDK is never initialised |
+| Remove internet only | not installed separately | — (manifest checked in the APK instead) |
+| Both | ok, no fatal exception | `dumpsys package` has no `INTERNET`/`AD_ID`/`CHECK_LICENSE`; network attempts fail with `android_getaddrinfo failed: EPERM`; onboarding `Skip setup`, home screen and app drawer all render; no `Amplitude`, `rawDataLog` or mediation lines |
+| Default set (Enable Prime + Disable telemetry) | ok, no fatal exception | Morphe logs `Skipping disabled: Remove internet & tracking permissions (default)`; `INTERNET` is still granted; version row reads `Nova Prime 90100 (9.0.1)` |
+
+Screenshots: `screenshots/01-patched-both-home.png` (onboarding on the offline build),
+`02`/`03` (home screen and app drawer), `04`/`05` (default set, settings and the Prime version
+row). Logs: `harness/log-stock.txt`, `log-telemetry-only.txt`, `log-patched-both.txt`,
+`log-defaults.txt`.
+
+Not exercised: weather, Nova Now cards, Sesame, Nova AI, widgets, search, local backup/restore,
+and any long-running traffic capture — no proxy or `tcpdump` was used, so "no telemetry" rests
+on the stock/patched Amplitude A/B plus the DEX hooks, not on a packet capture.
