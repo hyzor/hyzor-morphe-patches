@@ -118,7 +118,7 @@ That is deliberate rather than an early `return-void`: the original body then st
 any instance that already exists to stop collecting. An early return would leave the field as
 the caller set it.
 
-A second, internal `resourcePatch` pins the Firebase and Google Analytics collection flags in
+A second, internal `patch` block pins the Firebase and Google Analytics collection flags in
 `AndroidManifest.xml`. The 3.6.5 manifest already ships
 `firebase_analytics_collection_enabled=false` and `firebase_crashlytics_collection_enabled=false`,
 so the runtime switch is the one that matters; the patch adds the rest of the canonical "off"

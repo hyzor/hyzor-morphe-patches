@@ -9,7 +9,8 @@
 package dev.hyzor.patches.solidexplorer.telemetry
 
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER
 import org.w3c.dom.Element
 
@@ -54,7 +55,7 @@ private fun forcedOffValueFor(name: String): String? {
 }
 
 /** Internal helper for [disableTelemetryPatch]; it never appears in the patch list. */
-internal val analyticsMetaDataPatch = resourcePatch(
+internal val analyticsMetaDataPatch = patch(
     description = "Pins the Firebase and Google Analytics collection flags off in the manifest.",
 ) {
     compatibleWith(SOLID_EXPLORER)

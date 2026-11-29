@@ -11,7 +11,7 @@ package dev.hyzor.patches.nova.premium
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import dev.hyzor.patches.nova.shared.Constants.NOVA_LAUNCHER
@@ -59,7 +59,7 @@ private const val PRIME_DIRECT_LICENSE = "0x200"
  * unsupported.
  */
 @Suppress("unused")
-val enablePrimePatch = bytecodePatch(
+val enablePrimePatch = patch(
     name = "Enable Prime",
     description = "Unlocks Nova Launcher Prime by starting the app in the prime state and " +
         "reporting an active subscription, so the settings and features gated on Prime are " +

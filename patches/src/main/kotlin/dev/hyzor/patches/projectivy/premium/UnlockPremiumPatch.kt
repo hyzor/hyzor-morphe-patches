@@ -11,7 +11,7 @@ package dev.hyzor.patches.projectivy.premium
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import dev.hyzor.patches.projectivy.install.extractNativeLibsPatch
 import dev.hyzor.patches.projectivy.shared.Constants.PROJECTIVY_APK
@@ -55,7 +55,7 @@ import dev.hyzor.patches.projectivy.shared.Constants.PROJECTIVY_APKM
  * is untouched.
  */
 @Suppress("unused")
-val unlockPremiumPatch = bytecodePatch(
+val unlockPremiumPatch = patch(
     name = "Unlock Premium",
     description = "Unlocks Projectivy Launcher's premium features by starting the app in its " +
         "registered state, so the purchase prompts and feature locks are gone.",

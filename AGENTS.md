@@ -342,9 +342,9 @@ integrity checks inside an app start to fail.
 
 ### Patch types and lifecycle
 
-- `bytecodePatch { }` — edits DEX. Most patches here.
-- `resourcePatch { }` — decodes resources and edits them (XML, manifest, arbitrary files).
-- `rawResourcePatch { }` — edits files without decoding resources (cheaper; none are used here).
+Every patch is declared with `patch { }`, which can edit DEX and decoded resources in the same
+patch. Each context is decoded the first time the patch needs it. The older `bytecodePatch`,
+`resourcePatch` and `rawResourcePatch` builders are deprecated and no longer used here.
 
 Each patch declares:
 
@@ -410,18 +410,18 @@ can follow which screen is open.
 
 ### Resources and the manifest
 
-`resourcePatch` decodes resources with ARSCLib. Typical operations in this repo:
+Patch blocks decode resources with ARSCLib on first use. Typical operations in this repo:
 
 ```kotlin
 document("res/values/strings.xml").use { doc -> /* edit XML */ }
-get("res/drawable/icon.xml").writeText(...)
+resourceFile("res/drawable/icon.xml").writeText(...)
 document("AndroidManifest.xml").use { doc -> /* add an activity, rename the package */ }
 ```
 
 Files in `patches/src/main/resources/` are bundled into the `.mpp`; a patch reads them from
 its own classloader (`javaClass.classLoader.getResourceAsStream(...)`) and writes them into
-the app (`get("res/…")` returns the APK-side file). The chess.com Lichess badge drawables
-are copied this way; the settings icon is written from a Kotlin string constant.
+the app (`resourceFile("res/…")` returns the APK-side file). The chess.com Lichess badge
+drawables are copied this way; the settings icon is written from a Kotlin string constant.
 
 ### In-app settings
 
@@ -755,6 +755,10 @@ force-stop the app so the next test starts cold.
   README bundle index and `PATCHES.md`, commits them with `[skip ci]`, publishes the bundle
   and attests it, then commits `patches-bundle.json` in a second commit once the release
   asset exists (so the download URL it advertises is live), and backmerges `main` into `dev`.
+  `downloadUrlTemplate` uses `${host}`, which the pinned `@MorpheApp/changelog` substitutes
+  (host support, `bd1d5aa`), so the domain follows the repository instead of being hard-coded.
+  The release *path* is still GitHub's; on a move to GitLab, change it to
+  `https://${host}/${owner}/${repo}/-/releases/v${version}/downloads/patches-${version}.mpp`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
 

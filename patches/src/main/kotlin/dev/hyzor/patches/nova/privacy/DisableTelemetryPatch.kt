@@ -8,7 +8,7 @@
 
 package dev.hyzor.patches.nova.privacy
 
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.nova.shared.Constants.NOVA_LAUNCHER
 import dev.hyzor.patches.util.returnEarly
 import dev.hyzor.patches.util.returnEarlyBoxedBoolean
@@ -54,7 +54,7 @@ import dev.hyzor.patches.util.returnEarlyVoid
  * The bundled Sentry SDK is left alone: the APK ships it but never calls `Sentry.init`.
  */
 @Suppress("unused")
-val disableTelemetryPatch = bytecodePatch(
+val disableTelemetryPatch = patch(
     name = "Disable telemetry",
     description = "Stops Nova's telemetry and ad traffic at the source: the analytics consent " +
         "gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session " +
