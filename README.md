@@ -9,7 +9,7 @@ Patches for apps I use, for use with [Morphe](https://morphe.software).
 | [NYT Games](docs/apps/nyt-games.md) | `com.nytimes.crossword` | `6.50.0` |
 | [Chess.com](docs/apps/chess-com.md) | `com.chess` | `4.10.27` |
 | [Duolingo](docs/apps/duolingo.md) | `com.duolingo` | `6.104.5` |
-| [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.1` |
+| [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.2` |
 | [FolderSync](docs/apps/foldersync.md) | `dk.tacit.android.foldersync.lite` | `4.14.0` |
 | [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.73` |
 | [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.5` |
@@ -332,7 +332,7 @@ patch depends on.
 
 ## 📱 Nova Launcher
 
-Supported target: `90100 (9.0.1)` (APK, versionCode `90100`).
+Supported target: `90200 (9.0.2)` (APK, versionCode `90200`).
 
 | Patch | Default | What it does |
 |---|---|---|
@@ -343,11 +343,11 @@ Supported target: `90100 (9.0.1)` (APK, versionCode `90100`).
 Nova keeps the Prime decision on the device. The patch returns `true` from the static Prime
 gate (`rw.e1.b()`), forces the persisted `"1"` value read at startup to `0x200` (the app's own
 "direct licence" state), and returns `true` from the subscription-on-record check
-(`lx.v0.v()`), which also keeps the licence revocation path from starting. 9.0.1 split the old
-subscription check in two; only the Prime-level half is forced, so the newer Plus tier stays
-gated. Client-side only: anything Nova asks its backend for still needs a real account.
+(`lx.w0.v()`), which also keeps the licence revocation path from starting. 9.0.1 split the old
+subscription check in two and 9.0.2 keeps that split; only the Prime-level half is forced, so
+the newer Plus tier stays gated. Client-side only: anything Nova asks its backend for still needs a real account.
 
-The telemetry patch forces Nova's own analytics-consent predicate (`q0.d.h()`) to false, which
+The telemetry patch forces Nova's own analytics-consent predicate (`q0.t.i()`) to false, which
 stops the runtime re-enable of Firebase Analytics/Crashlytics, turns Amplitude off (including
 Session Replay) and skips the raw-data upload and the ad-mediation config fetch. It changes
 nothing the launcher does: the Firebase feature-flag (Remote Config) fetch is deliberately left
@@ -566,7 +566,7 @@ attribution:
 - **Nova Launcher:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) and
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (both GPLv3),
-  re-resolved for 9.0.1. The privacy patches are ported back from
+  re-resolved for 9.0.2. The privacy patches are ported back from
   [springfurst/morphe-patches](https://github.com/springfurst/morphe-patches) (GPLv3), whose
   Enable Prime patch derives from this repository.
 - **FolderSync:** port of

@@ -3,7 +3,7 @@
  * https://github.com/springfurst/morphe-patches
  *
  * Ported from the Nova Launcher 8.9.7 privacy patches in springfurst/morphe-patches (GPLv3)
- * and re-resolved for 9.0.1.
+ * and re-resolved for 9.0.2.
  */
 
 package dev.hyzor.patches.nova.privacy
@@ -60,9 +60,9 @@ object MediationConfigFingerprint : Fingerprint(
 )
 
 /**
- * `q0.d.h(Context)Z` — "is analytics collection consented?".
+ * `q0.t.i(Context)Z` — "is analytics collection consented?".
  *
- * It reads the opt-in preference (`Pref3.j().l()`) and then requires `q0.d.s(Context)` to be
+ * It reads the opt-in preference (`Pref3.j().k()`) and then requires `q0.t.w(Context)` to be
  * false — i.e. consented and not opted out. That one boolean is the whole runtime switch:
  *
  *   - `NovaApplication.onCreate` gates the Firebase block on it, which is what calls
@@ -71,7 +71,7 @@ object MediationConfigFingerprint : Fingerprint(
  *     and `google_analytics_adid_collection_enabled` as `false`, so this method is exactly the
  *     "runtime re-enable" the privacy request names.
  *   - the same `onCreate` passes it as the enable flag of the Amplitude initialiser.
- *   - `q0.d.j(Context)` applies it: collection flags, `Amplitude.setOptOut(!consent)`, and the
+ *   - `q0.t.k(Context)` applies it: collection flags, `Amplitude.setOptOut(!consent)`, and the
  *     `ix.k.c()` session-replay/config path.
  *   - `NovaLauncher.onStart` copies it into the reporting flag, which short-circuits the
  *     metrics-reporting path.
@@ -79,9 +79,11 @@ object MediationConfigFingerprint : Fingerprint(
  * Forcing it to `false` therefore restores the app's own "do not collect" default at all four
  * call sites with one hook. All four are telemetry consumers; none drives UI state.
  *
- * Uniqueness: `q0.d.C(Context)Z` (the Korean consent-dialog check) also calls `s()`, so the
+ * Uniqueness: `q0.t.A(Context)Z` (the Korean consent-dialog check) also calls `w()`, so the
  * filters pin this method by requiring the `Pref3.j()` preference read as well. Exactly one
- * method in the APK calls both.
+ * method in the APK calls both. 9.0.2 renamed the holder (`q0.d` -> `q0.t`) and the two
+ * methods (`h` -> `i`, `s` -> `w`) but kept the shape, so this is the only re-resolution the
+ * consent hook needed.
  */
 object AnalyticsConsentFingerprint : Fingerprint(
     returnType = "Z",
@@ -89,6 +91,6 @@ object AnalyticsConsentFingerprint : Fingerprint(
     parameters = listOf("Landroid/content/Context;"),
     filters = listOf(
         methodCall(definingClass = "Lcom/teslacoilsw/launcher/preferences/Pref3;", name = "j"),
-        methodCall(definingClass = "Lq0/d;", name = "s"),
+        methodCall(definingClass = "Lq0/t;", name = "w"),
     ),
 )
