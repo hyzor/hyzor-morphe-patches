@@ -1,3 +1,5 @@
+## [1.12.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.0...v1.12.1-dev.1) (2026-11-29)
+
 ## [1.12.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.11.0...v1.12.0) (2026-11-29)
 
 ### 🐛 Bug Fixes
