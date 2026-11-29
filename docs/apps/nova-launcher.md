@@ -206,8 +206,8 @@ selected explicitly.
   | internet-only | cold start ok, no fatal exception; no `INTERNET`/`AD_ID`/`CHECK_LICENSE` in `dumpsys package`; sockets fail with `EPERM`/`EAI_NODATA`; home screen and app drawer render |
 
   Screenshots: `screenshots/01-90200-home.png`, `02-90200-version-row.png`,
-  `03-90200-offline-drawer.png`. Logs: `harness-log-stock-90200.txt`,
-  `harness-log-defaults-90200.txt`, `harness-log-internet-90200.txt`.
+  `03-90200-offline-drawer.png`. Logs: `harness/log-stock.txt`, `harness/log-defaults.txt`,
+  `harness/log-internet.txt`.
 - Not exercised on 9.0.2: weather, Nova Now, Sesame, Nova AI, widgets, local backup/restore and
   search, and no packet capture (so "no telemetry" rests on the stock/patched Amplitude A/B plus
   the DEX hooks).
@@ -229,5 +229,8 @@ The 9.0.1 port was verified the same way and is kept here for the Prime-specific
   settings screen is opened before the launcher's app list has been loaded once; opening the app
   drawer populates it.
 
-The 9.0.1 verification artefacts stay under `.tmp/nova_launcher/9.0.1/` while it remains the
-fallback target.
+9.0.1 is no longer a supported target, but its `.tmp/nova_launcher/9.0.1/` directory is kept as
+a rollback backup — stock APK, the verified patched builds with their apply JSONs, logs and
+screenshots — so a bad 9.0.2 release can be compared against it or rolled back to. Only the
+rebuildable parts (decompiled trees, dex dumps) were pruned, per the retention rule in
+`AGENTS.md`.
