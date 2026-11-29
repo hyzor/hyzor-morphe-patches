@@ -12,7 +12,7 @@ Patches for apps I use, for use with [Morphe](https://morphe.software).
 | [Nova Launcher](docs/apps/nova-launcher.md) | `com.teslacoilsw.launcher` | `9.0.2` |
 | [FolderSync](docs/apps/foldersync.md) | `dk.tacit.android.foldersync.lite` | `4.14.0` |
 | [Projectivy Launcher](docs/apps/projectivy-launcher.md) | `com.spocky.projengmenu` | `4.74` |
-| [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.5` |
+| [Solid Explorer](docs/apps/solidexplorer.md) | `pl.solidexplorer2` | `3.6.6` |
 | [nzb360](docs/apps/nzb360.md) | `com.kevinforeman.nzb360` | `25.3` |
 | [Trakt](docs/apps/trakt.md) | `tv.trakt.trakt` | `3.28.0` |
 | [Sparkle TV](docs/apps/sparkle.md) | `se.hedekonsult.sparkle` | `2.4.0` |
@@ -413,19 +413,27 @@ devices with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 
 ## 📱 Solid Explorer
 
-Supported target: `3.6.5` (APKM, versionCode `306051`).
+Supported target: `3.6.6` (APKM, versionCode `306061`).
 
 | Patch | Default | What it does |
 |---|---|---|
 | Enable Pro | on | Reports the free licence as Pro, so the Pro features unlock and the ads are gone. |
+| Disable telemetry | on | Stops Firebase Analytics and Crashlytics collection at the app's own analytics switch and through the SDK manifest flags. |
 
 The licence is one immutable `LicenseDetails` record, and every gate reads its `LicenseState`:
-`FeatureGate.isAccessGranted()` accepts `SUBSCRIBER` and `PREMIUM_PRO`, while `adsEnabled()` is
-`state == UNLICENSED`. At the end of the constructor the patch rewrites a record that still
-reports ads to `PREMIUM_PRO`, which unlocks the Pro features (folder encryption, the storage
-analyser, backup sync, icon sets) and stops the ad views from being created. A record that is
-already licensed keeps its state, and the product id, trial dates and server decisions are
-untouched.
+`FeatureGate.isAccessGranted()` and `isPro()` accept `SUBSCRIBER` and `PREMIUM_PRO`. At the end
+of the record's constructor the patch rewrites any state that is not already Pro to
+`PREMIUM_PRO`, which unlocks the Pro features (folder encryption, the storage analyser, backup
+sync, icon sets) and stops the ad views from being created. Using `isPro()` rather than "reports
+ads" also covers the states the app falls back to when billing or the backend fails, so the
+unlock does not depend on the licence resolving; a real subscriber keeps the subscriber UI. The
+individual colour schemes carry a separate Play Billing ownership flag, so the patch forces
+`Product.isPurchased()` as well.
+
+"Disable telemetry" pins `SEApp.setAnalyticsEnabled(false)` — the switch the app's own privacy
+screen uses — and adds the Firebase/Google Analytics "collection off" manifest flags, so neither
+Analytics nor Crashlytics collects even on a fresh install. Firebase Auth is untouched, so
+sign-in and the licence backend keep working.
 
 [Port notes, hook map and verification →](docs/apps/solidexplorer.md)
 
@@ -587,8 +595,11 @@ attribution:
   through [nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches), re-resolved for
   4.74.
 - **Solid Explorer:** port of
-  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3), re-resolved
-  for 3.6.5.
+  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3); the `isPro()`
+  licence condition, the à-la-carte product hook and the "Disable telemetry" patch are adapted
+  from
+  [BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra)
+  (GPLv3), re-resolved for 3.6.5.
 - **nzb360:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3),
   re-resolved for 25.3.
