@@ -9,7 +9,7 @@
 package dev.hyzor.patches.solidexplorer.telemetry
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER
 
 /**
@@ -29,7 +29,7 @@ import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER
  * and the licence backend keep working.
  */
 @Suppress("unused")
-val disableTelemetryPatch = bytecodePatch(
+val disableTelemetryPatch = patch(
     name = "Disable telemetry",
     description = "Stops Solid Explorer's Firebase Analytics and Crashlytics collection, both " +
         "at the app's own analytics switch and through the SDK manifest flags.",

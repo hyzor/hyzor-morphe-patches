@@ -14,7 +14,7 @@ package dev.hyzor.patches.solidexplorer.pro
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -74,7 +74,7 @@ import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER
  * received them, and nothing server-side changes.
  */
 @Suppress("unused")
-val enableProPatch = bytecodePatch(
+val enableProPatch = patch(
     name = "Enable Pro",
     description = "Enables the features locked behind the Pro subscription.",
     default = true,
