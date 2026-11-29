@@ -32,7 +32,7 @@ before you do. Updating an install signed by the same Morphe key keeps its data.
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.10.2](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.10.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;37 patches total
+> **[v1.11.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.11.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;39 patches total
 <details open>
 <summary>📦 NYT Games&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
@@ -102,6 +102,23 @@ before you do. Updating an install signed by the same Morphe key keeps its data.
 </details>
 
 <details open>
+<summary>📦 Nova Launcher&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 90100 (9.0.1) |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Disable telemetry](#disable-telemetry) | Stops Nova's telemetry and ad traffic at the source: the analytics consent gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session Replay), the Novalytics raw-data upload, and the ad-mediation configuration fetch. Nothing the launcher does changes; for a fully offline launcher use the internet patch. |  |
+| [Enable Prime](#enable-prime) | Unlocks Nova Launcher Prime by starting the app in the prime state and reporting an active subscription, so the settings and features gated on Prime are available. |  |
+| [Remove internet & tracking permissions](#remove-internet-tracking-permissions) | Removes the INTERNET permission for an OS-enforced offline mode, together with the ad-tracking and licence-check permissions, and disables the Branch Search, Audience Network, FCM and Google Play Services measurement components. |  |
+
+</details>
+
+<details open>
 <summary>📦 Sleep as Android&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
@@ -144,21 +161,6 @@ before you do. Updating an install signed by the same Morphe key keeps its data.
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Enable Premium](#enable-premium) | Enables app features locked behind the subscription paywall. |  |
-
-</details>
-
-<details open>
-<summary>📦 Nova Launcher&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 90100 (9.0.1) |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Enable Prime](#enable-prime) | Unlocks Nova Launcher Prime by starting the app in the prime state and reporting an active subscription, so the settings and features gated on Prime are available. |  |
 
 </details>
 

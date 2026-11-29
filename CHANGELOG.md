@@ -1,3 +1,9 @@
+## [1.11.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.10.2...v1.11.0-dev.1) (2026-11-29)
+
+### ✨ New Features
+
+* **nova:** add telemetry and internet privacy patches ([37d34ae](https://github.com/hyzor/hyzor-morphe-patches/commit/37d34aed04a116db8f2d6f447459b58c6c82aac1)), closes [#71](https://github.com/hyzor/hyzor-morphe-patches/issues/71)
+
 ## [1.10.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.10.1...v1.10.2) (2026-11-24)
 
 ### 🚀 Updated App Support

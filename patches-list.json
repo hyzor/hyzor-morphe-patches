@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.10.2",
+  "version": "1.11.0-dev.1",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -272,6 +272,38 @@
                 "ARMEABI_V7A": 2494,
                 "X86_64": 2494,
                 "X86": 2494
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable telemetry",
+      "description": "Stops Nova's telemetry and ad traffic at the source: the analytics consent gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session Replay), the Novalytics raw-data upload, and the ad-mediation configuration fetch. Nothing the launcher does changes; for a fully offline launcher use the internet patch.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.teslacoilsw.launcher",
+          "name": "Nova Launcher",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E53935",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "90100 (9.0.1)",
+              "versionCodes": {
+                "ARM64_V8A": 90100,
+                "ARMEABI_V7A": 90100,
+                "X86_64": 90100,
+                "X86": 90100
               },
               "isExperimental": false,
               "minSdk": null,
@@ -726,6 +758,38 @@
             {
               "version": "4.10.27-googleplay",
               "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove internet & tracking permissions",
+      "description": "Removes the INTERNET permission for an OS-enforced offline mode, together with the ad-tracking and licence-check permissions, and disables the Branch Search, Audience Network, FCM and Google Play Services measurement components.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.teslacoilsw.launcher",
+          "name": "Nova Launcher",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E53935",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "90100 (9.0.1)",
+              "versionCodes": {
+                "ARM64_V8A": 90100,
+                "ARMEABI_V7A": 90100,
+                "X86_64": 90100,
+                "X86": 90100
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
