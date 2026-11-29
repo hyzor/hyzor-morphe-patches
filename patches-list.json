@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.11.0-dev.1",
+  "version": "1.11.0-dev.2",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -298,12 +298,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "90100 (9.0.1)",
+              "version": "90200 (9.0.2)",
               "versionCodes": {
-                "ARM64_V8A": 90100,
-                "ARMEABI_V7A": 90100,
-                "X86_64": 90100,
-                "X86": 90100
+                "ARM64_V8A": 90200,
+                "ARMEABI_V7A": 90200,
+                "X86_64": 90200,
+                "X86": 90200
               },
               "isExperimental": false,
               "minSdk": null,
@@ -493,12 +493,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "90100 (9.0.1)",
+              "version": "90200 (9.0.2)",
               "versionCodes": {
-                "ARM64_V8A": 90100,
-                "ARMEABI_V7A": 90100,
-                "X86_64": 90100,
-                "X86": 90100
+                "ARM64_V8A": 90200,
+                "ARMEABI_V7A": 90200,
+                "X86_64": 90200,
+                "X86": 90200
               },
               "isExperimental": false,
               "minSdk": null,
@@ -783,12 +783,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "90100 (9.0.1)",
+              "version": "90200 (9.0.2)",
               "versionCodes": {
-                "ARM64_V8A": 90100,
-                "ARMEABI_V7A": 90100,
-                "X86_64": 90100,
-                "X86": 90100
+                "ARM64_V8A": 90200,
+                "ARMEABI_V7A": 90200,
+                "X86_64": 90200,
+                "X86": 90200
               },
               "isExperimental": false,
               "minSdk": null,
