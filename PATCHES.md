@@ -6,6 +6,8 @@
 
 ## Chess.com (com.chess)
 
+<img src="https://publicmetadata.co.uk/com.chess" width="48" height="48" alt="">
+
 **Supported versions:** `4.10.27-googleplay`
 
 | Patch | Details |
@@ -35,6 +37,8 @@
 
 ## Duolingo (com.duolingo)
 
+<img src="https://publicmetadata.co.uk/com.duolingo" width="48" height="48" alt="">
+
 **Supported versions:** `6.104.5`
 
 | Patch | Details |
@@ -48,6 +52,8 @@
 
 ## FolderSync (dk.tacit.android.foldersync.lite)
 
+<img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="48" height="48" alt="">
+
 **Supported versions:** `4.14.0`
 
 | Patch | Details |
@@ -57,6 +63,8 @@
 ---
 
 ## Nova Launcher (com.teslacoilsw.launcher)
+
+<img src="https://publicmetadata.co.uk/com.teslacoilsw.launcher" width="48" height="48" alt="">
 
 **Supported versions:** `90200 (9.0.2)`
 
@@ -70,6 +78,8 @@
 
 ## NYT Games (com.nytimes.crossword)
 
+<img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="48" height="48" alt="">
+
 **Supported versions:** `6.50.0`
 
 | Patch | Details |
@@ -81,6 +91,8 @@
 
 ## nzb360 (com.kevinforeman.nzb360)
 
+<img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="48" height="48" alt="">
+
 **Supported versions:** `25.3`
 
 | Patch | Details |
@@ -90,6 +102,8 @@
 ---
 
 ## Projectivy Launcher (Android TV) (com.spocky.projengmenu)
+
+<img src="https://publicmetadata.co.uk/com.spocky.projengmenu" width="48" height="48" alt="">
 
 **Supported versions:** `4.74`
 
@@ -102,6 +116,8 @@
 
 ## Sleep as Android (com.urbandroid.sleep)
 
+<img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="48" height="48" alt="">
+
 **Supported versions:** `20261016`
 
 | Patch | Details |
@@ -113,6 +129,8 @@
 
 ## SnoreLab (com.snorelab.app)
 
+<img src="https://publicmetadata.co.uk/com.snorelab.app" width="48" height="48" alt="">
+
 **Supported versions:** `2.33.7.7953`
 
 | Patch | Details |
@@ -122,6 +140,8 @@
 ---
 
 ## Solid Explorer (pl.solidexplorer2)
+
+<img src="https://publicmetadata.co.uk/pl.solidexplorer2" width="48" height="48" alt="">
 
 **Supported versions:** `3.6.5`
 
@@ -134,6 +154,8 @@
 
 ## Sparkle TV (Android TV) (se.hedekonsult.sparkle)
 
+<img src="https://publicmetadata.co.uk/se.hedekonsult.sparkle" width="48" height="48" alt="">
+
 **Supported versions:** `2.4.0`
 
 | Patch | Details |
@@ -143,6 +165,8 @@
 ---
 
 ## Trakt (tv.trakt.trakt)
+
+<img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="48" height="48" alt="">
 
 **Supported versions:** `3.28.0`
 
