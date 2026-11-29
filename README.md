@@ -418,14 +418,20 @@ Supported target: `3.6.5` (APKM, versionCode `306051`).
 | Patch | Default | What it does |
 |---|---|---|
 | Enable Pro | on | Reports the free licence as Pro, so the Pro features unlock and the ads are gone. |
+| Disable telemetry | on | Stops Firebase Analytics and Crashlytics collection at the app's own analytics switch and through the SDK manifest flags. |
 
 The licence is one immutable `LicenseDetails` record, and every gate reads its `LicenseState`:
-`FeatureGate.isAccessGranted()` accepts `SUBSCRIBER` and `PREMIUM_PRO`, while `adsEnabled()` is
-`state == UNLICENSED`. At the end of the constructor the patch rewrites a record that still
-reports ads to `PREMIUM_PRO`, which unlocks the Pro features (folder encryption, the storage
-analyser, backup sync, icon sets) and stops the ad views from being created. A record that is
-already licensed keeps its state, and the product id, trial dates and server decisions are
-untouched.
+`FeatureGate.isAccessGranted()` and `isPro()` accept `SUBSCRIBER` and `PREMIUM_PRO`. At the end
+of the record's constructor the patch rewrites any state that is not already Pro to
+`PREMIUM_PRO`, which unlocks the Pro features (folder encryption, the storage analyser, backup
+sync, icon sets) and stops the ad views from being created. Using `isPro()` rather than "reports
+ads" also covers the states the app falls back to when billing or the backend fails, so the
+unlock does not depend on the licence resolving; a real subscriber keeps the subscriber UI.
+
+"Disable telemetry" pins `SEApp.setAnalyticsEnabled(false)` — the switch the app's own privacy
+screen uses — and adds the Firebase/Google Analytics "collection off" manifest flags, so neither
+Analytics nor Crashlytics collects even on a fresh install. Firebase Auth is untouched, so
+sign-in and the licence backend keep working.
 
 [Port notes, hook map and verification →](docs/apps/solidexplorer.md)
 
@@ -587,8 +593,11 @@ attribution:
   through [nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches), re-resolved for
   4.74.
 - **Solid Explorer:** port of
-  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3), re-resolved
-  for 3.6.5.
+  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3); the `isPro()`
+  licence condition, the à-la-carte product hook and the "Disable telemetry" patch are adapted
+  from
+  [BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra)
+  (GPLv3), re-resolved for 3.6.5.
 - **nzb360:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3),
   re-resolved for 25.3.

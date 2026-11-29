@@ -613,7 +613,7 @@ claim in the PR.
 | Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. With *Disable telemetry*: cold start leaves no `Amplitude` SDK lines in `logcat` (the stock build has them) and no `rawDataLog`/mediation traffic; Firebase's own manifest provider still initialises `FirebaseApp`, so Firebase Installations/Remote Config still call Google — that silence comes from *Remove internet…*, not from the consent hook. With *Remove internet…*: `adb shell dumpsys package com.teslacoilsw.launcher \| grep INTERNET` shows no permission, sockets fail with `android_getaddrinfo failed: EPERM`, and home, drawer, gestures and local search still work while weather and Nova Now stay empty. |
 | FolderSync | About / settings report the Premium version; no ads on the dashboard; more than two accounts and folder pairs can be created; the premium-only options are not locked. |
 | Projectivy Launcher | Both the universal APK and the arm64 APKM install and cold-start, and the Premium page and the premium-only editors (Display Profiles, theme/background import, parental control) open instead of redirecting to `PremiumActivity`. With *Disable tracking*: the app cold-starts normally and the emitted DEX has `PTUtils.e`, the Firebase Performance setter and the advertising-ID lookup returning at offset 0, with the Installations/Crashlytics URL builders loading `localhost` (tracking suppression itself is static-only; the app's own privacy setting already disables GA4 measurement). |
-| Solid Explorer | The drawer header shows the **Pro** badge, Settings → Icon set → **Paper** applies instead of opening the Pro paywall, and no ads appear. |
+| Solid Explorer | The drawer header shows the **Pro** badge, Settings → Icon set → **Paper** applies instead of opening the Pro paywall, and no ads appear. The colour schemes are Play-Billing-owned and cannot be checked on the emulator (see below). |
 | nzb360 | The side-menu header reads `nzb360 │ All ∞ Access`, Settings → Upgrade Center reads `Everything unlocked`, and every module in the Upgrade Center reads `Unlocked via ∞`. |
 | Trakt | Sign-in completes through a regular Custom Tab and returns to `MainActivity`; the profile shows the VIP badge; Discover → Filters opens the advanced VIP panel. |
 | Sparkle TV | Setup wizard is not locked (with and without Play installed); multiple XMLTV EPG sources can be added; timeshift works; the setup screens stay unlocked after a billing error; Movies and Series open and render on a 4K/640 dpi display (the background artwork cap). |
@@ -724,6 +724,11 @@ force-stop the app so the next test starts cold.
 - **Stock APK not on APKMirror:** don't spend a session hunting mirrors. Scaffold
   `.tmp/<app>/<version>/in/` with `tools/new-workdir.sh` and ask the user to drop the stock
   APK/APKM/XAPK there; resume once it exists.
+- **Solid Explorer billing on the emulator:** the AVD's Play Store rejects the app's billing
+  client ("In-app billing API version 3 is not supported on this device"), so the colour
+  scheme list spins forever and "Unable to restore purchase" snackbars appear — identically on
+  the stock build. Only billing-independent checks work there (drawer badge, Pro icon sets,
+  telemetry).
 - **No virtual device:** run `tools/check-device.sh` before testing. If none is attached, ask
   the user to start one and wait; don't silently switch to a physical phone.
 - **Wrong signing key:** Morphe's `--keystore` default is the input APK's directory. If you

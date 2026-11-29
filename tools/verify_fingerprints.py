@@ -168,17 +168,22 @@ TARGETS = {
     # Solid Explorer 3.6.5:
     #   LicenseDetails.<init>(LicenseState, String, Long, Long, String)V
     #                          the immutable licence record and the one place the state is
-    #                          written; the patch rewrites it to PREMIUM_PRO while
-    #                          adsEnabled() reports the free tier. The state field is named
-    #                          `a` (R8), so the patch reads the name from that iput instead of
-    #                          hard-coding it.
-    #   LicenseDetails.adsEnabled()Z
-    #                          the free-tier anchor the hook branches on.
+    #                          written; the patch rewrites it to PREMIUM_PRO when isPro() is
+    #                          false. The state field is named `a` (R8), so the patch reads the
+    #                          name from that iput instead of hard-coding it.
+    #   LicenseDetails.isPro()Z
+    #                          {SUBSCRIBER, PREMIUM_PRO}; the hook's condition and the same
+    #                          predicate FeatureGate uses. Not obfuscated in 3.6.5.
+    #   SEApp.setAnalyticsEnabled(Z)V
+    #                          public static; writes analyticsEnabled and starts/stops the
+    #                          tracker and crash service. The telemetry hook overwrites p0.
     "Solid Explorer": {
         ("Lpl/solidexplorer/licensing/LicenseDetails;", "<init>"):
             ("V", True, "Enable Pro", "licence record; state field rewritten"),
-        ("Lpl/solidexplorer/licensing/LicenseDetails;", "adsEnabled"):
-            ("Z", True, "Enable Pro", "free-tier check used as the hook's condition"),
+        ("Lpl/solidexplorer/licensing/LicenseDetails;", "isPro"):
+            ("Z", True, "Enable Pro", "hook condition (subscriber/trial/unresolved states)"),
+        ("Lpl/solidexplorer/SEApp;", "setAnalyticsEnabled"):
+            ("V", True, "Disable telemetry", "analytics/Crashlytics switch forced off"),
     },
     # nzb360 25.3:
     #   NZB360LicenseHelper    the singleton that owns both licence states: the All Access
@@ -308,7 +313,8 @@ REQUIRED_PARAMS = {
                 "Ljava/lang/String;",
             ],
         ],
-        ("Lpl/solidexplorer/licensing/LicenseDetails;", "adsEnabled"): [[]],
+        ("Lpl/solidexplorer/licensing/LicenseDetails;", "isPro"): [[]],
+        ("Lpl/solidexplorer/SEApp;", "setAnalyticsEnabled"): [["Z"]],
     },
     "nzb360": {
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isAASubscriptionActive"): [[]],
