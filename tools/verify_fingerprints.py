@@ -157,7 +157,8 @@ TARGETS = {
     #                          makes it return immediately. The name is obfuscated and moves
     #                          with the release, so it is pinned here only as a fast exact-name
     #                          pre-check; the real fingerprint matches the (Z)V shape plus the
-    #                          dm3.l / PTApplication.x / di4.h accesses.
+    #                          PTApplication.x flow field and eight-day constant (the obfuscated
+    #                          helper names differ between the APK and the APKM).
     "Projectivy Launcher": {
         ("Lcom/spocky/projengmenu/PTApplication;", "<init>"):
             ("V", True, "Unlock Premium", "premium StateFlow seed (Boolean.TRUE)"),

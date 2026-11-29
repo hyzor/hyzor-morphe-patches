@@ -28,7 +28,8 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import dev.hyzor.patches.projectivy.install.extractNativeLibsPatch
-import dev.hyzor.patches.projectivy.shared.Constants.PROJECTIVY
+import dev.hyzor.patches.projectivy.shared.Constants.PROJECTIVY_APK
+import dev.hyzor.patches.projectivy.shared.Constants.PROJECTIVY_APKM
 import dev.hyzor.patches.util.getReference
 import dev.hyzor.patches.util.returnEarlyVoid
 
@@ -80,7 +81,7 @@ val disableTrackingPatch = bytecodePatch(
         "advertising-ID lookup and the Firebase Installations and Crashlytics settings requests.",
     default = true,
 ) {
-    compatibleWith(PROJECTIVY)
+    compatibleWith(PROJECTIVY_APK, PROJECTIVY_APKM)
     dependsOn(extractNativeLibsPatch)
 
     execute {

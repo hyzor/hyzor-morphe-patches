@@ -1,8 +1,9 @@
 # Projectivy Launcher
 
-Package `com.spocky.projengmenu`, supported target `4.74` (versionCode `101`, minSdk `23`), as the
+Package `com.spocky.projengmenu`, supported target `4.74` (versionCode `101`), as both the
 publisher's GitHub universal APK
-([spocky/miproja1](https://github.com/spocky/miproja1/releases)).
+([spocky/miproja1](https://github.com/spocky/miproja1/releases), minSdk 23, all four ABIs) and
+the APKMirror APKM (base + arm64-v8a/xhdpi splits, minSdk 29).
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/projectivy/`](../../patches/src/main/kotlin/dev/hyzor/patches/projectivy/).
 
 | Patch | Default | What it does |
@@ -19,13 +20,13 @@ Ported from [hxreborn/revanced-patches](https://gitlab.com/hxreborn/revanced-pat
 [nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches), which had it resolved for
 4.73. The five hooks are unchanged; only the 4.74 obfuscation names moved.
 
-| Hook | 4.74 target | Effect |
+| Hook | 4.74 target (APK / APKM) | Effect |
 |---|---|---|
 | Analytics helper | `PTUtils.e(String, String, String)V` (`item_category`) | returns before the `Bundle` and `FirebaseAnalytics.logEvent` |
-| Firebase Performance | `sh1.a(Z)V` (`Firebase Performance is Enabled`) | returns before the Remote Config value is applied |
+| Firebase Performance | `sh1.a(Z)V` / `ph1.a(Z)V` (`Firebase Performance is Enabled`) | returns before the Remote Config value is applied |
 | Advertising ID | `w7.c()V` (`com.google.android.gms.ads.identifier.service.START`) | returns before binding to the Play services advertising-ID service |
-| Firebase Installations | `hh1.a(String)URL` (the installations URL) | the host literal becomes `localhost`, so the URL cannot be built |
-| Crashlytics settings | `aw3.a()URL` (`firebase-settings.crashlytics.com`) | the `Uri.Builder` authority becomes `localhost` |
+| Firebase Installations | `hh1.a(String)URL` / `eh1.a(String)URL` (the installations URL) | the host literal becomes `localhost`, so the URL cannot be built |
+| Crashlytics settings | `aw3.a()URL` / `rv3.a()URL` (`firebase-settings.crashlytics.com`) | the `Uri.Builder` authority becomes `localhost` |
 
 Each fingerprint is structural — a return type plus string literals — and the patch resolves
 each with `matchAll()` and requires exactly one match, so a build that moves a literal fails the
@@ -48,22 +49,24 @@ Ported from the 4.71 "Unlock Premium" patch in
 (GPLv3). The 4.74 build keeps the same design — one `StateFlow<Boolean>` created by
 `PTApplication` and one writer that re-checks the licence — through re-obfuscated helpers:
 
-| Role | 4.71 (upstream) | 4.73 | 4.74 |
-|---|---|---|---|
-| premium state | `PTApplication` field seeded in `<init>` | seeded through `os1.a(Boolean.TRUE)` | seeded through `ke4.d(Boolean.TRUE)` |
-| read-only view | — | `mv4.c(...)` | `ty4.b(...)` |
-| licence writer | static `a(PTApplication, boolean)` | instance `d(boolean)` | `d(boolean)` (reads `dm3.l`, writes `di4.h`) |
+| Role | 4.71 (upstream) | 4.73 | 4.74 APK | 4.74 APKM |
+|---|---|---|---|---|
+| premium state | `PTApplication` field seeded in `<init>` | `os1.a(Boolean.TRUE)` | `ke4.d(Boolean.TRUE)` | `zd4.d(Boolean.TRUE)` |
+| read-only view | — | `mv4.c(...)` | `ty4.b(...)` | `hy4.b(...)` |
+| licence writer | static `a(PTApplication, boolean)` | instance `d(boolean)` | `d(boolean)` (reads `dm3.l`, writes `di4.h`) | `d(boolean)` (reads `ul3.l`, writes `sh4.h`) |
 
-Both 4.73 builds were supported — the APKMirror APKM and the GitHub APK — and they did not
-share R8 names, which is why the fingerprints avoid obfuscated class names and anchor on
-structure. 4.74 is declared as the GitHub APK only: it is the artifact that was supplied and
-verified. If a 4.74 APKM appears, add a second `Compatibility` (the file type is part of
-compatibility) after resolving the fingerprints against it.
+The ported 4.73 and 4.74 builds do not share R8 names (4.73 is retained only as a rollback
+backup once 4.74 landed), which is why the fingerprints avoid obfuscated class names and anchor
+on structure. Both 4.74 containers are declared — the GitHub APK and the APKMirror APKM —
+because `ApkFileType` is part of compatibility.
 
 ## Install compatibility
 
-4.74 is a single universal APK with all four ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`,
-`x86_64`), so the same patched file installs on 64-bit and 32-bit TVs.
+The GitHub 4.74 APK is universal with all four ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`,
+`x86_64`), so the same patched file installs on 64-bit and 32-bit TVs. The APKMirror 4.74 APKM
+is the arm64-v8a + xhdpi variant (base APK plus splits); its patched output carries only
+`arm64-v8a` libraries, so it is the right choice for a 64-bit TV and is rejected by a 32-bit
+one with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 
 It ships `android:extractNativeLibs="false"` and keeps its libraries uncompressed. Morphe
 repackages the APK, and on Android 15/16 devices with **16 KB memory pages** the repackaged
@@ -79,9 +82,8 @@ that sets `android:extractNativeLibs="true"`. The installer then extracts the li
 app's native library directory at install time, where the zip layout no longer matters. It is
 harmless on 4 KB devices and adds about 1 MB of extracted libraries.
 
-The 4.73 APKM story is historical: an APKM carries only its own ABIs, and the arm64-only
-bundle produced an APK that failed on 32-bit TVs. Dropping the APKM target removes that whole
-class of mistake.
+An APKM carries only its own ABIs: the arm64-only bundle produces an arm64-only APK, which
+fails on a 32-bit TV. That is the bundle's property, not something the manifest hook can fix.
 
 ## How the app decides you are premium
 
@@ -129,29 +131,33 @@ untouched.
 Static:
 
 - `tools/verify_fingerprints.py` resolves both premium anchors and all five tracking string
-  anchors on the stock 4.74 APK.
-- Morphe 2.3.0 applies the bundle with `--validate` to the stock APK:
-  - `Disable tracking` alone changes 5 of 7,671 classes (`PTUtils`, `sh1`, `w7`, `hh1`,
-    `aw3`);
-  - `Disable tracking` + `Unlock Premium` changes 6 classes (the five plus `PTApplication`);
+  anchors on the stock 4.74 APK **and** on the stock 4.74 APKM (through its `base.apk`).
+- Morphe 2.3.0 applies the bundle with `--validate` to both stock inputs:
+  - on the APK, `Disable tracking` alone changes 5 of 7,671 classes (`PTUtils`, `sh1`, `w7`,
+    `hh1`, `aw3`) and the two patches together change 6 (the five plus `PTApplication`);
+  - on the APKM, the two patches together change 6 of 7,660 classes (`PTUtils`, `ph1`, `w7`,
+    `eh1`, `rv3`, `PTApplication`), and Morphe merges the splits into one APK;
   - the modified classes are stripped from their original DEX and emitted in a new
     `classes4.dex`, and both outputs are signed with the project key
     (`07c15a63…`) and still declare `com.spocky.projengmenu` `4.74` (`101`).
-- The patched DEX was decoded and checked:
+- The patched DEX was decoded and checked for both builds:
   - `PTApplication.<init>` loads `Ljava/lang/Boolean;->FALSE` where the stock build loads
     `TRUE`;
   - `PTApplication.d(Z)V` is `return-void` at offset 0 (the old body is dead code);
-  - `PTUtils.e`, `sh1.a(Z)`, `w7.c()` are each `return-void` at offset 0;
-  - `hh1.a(String)URL` builds from `const-string "localhost"`, and `aw3.a()URL` passes
-    `"localhost"` as the authority, so their existing error/connection-failure paths run.
-- The manifest hook sets `android:extractNativeLibs="true"`; `dumpsys package` on the installed
-  build reports `extractNativeLibs=true` and the four native libraries are preserved.
+  - `PTUtils.e`, `sh1.a(Z)` / `ph1.a(Z)` and `w7.c()` are each `return-void` at offset 0;
+  - `hh1.a(String)URL` / `eh1.a(String)URL` build from `const-string "localhost"`, and
+    `aw3.a()URL` / `rv3.a()URL` pass `"localhost"` as the authority, so their existing
+    error/connection-failure paths run.
+- The manifest hook sets `android:extractNativeLibs="true"`; `dumpsys package` on both
+  installed builds reports `extractNativeLibs=true`, and the input native libraries are
+  preserved (four ABIs in the APK, `arm64-v8a` in the APKM).
 
 Device (emulator `emulator-5554`, `sdk_gphone64_x86_64`, Android 16 / API 36, 4 KB pages,
-`x86_64`):
+ABI list `x86_64,arm64-v8a`):
 
-- The patched APK installs, cold-starts into `OnboardingActivity`, and `logcat` has no
-  `FATAL EXCEPTION`.
+- The patched APK installs with `primaryCpuAbi=x86_64`, the patched APKM output installs with
+  `primaryCpuAbi=arm64-v8a`, and both cold-start into `OnboardingActivity` with no
+  `FATAL EXCEPTION` in `logcat`.
 - Premium gate A/B with the app's own gated entry point, `ImportThemeActivity`:
 
 ```text
@@ -163,17 +169,19 @@ adb shell am start -a android.intent.action.VIEW \
 | Build | Result |
 |---|---|
 | stock 4.74 APK | `PremiumActivity` becomes the top activity |
-| 4.74 APK + Unlock Premium | `ImportThemeActivity` starts and finishes; `PremiumActivity` is never started |
+| 4.74 APK + both patches | `ImportThemeActivity` starts and finishes; `PremiumActivity` is never started |
+| 4.74 APKM + both patches | same: the import activity starts and finishes, no `PremiumActivity` |
 
-- The probe was repeated after a 15-second wait, so the startup re-check and the billing
+- The probes were repeated after a 15-second wait, so the startup re-check and the billing
   collector had run.
-- `logcat` on the patched build shows `FA: App measurement disabled by
-  setAnalyticsCollectionEnabled(false)` and the Crashlytics initialisation that the tracking
-  patch deliberately leaves in place.
+- `logcat` on the patched builds shows Firebase Analytics measurement disabled (the APK build
+  through `setAnalyticsCollectionEnabled(false)`, the APKM build through the manifest) and the
+  Crashlytics initialisation that the tracking patch deliberately leaves in place.
 
 Not exercised: the launcher on an Android TV image or a 16 KB-page device (the attached
 emulator is a phone image with 4 KB pages), a real purchase, a real theme/background import
 (the probe file is deliberately invalid, so the import path errors after the gate), the 8-day
-re-check window, and any network capture of the suppressed endpoints. Tracking suppression is
-therefore verified statically (fingerprints plus emitted bytecode) and by the app starting
-normally with the hooks in place; it is not a measured absence of traffic.
+re-check window, a 32-bit-only APKM variant (only the arm64-v8a bundle was supplied), and any
+network capture of the suppressed endpoints. Tracking suppression is therefore verified
+statically (fingerprints plus emitted bytecode) and by the app starting normally with the
+hooks in place; it is not a measured absence of traffic.

@@ -381,7 +381,8 @@ Anything FolderSync's backend verifies still sees the real account.
 
 ## 📱 Projectivy Launcher
 
-Supported target: `4.74` (versionCode `101`), as the publisher's GitHub universal APK.
+Supported target: `4.74` (versionCode `101`), as both the publisher's GitHub universal APK and
+the APKMirror APKM.
 
 | Patch | Default | What it does |
 |---|---|---|
@@ -400,11 +401,12 @@ before they leave. It is not a firewall — Firebase's own initialisation and th
 preference are left alone — but it removes the app's event collection and the two SDK endpoint
 builders.
 
-4.74 is a single universal APK with all four ABIs, so one patched file works on 64-bit and
-32-bit TVs. The 4.73 bundle also supported the APKMirror APKM; 4.74 is declared for the GitHub
-APK only, because that is the build its fingerprints were verified against. Every patch depends
-on an internal resource patch that sets `android:extractNativeLibs="true"`, without which a
-repackaged build can fail on 16 KB-page devices with `INSTALL_FAILED_NO_MATCHING_ABIS`.
+The GitHub APK is universal with all four ABIs, so one patched file works on 64-bit and
+32-bit TVs. The APKM from APKMirror is the arm64-v8a + xhdpi variant: its patched output keeps
+only `arm64-v8a` libraries, so it belongs on a 64-bit TV. Both containers are declared because
+the file type is part of compatibility. Every patch depends on an internal resource patch that
+sets `android:extractNativeLibs="true"`, without which a repackaged build can fail on 16 KB-page
+devices with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 
 [Port notes, hook map and verification →](docs/apps/projectivy-launcher.md)
 
