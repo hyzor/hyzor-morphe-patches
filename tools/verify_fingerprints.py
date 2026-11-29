@@ -80,16 +80,17 @@ TARGETS = {
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"):
             ("V", True, "AMOLED Black", "static light/dark palette; dark greys rewritten to #000000"),
     },
-    # Nova Launcher 9.0.1 (versionName "90100 (9.0.1)"):
+    # Nova Launcher 9.0.2 (versionName "90200 (9.0.2)"):
     #   rw.e1.b()                    the static "is Prime or Prime APK" gate; the patch
     #                                replaces its body with return true
     #   p00.i2.a(SharedPreferences)  derives Prime (p00.i2.h) from the persisted "1" value;
     #                                the patch overwrites the getInt() result with 0x200
-    #   lx.v0.v(Context)             subscription-on-record check, which also gates the
+    #   lx.w0.v(Context)             subscription-on-record check, which also gates the
     #                                licence revocation path; the patch returns true. 9.0.1
-    #                                split 8.9.7's xx.b0.w() in two: v() is the subscription
-    #                                check, w() additionally requires the Plus tier.
-    #   q0.d.h(Context)              the analytics-consent predicate; Disable telemetry
+    #                                split 8.9.7's xx.b0.w() in two - v() is the subscription
+    #                                check, w() additionally requires the Plus tier - and
+    #                                9.0.2 kept that split, renaming lx.v0 to lx.w0.
+    #   q0.t.i(Context)              the analytics-consent predicate; Disable telemetry
     #                                forces it to false, which stops the Firebase
     #                                Analytics/Crashlytics re-enable, Amplitude's enable
     #                                flag, the opt-out applier and the Session Replay path.
@@ -107,9 +108,9 @@ TARGETS = {
             ("Z", True, "Enable Prime", "static isPrime gate"),
         ("Lp00/i2;", "a"):
             ("V", True, "Enable Prime", "prime state initialiser"),
-        ("Llx/v0;", "v"):
+        ("Llx/w0;", "v"):
             ("Z", True, "Enable Prime", "subscription-on-record check"),
-        ("Lq0/d;", "h"):
+        ("Lq0/t;", "i"):
             ("Z", True, "Disable telemetry", "analytics consent gate, forced false"),
         ("Lix/b;", "b"):
             ("V", True, "Disable telemetry", "Amplitude initialiser, early return"),
@@ -263,8 +264,8 @@ REQUIRED_PARAMS = {
     "Nova Launcher": {
         ("Lrw/e1;", "b"): [[]],
         ("Lp00/i2;", "a"): [["Landroid/content/SharedPreferences;"]],
-        ("Llx/v0;", "v"): [["Landroid/content/Context;"]],
-        ("Lq0/d;", "h"): [["Landroid/content/Context;"]],
+        ("Llx/w0;", "v"): [["Landroid/content/Context;"]],
+        ("Lq0/t;", "i"): [["Landroid/content/Context;"]],
         ("Lix/b;", "b"): [["Landroid/content/Context;", "Z", "L"]],
         ("Lx00/b;", "a"): [["J", "J", "[B", "L"]],
         ("Lxw/c;", "a"): [[]],

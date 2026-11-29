@@ -3,7 +3,7 @@
  * https://github.com/springfurst/morphe-patches
  *
  * Ported from the Nova Launcher 8.9.7 privacy patches in springfurst/morphe-patches (GPLv3)
- * and re-resolved for 9.0.1.
+ * and re-resolved for 9.0.2.
  */
 
 package dev.hyzor.patches.nova.privacy
@@ -21,9 +21,9 @@ import dev.hyzor.patches.util.returnEarlyVoid
  *
  * Four hooks, in the order they matter:
  *
- * 1. **The consent gate** (`q0.d.h(Context)`) is forced to `false`. This is the single switch
+ * 1. **The consent gate** (`q0.t.i(Context)`) is forced to `false`. This is the single switch
  *    the app itself uses: it stops the Firebase Analytics/Crashlytics re-enable in
- *    `NovaApplication.onCreate`, makes `q0.d.j()` report "not consented" to Amplitude and
+ *    `NovaApplication.onCreate`, makes `q0.t.k()` report "not consented" to Amplitude and
  *    Firebase, and short-circuits the session-replay/reporting paths. It does *not* rely on the
  *    network being blocked, which is why the two patches are independent.
  * 2. **Amplitude is never initialised** — the initialiser returns before it creates the
