@@ -89,10 +89,19 @@ TARGETS = {
     #                                licence revocation path; the patch returns true. 9.0.1
     #                                split 8.9.7's xx.b0.w() in two: v() is the subscription
     #                                check, w() additionally requires the Plus tier.
+    #   q0.d.h(Context)              the analytics-consent predicate; Disable telemetry
+    #                                forces it to false, which stops the Firebase
+    #                                Analytics/Crashlytics re-enable, Amplitude's enable
+    #                                flag, the opt-out applier and the Session Replay path.
+    #   ix.b.b(Context, Z, Lix/a;)   the Amplitude initialiser; forced to return early.
+    #   x00.b.a(...)Object           the Novalytics raw-data upload (a Kotlin suspend
+    #                                function); returns Boolean.TRUE so the worker deletes
+    #                                the local batch instead of retrying.
+    #   xw.c.a()Lxw/m;               the ad-mediation config fetch; returns null.
     # The class and method names are obfuscated and change with every release. They are pinned
     # here only as a fast exact-name pre-check; the fingerprints themselves match instruction
-    # shapes (field access, literal sequence, string + opcode). Re-resolve all three when
-    # bumping the supported version.
+    # shapes (field access, literal sequence, string + opcode) or a unique string literal, so
+    # re-resolve these anchors when bumping the supported version.
     "Nova Launcher": {
         ("Lrw/e1;", "b"):
             ("Z", True, "Enable Prime", "static isPrime gate"),
@@ -100,6 +109,14 @@ TARGETS = {
             ("V", True, "Enable Prime", "prime state initialiser"),
         ("Llx/v0;", "v"):
             ("Z", True, "Enable Prime", "subscription-on-record check"),
+        ("Lq0/d;", "h"):
+            ("Z", True, "Disable telemetry", "analytics consent gate, forced false"),
+        ("Lix/b;", "b"):
+            ("V", True, "Disable telemetry", "Amplitude initialiser, early return"),
+        ("Lx00/b;", "a"):
+            ("Ljava/lang/Object;", True, "Disable telemetry", "Novalytics raw upload, returns TRUE"),
+        ("Lxw/c;", "a"):
+            ("Lxw/m;", True, "Disable telemetry", "ad-mediation config fetch, returns null"),
     },
     # Duolingo 6.104.5:
     #   Most Duolingo fingerprints are structural (toString literals, field-usage shapes,
@@ -247,6 +264,10 @@ REQUIRED_PARAMS = {
         ("Lrw/e1;", "b"): [[]],
         ("Lp00/i2;", "a"): [["Landroid/content/SharedPreferences;"]],
         ("Llx/v0;", "v"): [["Landroid/content/Context;"]],
+        ("Lq0/d;", "h"): [["Landroid/content/Context;"]],
+        ("Lix/b;", "b"): [["Landroid/content/Context;", "Z", "L"]],
+        ("Lx00/b;", "a"): [["J", "J", "[B", "L"]],
+        ("Lxw/c;", "a"): [[]],
     },
     "Duolingo": {
         ("Lcom/duolingo/data/signuplogin/LoginRequest$EmailLoginRequest;", "<init>"): [
@@ -352,6 +373,14 @@ STRINGS = {
     "Trakt": {
         "mobile_https_auth_callback_enabled_2":
             "Fix sign-in: Remote Config key read by the auth coroutine",
+    },
+    "Nova Launcher": {
+        "695bd40ef9ffbd57cae4c31d645e4a3d":
+            "Disable telemetry: Amplitude API key, the initialiser's only anchor",
+        "https://api.novalauncher.com/stats/rawDataLog/%016x/%d":
+            "Disable telemetry: Novalytics raw-data upload anchor",
+        "https://api.novalauncher.com/mediationconfig.json":
+            "Disable telemetry: ad-mediation config fetch anchor",
     },
 }
 

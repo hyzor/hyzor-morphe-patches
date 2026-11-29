@@ -335,6 +335,8 @@ Supported target: `90100 (9.0.1)` (APK, versionCode `90100`).
 | Patch | Default | What it does |
 |---|---|---|
 | Enable Prime | on | Unlocks the features gated on Nova Prime. |
+| Disable telemetry | on | Stops the analytics consent gate, Amplitude, the Novalytics upload and the ad-mediation fetch. |
+| Remove internet & tracking permissions | off | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
 
 Nova keeps the Prime decision on the device. The patch returns `true` from the static Prime
 gate (`rw.e1.b()`), forces the persisted `"1"` value read at startup to `0x200` (the app's own
@@ -342,6 +344,16 @@ gate (`rw.e1.b()`), forces the persisted `"1"` value read at startup to `0x200` 
 (`lx.v0.v()`), which also keeps the licence revocation path from starting. 9.0.1 split the old
 subscription check in two; only the Prime-level half is forced, so the newer Plus tier stays
 gated. Client-side only: anything Nova asks its backend for still needs a real account.
+
+The telemetry patch forces Nova's own analytics-consent predicate (`q0.d.h()`) to false, which
+stops the runtime re-enable of Firebase Analytics/Crashlytics, turns Amplitude off (including
+Session Replay) and skips the raw-data upload and the ad-mediation config fetch. It keeps
+working whether or not the internet permission is present.
+
+The internet patch is a separate, opt-in OS-level safeguard: it removes `INTERNET` and the
+ad-tracking permissions and disables the Branch, Audience Network, FCM and GMS measurement
+components. The launcher itself keeps working, but weather, Nova Now cards, Sesame, Nova AI and
+update checks can no longer reach their servers — that is why it is off by default.
 
 [Port notes, hook map and on-device verification →](docs/apps/nova-launcher.md)
 
@@ -550,7 +562,9 @@ attribution:
 - **Nova Launcher:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) and
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (both GPLv3),
-  re-resolved for 9.0.1.
+  re-resolved for 9.0.1. The privacy patches are ported back from
+  [springfurst/morphe-patches](https://github.com/springfurst/morphe-patches) (GPLv3), whose
+  Enable Prime patch derives from this repository.
 - **FolderSync:** port of
   [arandomhooman/hoomans-morphe-patches](https://github.com/arandomhooman/hoomans-morphe-patches)
   (GPLv3), re-resolved for 4.14.0.
