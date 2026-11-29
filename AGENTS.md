@@ -148,13 +148,13 @@ migrate it before adding new work:
 
 | Software | Needed for | Notes |
 |---|---|---|
-| JDK 21+ | everything | CI uses Temurin 21. Gradle comes from the wrapper (9.8.2). |
-| GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.0.0 from GitHub Packages. Public packages still need auth. |
+| JDK 21+ | everything | CI uses Temurin 21, and 21 is the safe choice: on JDK 27 the `extensions/*` javac step fails in AGP's `JdkImageTransform`, because `jlink` refuses the Android `core-for-system-modules.jar` ("cannot find the build signature … likely from an earlier build"). Build with `JAVA_HOME=/usr/lib/jvm/java-21-temurin`. Gradle comes from the wrapper (9.8.2). |
+| GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.6.0 from GitHub Packages. Public packages still need auth, and a `gh auth token` does **not** carry `read:packages` — use the `gpr.key` PAT. |
 | Android SDK | the `extensions/*` modules | The Android Gradle plugin needs a platform and build-tools. Point Gradle at it with `ANDROID_HOME` or `local.properties` (`sdk.dir=…`, gitignored). GitHub-hosted runners already have it. |
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
 | Android virtual device | default runtime testing | `tools/check-device.sh` reports the attached emulator; if none is attached, ask the user to start one. |
-| Morphe CLI | applying and testing the bundle | Installed globally via Homebrew as `morphe` (Morphe Desktop **2.3.0**, `/home/linuxbrew/.linuxbrew/bin/morphe`). Older outputs may show 1.x; use 2.3.0 for new work. See [Morphe CLI and signing](#morphe-cli-and-signing). |
+| Morphe CLI | applying and testing the bundle | Installed globally via Homebrew as `morphe` (Morphe Desktop **2.4.0**, `/home/linuxbrew/.linuxbrew/bin/morphe`). Older outputs may show 1.x; use 2.4.0 for new work. See [Morphe CLI and signing](#morphe-cli-and-signing). |
 | Python 3 | `tools/verify_fingerprints.py`, README generator | Standard library only. |
 | jadx / apktool | re-resolving fingerprints | Optional, but you will need one to read a new APK version. |
 | Node.js + npm | release tooling only | semantic-release runs in CI; local builds don't need it. |
@@ -164,12 +164,27 @@ Libraries (pinned in `gradle/libs.versions.toml`):
 
 | Library | Version | Used by |
 |---|---|---|
-| Morphe Patcher (`app.morphe:morphe-patcher`) | 2.0.0 | The patch API, brought in by the `app.morphe.patches` plugin |
-| smali/dexlib2 | via Morphe Patcher | The bytecode model and smali assembly used by patches |
+| Morphe Patcher (`app.morphe:morphe-patcher`) | 2.6.0 | The patch API, brought in by the `app.morphe.patches` plugin |
+| smali/dexlib2 (`com.github.MorpheApp.smali:smali`) | `5a5249e22f` | The bytecode model and smali assembly used by patches |
 | ARSCLib | via Morphe Patcher | Resource decoding/encoding |
 | Gson | 2.15.0 | `PatchListGenerator` only, on a separate classpath (never bundled) |
 | Kotlin stdlib | 2.4.21 | The extension, `compileOnly` — the target app provides it |
 | androidx.annotation | 1.9.1 | The extension, `compileOnly` |
+
+**The three pins move together.** `settings.gradle.kts` names the `app.morphe.patches` plugin
+(`2.1.2`), and that plugin adds `app.morphe:morphe-patcher` and `com.github.MorpheApp.smali:smali`
+to `implementation` using the versions from `gradle/libs.versions.toml` — the plugin version
+does *not* choose the patcher, the catalog does. The resolved patcher version is also what the
+bundle stamps as `Patcher-Version:` in `META-INF/MANIFEST.MF`. Keep the trio aligned with the
+Morphe Desktop used for testing (Desktop **2.4.0** embeds patcher **2.6.0** and smali
+`5a5249e22f`); the pair to copy is the current
+[morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
+
+A `Patcher-Version` newer than a user's Desktop is not rejected when the bundle loads (Desktop
+reads only `Name` and `Version` from the manifest), so the mismatch surfaces as a
+`NoSuchMethodError`/`NoClassDefFoundError` at patch time once a patch uses an API the runtime
+lacks. Compiling against an *older* patcher than the runtime is safe; compiling against a newer
+one breaks users who have not updated.
 
 Credentials go in the environment or in your **user** Gradle properties — never in the
 committed `gradle.properties`:
@@ -212,11 +227,11 @@ changes, and don't commit the result.
 The CLI is installed globally with Homebrew and is the standard way to apply the bundle:
 
 ```bash
-morphe --version       # Morphe Desktop v2.3.0
+morphe --version       # Morphe Desktop v2.4.0
 command -v morphe      # /home/linuxbrew/.linuxbrew/bin/morphe
 ```
 
-Morphe **2.3.0** is what new work uses. Older outputs in `.tmp/` were made with 1.19.0 and
+Morphe **2.4.0** is what new work uses. Older outputs in `.tmp/` were made with 1.19.0 and
 2.1.1; their `patched-apps.json` records the version. The `patch` flags used here
 (`--patches`, `--exclusive`, `-e`, `--validate`, `--keystore*`, `-o`, `--result-file`) are the
 same, but record the version in the apply log/PR. In `list-patches`, `--patches` is the
@@ -285,7 +300,7 @@ APKSIGNER="${ANDROID_HOME:-/opt/android-sdk}/build-tools/36.0.0/apksigner"
 # Signer #1 certificate SHA-256 digest: 07c15a63…
 ```
 
-Morphe 2.3.0 writes a v2 signature without a v1 JAR signature, so `apksigner` needs
+Morphe writes a v2 signature without a v1 JAR signature, so `apksigner` needs
 `--min-sdk-version 24`; without it, it reports `Missing META-INF/MANIFEST.MF`.
 
 The older `~/Projects/hyzor/.signing/hyzor-morphe.keystore` (BKS, alias `Morphe`, empty
@@ -674,7 +689,10 @@ force-stop the app so the next test starts cold.
 ## Things that bite
 
 - **Missing GitHub token:** the build fails while resolving `app.morphe.patches`, even
-  though the package is public.
+  though the package is public. A `gh auth token` is not enough — GitHub Packages needs a PAT
+  with `read:packages` (`gpr.key`).
+- **Wrong JDK:** with JDK 27 as `JAVA_HOME` the `extensions/chesscom` javac step fails inside
+  AGP's `JdkImageTransform` (`jlink` cannot sign the Android system-module jar). Use JDK 21.
 - **Ambiguous fingerprints:** a duplicate match is only an error under `--validate`;
   without it the first match wins silently.
 - **Don't make a class mutable just to read it:** `mutableClassDefBy` inside
