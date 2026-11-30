@@ -5,7 +5,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/`](../../patch
 
 | Patch | Default | What it does |
 |---|---|---|
-| Enable Pro | on | Reports the free licence as Pro, so the Pro features unlock and the ads are gone. |
+| Enable Pro | on | Reports the free license as Pro, so the Pro features unlock and the ads are gone. |
 | Disable telemetry | on | Forces the app's analytics switch off and pins the Firebase/Google Analytics collection flags in the manifest. |
 
 ## Port notes
@@ -22,15 +22,15 @@ splits only carry native libraries.
 
 ### Why 3.6.6 is not supported yet
 
-3.6.6 added an `IconSetsChooser.resolvesIcons()` filter and a licence check in
-`plugins.iconpacks.IconPacksProxy`. With the licence reporting Pro they hide the paid icon sets
+3.6.6 added an `IconSetsChooser.resolvesIcons()` filter and a license check in
+`plugins.iconpacks.IconPacksProxy`. With the license reporting Pro they hide the paid icon sets
 whose payload is not installed: stock 3.6.6 lists all eight, the patched build five, and
 "Enable Pro" alone reproduces it. The public BholeyKaBhakt patch set has the same regression.
 Re-derive the icon-pack and billing behaviour before adding 3.6.6.
 
 ## How the app decides you are Pro
 
-Solid Explorer keeps the licence decision in one immutable record,
+Solid Explorer keeps the license decision in one immutable record,
 `pl.solidexplorer.licensing.LicenseDetails`:
 
 ```text
@@ -75,9 +75,9 @@ return-void
 
 Why `isPro()` rather than `adsEnabled()`, which the upstream 3.6.1 hook used: `adsEnabled()` is
 only true for `UNLICENSED`, so a record in `TRIAL`, `ERROR`, `UNKNOWN` or `CHECKING` was left
-locked. That matters on devices where the licence does not resolve — the app explicitly falls
+locked. That matters on devices where the license does not resolve — the app explicitly falls
 back to `ERROR` ("State unresolved after initialize — falling back to ERROR", and
-`LicensingManager` does the same when the billing client cannot be set up and the licence cache
+`LicensingManager` does the same when the billing client cannot be set up and the license cache
 is empty), and `isStateResolved()` reports those states as unresolved. `isPro()` is "not already
 entitled", so it covers them, while `SUBSCRIBER` and `PREMIUM_PRO` are left alone and a real
 subscriber keeps the subscriber UI instead of being relabelled.
@@ -98,7 +98,7 @@ the app received, and nothing server-side changes.
 ### Colour schemes (not patched)
 
 The colour schemes are à-la-carte Play Billing products
-(`SELicenseManager.Product.isPurchased()`), not part of the licence record. A hook forcing that
+(`SELicenseManager.Product.isPurchased()`), not part of the license record. A hook forcing that
 getter was tried and dropped: the list needs a working `queryProduct` call, so its effect could
 not be observed here, and it does nothing for a free/Pro scheme set. Revisit on a device with
 working Play Billing.
@@ -126,7 +126,7 @@ keys (`firebase_analytics_collection_deactivated`, the performance and in-app-me
 and the Google Analytics storage/ad-id flags) so a future build that starts reading them stays
 silent.
 
-Firebase **Auth** is untouched: sign-in and the licence backend keep working, and the patch
+Firebase **Auth** is untouched: sign-in and the license backend keep working, and the patch
 only silences reporting.
 
 ## Verification

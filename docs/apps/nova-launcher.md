@@ -75,12 +75,12 @@ return p00.i2.h || rw.e1.b || lx.z0.a(context);
 
 The field itself is derived on startup by `p00.i2.a(SharedPreferences)` from the persisted `"1"`
 integer: `h = value != 0` and `c = value == 0x200`, where `0x200` is the value the app writes
-when it accepts a direct licence or the unlocker APK.
+when it accepts a direct license or the unlocker APK.
 
 The anti-tamper path is driven by `lx.w0.v(context)`, the "subscription on record" check:
 `subscription_active` must be set in `nova_billing` and `last_verified` younger than 48 hours.
 `rw.e1.c(context)` returns immediately when it reports a subscription; otherwise it installs the
-licence revocation setup, and the delayed re-checks that `rw.c0` and `rw.d1` post after seeing a
+license revocation setup, and the delayed re-checks that `rw.c0` and `rw.d1` post after seeing a
 Prime field re-enter through `c()` too. Any of those can end in the reset runnable
 (`da.l`) writing `"1"` back to 0 and dropping `p00.i2.h`.
 
@@ -100,7 +100,7 @@ The patch deliberately forces only `v()`. Forcing `w()` as well would report Plu
 2. The `getInt("1", 0)` result in `p00.i2.a()` is overwritten with `0x200`, so the app starts
    in its own Prime state (`h = true`, `c = true`).
 3. `lx.w0.v(context)` returns `true`. This reports a subscription on record and, because
-   `rw.e1.c()` short-circuits on it, keeps the licence revocation path from ever starting.
+   `rw.e1.c()` short-circuits on it, keeps the license revocation path from ever starting.
 
 Only client-side decisions change. Anything Nova asks its backend for still needs a real
 account.

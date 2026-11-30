@@ -87,7 +87,7 @@ login-integrity patch, which every other Duolingo patch depends on.
 ### Nova Launcher
 
 Returns `true` from the static Prime gate and the subscription-on-record check, and seeds the
-app's own direct-licence state; the newer Plus tier stays gated. Telemetry off stops the
+app's own direct-license state; the newer Plus tier stays gated. Telemetry off stops the
 consent gate, Amplitude and the ad fetch; the internet patch removes `INTERNET` outright and
 is off by default.
 
@@ -103,7 +103,7 @@ folder-pair limits.
 
 ### Projectivy Launcher
 
-Flips the inverted `StateFlow<Boolean>` premium flag and neutralises the licence writer;
+Flips the inverted `StateFlow<Boolean>` premium flag and neutralises the license writer;
 tracking off ports the five-hook patch for analytics, Firebase Performance, the ad ID and the
 Installations/Crashlytics hosts. Ships as both the universal APK and the arm64 APKM.
 
@@ -134,11 +134,11 @@ verification fails on a re-signed build.
 
 ### Sparkle TV
 
-Returns `true` at the single `kh.x.e` gatekeeper and pins the licence mask, including the
+Returns `true` at the single `kh.x.e` gatekeeper and pins the license mask, including the
 setup wizard's own copy. VOD artwork is capped at 960×540dp so movies and series render on a
 4K/640 dpi TV. Android TV, APK.
 
-[Licence model, hook map and verification →](docs/apps/sparkle.md)
+[License model, hook map and verification →](docs/apps/sparkle.md)
 
 ## ✅ Verification
 
@@ -193,9 +193,7 @@ For a new app version, scaffold the version directory first with
   Settings → Actions → General → Workflow permissions, or the `dev` → `main` PR
   job fails.
 
-## ⚖️ Licence and credits
-
-GPLv3 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## 🙏 Credits
 
 Every patch set here is either new work or a port; the ports keep their upstream code and
 attribution:
@@ -234,7 +232,7 @@ attribution:
   4.74.
 - **Solid Explorer:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3); the `isPro()`
-  licence condition, the à-la-carte product hook and the "Disable telemetry" patch are adapted
+  license condition, the à-la-carte product hook and the "Disable telemetry" patch are adapted
   from
   [BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra)
   (GPLv3), re-resolved for 3.6.5.
@@ -284,3 +282,11 @@ here is intended to encourage piracy or to deny developers their revenue.
 **No warranty.** The patches are provided "as is", without warranty of any kind, express or
 implied. The authors and contributors are not liable for any damage, data loss, account
 restriction or other consequence arising from their use.
+
+## 📜 License
+
+The patches in this repository are licensed under the GNU General Public License, version 3
+(GPLv3). The full text is in [LICENSE](LICENSE), and the third-party notices are in
+[NOTICE](NOTICE).
+
+Every ported patch set stays under its upstream license, as named in the credits above.

@@ -482,7 +482,7 @@ expects to find the current answer without repeating the reverse engineering.
 A page should let a reader answer:
 
 - what the app is, which target(s) and file type are supported, and where the sources live;
-- how the app decides the thing being patched (licence, entitlement, telemetry), with the
+- how the app decides the thing being patched (license, entitlement, telemetry), with the
   exact classes/methods and the code flow, so a fingerprint can be re-resolved without
   starting from zero;
 - which patch hooks what, and why that anchor was chosen;
@@ -535,9 +535,9 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
    `formFactor`) and the patch/fingerprint package, following the layout above.
 2. Add the app to `tools/verify_fingerprints.py`: `MARKERS`, `TARGETS` and, for any method
    name that can be overloaded, `REQUIRED_PARAMS`.
-3. Attribute the port in the source header, `NOTICE`, and the "Licence and credits" section
-   of the root `README.md`.
-4. Add `docs/apps/<app>.md`, the app's handbook: how the licence/entitlement is decided, the
+3. Attribute the port in the source header, `NOTICE`, and the *Credits* section of the root
+   `README.md`; the *License* section at the bottom only carries the GPLv3 text and links.
+4. Add `docs/apps/<app>.md`, the app's handbook: how the license/entitlement is decided, the
    hook map, known issues and limits, the verification record and the port notes (see
    [Per-app handbooks](#per-app-handbooks-docsapps)).
 5. Add a `### <App>` summary under `## 📱 Apps` in the root `README.md`: a short paragraph on
