@@ -541,8 +541,9 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
    hook map, known issues and limits, the verification record and the port notes (see
    [Per-app handbooks](#per-app-handbooks-docsapps)).
 5. Add a `### <App>` summary under `## 📱 Apps` in the root `README.md`: a short paragraph on
-   how the patch set works and a link to `docs/apps/<app>.md`. The bundle index and
-   `PATCHES.md` are generated from `Compatibility`, so don't add a table by hand.
+   how the patch set works and a link to `docs/apps/<app>.md`. Keep the summaries
+   alphabetical by app name, the same order as the generated bundle index. The bundle index
+   and `PATCHES.md` are generated from `Compatibility`, so don't add a table by hand.
 6. Update this file (`AGENTS.md`): the app count in the intro, the app table, the `.tmp/`
    app-folder list and versioned-workdir rules, the conventional-commit scope list and the
    per-app checks table under "Testing on a device".
