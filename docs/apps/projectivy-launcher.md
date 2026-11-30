@@ -47,13 +47,13 @@ rewritten); the patch stops the settings fetch that precedes it.
 Ported from the 4.71 "Unlock Premium" patch in
 [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
 (GPLv3). The 4.74 build keeps the same design — one `StateFlow<Boolean>` created by
-`PTApplication` and one writer that re-checks the licence — through re-obfuscated helpers:
+`PTApplication` and one writer that re-checks the license — through re-obfuscated helpers:
 
 | Role | 4.71 (upstream) | 4.73 | 4.74 APK | 4.74 APKM |
 |---|---|---|---|---|
 | premium state | `PTApplication` field seeded in `<init>` | `os1.a(Boolean.TRUE)` | `ke4.d(Boolean.TRUE)` | `zd4.d(Boolean.TRUE)` |
 | read-only view | — | `mv4.c(...)` | `ty4.b(...)` | `hy4.b(...)` |
-| licence writer | static `a(PTApplication, boolean)` | instance `d(boolean)` | `d(boolean)` (reads `dm3.l`, writes `di4.h`) | `d(boolean)` (reads `ul3.l`, writes `sh4.h`) |
+| license writer | static `a(PTApplication, boolean)` | instance `d(boolean)` | `d(boolean)` (reads `dm3.l`, writes `di4.h`) | `d(boolean)` (reads `ul3.l`, writes `sh4.h`) |
 
 The ported 4.73 and 4.74 builds do not share R8 names (4.73 is retained only as a rollback
 backup once 4.74 landed), which is why the fingerprints avoid obfuscated class names and anchor
