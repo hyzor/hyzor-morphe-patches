@@ -535,8 +535,8 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
    `formFactor`) and the patch/fingerprint package, following the layout above.
 2. Add the app to `tools/verify_fingerprints.py`: `MARKERS`, `TARGETS` and, for any method
    name that can be overloaded, `REQUIRED_PARAMS`.
-3. Attribute the port in the source header, `NOTICE`, and the "Licence and credits" section
-   of the root `README.md`.
+3. Attribute the port in the source header, `NOTICE`, and the *Credits* section of the root
+   `README.md`; the *License* section at the bottom only carries the GPLv3 text and links.
 4. Add `docs/apps/<app>.md`, the app's handbook: how the licence/entitlement is decided, the
    hook map, known issues and limits, the verification record and the port notes (see
    [Per-app handbooks](#per-app-handbooks-docsapps)).

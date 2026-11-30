@@ -193,9 +193,7 @@ For a new app version, scaffold the version directory first with
   Settings → Actions → General → Workflow permissions, or the `dev` → `main` PR
   job fails.
 
-## ⚖️ Licence and credits
-
-GPLv3 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## 🙏 Credits
 
 Every patch set here is either new work or a port; the ports keep their upstream code and
 attribution:
@@ -284,3 +282,11 @@ here is intended to encourage piracy or to deny developers their revenue.
 **No warranty.** The patches are provided "as is", without warranty of any kind, express or
 implied. The authors and contributors are not liable for any damage, data loss, account
 restriction or other consequence arising from their use.
+
+## 📜 License
+
+The patches in this repository are licensed under the GNU General Public License, version 3
+(GPLv3). The full text is in [LICENSE](LICENSE), and the third-party notices are in
+[NOTICE](NOTICE).
+
+Every ported patch set stays under its upstream license, as named in the credits above.
