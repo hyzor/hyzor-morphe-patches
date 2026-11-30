@@ -44,30 +44,6 @@ is in [PATCHES.md](PATCHES.md).
 How each patch set works, in a paragraph. The linked page is that app's handbook: the hook
 map, the port history, the known issues and the on-device verification record.
 
-### Sleep as Android
-
-Premium is decided on-device: the Play Billing signature check is rewritten and the two
-tamper flags cleared, so the paid `com.urbandroid.sleep.full.key` unlocker is neither needed
-nor compatible. APK only.
-
-[How the app decides you are premium →](docs/apps/sleep-as-android.md)
-
-### SnoreLab
-
-Forces the local premium source (`up.h.q()`, `mp.d.p(...)`) so the billing merge always
-reports Premium; the backend still sees the real account. Recording needs the microphone
-permission — grant it again after every reinstall. XAPK.
-
-[Port notes, verification and billing details →](docs/apps/snorelab.md)
-
-### NYT Games
-
-Forces `SubauthEntitlementClientImpl.P()`, the bit the app reads as Games-subscribed, so
-archives and bonus puzzles open. AMOLED Black covers the native UI only — the games are
-WebViews with the website's own dark theme.
-
-[Port notes, verification and the AMOLED write-up →](docs/apps/nyt-games.md)
-
 ### Chess.com
 
 Twenty patches on the bundle's Java extension: the **Noam's Patches** row switches features
@@ -84,6 +60,14 @@ login-integrity patch, which every other Duolingo patch depends on.
 
 [6.104.5 hook changes and on-device verification →](docs/apps/duolingo.md)
 
+### FolderSync
+
+Forces `VersionFeaturesConfig`'s `isPaidVersion` argument, so every config the app rebuilds
+is paid and `showAds` follows. The lite build already ships `Int.MAX_VALUE` account and
+folder-pair limits.
+
+[Port notes, billing details and verification →](docs/apps/foldersync.md)
+
 ### Nova Launcher
 
 Returns `true` from the static Prime gate and the subscription-on-record check, and seeds the
@@ -93,13 +77,20 @@ is off by default.
 
 [Port notes, hook map and on-device verification →](docs/apps/nova-launcher.md)
 
-### FolderSync
+### NYT Games
 
-Forces `VersionFeaturesConfig`'s `isPaidVersion` argument, so every config the app rebuilds
-is paid and `showAds` follows. The lite build already ships `Int.MAX_VALUE` account and
-folder-pair limits.
+Forces `SubauthEntitlementClientImpl.P()`, the bit the app reads as Games-subscribed, so
+archives and bonus puzzles open. AMOLED Black covers the native UI only — the games are
+WebViews with the website's own dark theme.
 
-[Port notes, billing details and verification →](docs/apps/foldersync.md)
+[Port notes, verification and the AMOLED write-up →](docs/apps/nyt-games.md)
+
+### nzb360
+
+Rewrites the four `NZB360LicenseHelper` checks and the Upgrade Center's `isSubscribed()`, so
+All Access is active for every service module. Credits and Feature Bounties stay ungranted.
+
+[Port notes, hook map and verification →](docs/apps/nzb360.md)
 
 ### Projectivy Launcher
 
@@ -109,6 +100,22 @@ Installations/Crashlytics hosts. Ships as both the universal APK and the arm64 A
 
 [Port notes, hook map and verification →](docs/apps/projectivy-launcher.md)
 
+### Sleep as Android
+
+Premium is decided on-device: the Play Billing signature check is rewritten and the two
+tamper flags cleared, so the paid `com.urbandroid.sleep.full.key` unlocker is neither needed
+nor compatible. APK only.
+
+[How the app decides you are premium →](docs/apps/sleep-as-android.md)
+
+### SnoreLab
+
+Forces the local premium source (`up.h.q()`, `mp.d.p(...)`) so the billing merge always
+reports Premium; the backend still sees the real account. Recording needs the microphone
+permission — grant it again after every reinstall. XAPK.
+
+[Port notes, verification and billing details →](docs/apps/snorelab.md)
+
 ### Solid Explorer
 
 Rewrites any non-Pro `LicenseState` to `PREMIUM_PRO` at the `LicenseDetails` constructor, so
@@ -117,12 +124,13 @@ analytics switch plus the Firebase manifest flags.
 
 [Port notes, hook map and verification →](docs/apps/solidexplorer.md)
 
-### nzb360
+### Sparkle TV
 
-Rewrites the four `NZB360LicenseHelper` checks and the Upgrade Center's `isSubscribed()`, so
-All Access is active for every service module. Credits and Feature Bounties stay ungranted.
+Returns `true` at the single `kh.x.e` gatekeeper and pins the license mask, including the
+setup wizard's own copy. VOD artwork is capped at 960×540dp so movies and series render on a
+4K/640 dpi TV. Android TV, APK.
 
-[Port notes, hook map and verification →](docs/apps/nzb360.md)
+[License model, hook map and verification →](docs/apps/sparkle.md)
 
 ### Trakt
 
@@ -131,14 +139,6 @@ decoder. Fix sign-in routes OAuth through a regular Custom Tab, because Digital 
 verification fails on a re-signed build.
 
 [Sign-in, hook map and verification →](docs/apps/trakt.md)
-
-### Sparkle TV
-
-Returns `true` at the single `kh.x.e` gatekeeper and pins the license mask, including the
-setup wizard's own copy. VOD artwork is capped at 960×540dp so movies and series render on a
-4K/640 dpi TV. Android TV, APK.
-
-[License model, hook map and verification →](docs/apps/sparkle.md)
 
 ## ✅ Verification
 
