@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.12.2-dev.1** (`dev`) · **41 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.13.0-dev.1** (`dev`) · **42 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -58,6 +58,7 @@
 
 | Patch | Details |
 |---|---|
+| **Disable tracking** | Stops FolderSync's Firebase Analytics, Crashlytics and Sentry reporting, removes the advertising-ID and install-referrer permissions, and skips the Google ad-consent form and ad requests. |
 | **Unlock Premium** | Unlocks FolderSync's premium without the in-app purchase and removes the ads, enabling the webhook and automation options. |
 
 ---
