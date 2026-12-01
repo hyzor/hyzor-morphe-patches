@@ -1,3 +1,13 @@
+## [1.14.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0...v1.14.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **nytgames:** add disable tracking patch ([fcc4623](https://github.com/hyzor/hyzor-morphe-patches/commit/fcc4623494972186f06742295f1a25669f381dc6))
+
+### 🚀 Updated App Support
+
+* **nytgames:** support 6.51.0 ([be7cd26](https://github.com/hyzor/hyzor-morphe-patches/commit/be7cd2616c4f4f440c6a6da4cedae6b7350fba0a))
+
 ## [1.13.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.1...v1.13.0) (2026-12-01)
 
 ### ✨ New Features
