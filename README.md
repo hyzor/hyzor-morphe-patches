@@ -118,9 +118,13 @@ nor compatible. APK only.
 
 ### SnoreLab
 
-Forces the local premium source (`up.h.q()`, `mp.d.p(...)`) so the billing merge always
-reports Premium; the backend still sees the real account. Recording needs the microphone
-permission — grant it again after every reinstall. XAPK.
+2.34.0 restructured the premium decision, so the patch now stores the `remotePremiumActive`
+flag, fakes the expiry date and forces the merged `SnoreLabPremiumStatus` object — every
+premium surface reports Premium while the backend still sees the real account. *Disable
+tracking* stops AppsFlyer, Google Analytics for Firebase, Crashlytics, Performance/Sessions and
+Customer.io's analytics pipeline, and removes the advertising-ID and install-referrer
+permissions; push notifications keep working, AppsFlyer deep links do not. Recording needs the
+microphone permission — grant it again after every reinstall. XAPK.
 
 [Port notes, verification and billing details →](docs/apps/snorelab.md)
 
