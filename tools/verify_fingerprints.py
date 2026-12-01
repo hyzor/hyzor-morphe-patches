@@ -217,6 +217,17 @@ TARGETS = {
     #   Contract$UIState       the upgrade-center view state; isSubscribed() picks the paywall
     #                          vs the "already subscribed" UI.
     #   UpgradeCenterKt        SubscriptionSection seeds the plan toggle with "Monthly".
+    #   AnalyticsManager$Companion.applyDataCollectionEnabled
+    #                          the app's own collection switch, called from MyApp.onCreate and
+    #                          from the "Crash logs and analytics" toggle. Disable tracking
+    #                          forces its boolean to false.
+    #   FirebaseAnalytics.logEvent(String, Bundle)V
+    #                          R8 renames the SDK method too (`a` in 25.4). The patch matches
+    #                          class + shape, not the letter, so a MISS on the name below only
+    #                          means the letter moved; the argument list still has to resolve.
+    #   SettingsSectionsViewModel.reload
+    #                          builds the settings map; the patch clears the analytics toggle
+    #                          value in it so the screen shows off.
     "nzb360": {
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isAASubscriptionActive"):
             ("Z", True, "Unlock All Access", "cached All Access flag"),
@@ -228,6 +239,12 @@ TARGETS = {
             ("Z", True, "Unlock All Access", "upgrade-center subscribed state"),
         ("Lcom/kevinforeman/nzb360/upgradecenter/UpgradeCenterKt;", "SubscriptionSection"):
             ("V", True, "Unlock All Access", "plan toggle, seeded from \"Monthly\""),
+        ("Lcom/kevinforeman/nzb360/helpers/AnalyticsManager$Companion;", "applyDataCollectionEnabled"):
+            ("V", True, "Disable tracking", "collection switch; forced false"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"):
+            ("V", True, "Disable tracking", "logEvent(String, Bundle); one no-op covers every event"),
+        ("Lcom/kevinforeman/nzb360/settings/common/SettingsSectionsViewModel;", "reload"):
+            ("V", True, "Disable tracking", "settings map; analytics toggle forced off"),
     },
     # Trakt 3.31.0:
     #   User.<init>              the public 15-arg primary constructor; the app's API model is
@@ -388,6 +405,12 @@ REQUIRED_PARAMS = {
             ["Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper$Service;", "Z"],
         ],
         ("Lcom/kevinforeman/nzb360/upgradecenter/Contract$UIState;", "isSubscribed"): [[]],
+        ("Lcom/kevinforeman/nzb360/helpers/AnalyticsManager$Companion;", "applyDataCollectionEnabled"): [
+            ["Landroid/content/Context;", "Z"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"): [
+            ["Ljava/lang/String;", "Landroid/os/Bundle;"],
+        ],
     },
     "Sparkle TV": {
         ("Lse/hedekonsult/sparkle/MainActivity;", "onCreate"):

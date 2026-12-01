@@ -29,6 +29,28 @@ object Constants {
     /** `Contract$UIState`: the upgrade-center state object, including `isSubscribed`. */
     const val UPGRADE_CENTER_STATE = "Lcom/kevinforeman/nzb360/upgradecenter/Contract\$UIState;"
 
+    /**
+     * `AnalyticsManager$Companion`: the app's own collection switch. It calls
+     * `FirebaseAnalytics.setAnalyticsCollectionEnabled` and
+     * `FirebaseCrashlytics.setCrashlyticsCollectionEnabled`, and rewrites the Crashlytics
+     * preference, for the value the user picked in Settings.
+     */
+    const val ANALYTICS_MANAGER_COMPANION =
+        "Lcom/kevinforeman/nzb360/helpers/AnalyticsManager\$Companion;"
+
+    /** `FirebaseAnalytics`: the SDK facade; R8 renames `logEvent` to `a` in 25.4. */
+    const val FIREBASE_ANALYTICS = "Lcom/google/firebase/analytics/FirebaseAnalytics;"
+
+    /**
+     * `SettingsSectionsViewModel`: builds the `key -> value` map the settings screen renders,
+     * including the "Crash logs and analytics" toggle.
+     */
+    const val SETTINGS_VIEW_MODEL =
+        "Lcom/kevinforeman/nzb360/settings/common/SettingsSectionsViewModel;"
+
+    /** `LegacySetting$TogglePref`: the settings row object `reload()` reads the value for. */
+    const val TOGGLE_PREF = "Lcom/kevinforeman/nzb360/settings/components/LegacySetting\$TogglePref;"
+
     val NZB360 = Compatibility(
         name = "nzb360",
         packageName = "com.kevinforeman.nzb360",

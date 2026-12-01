@@ -92,6 +92,9 @@ WebViews with the website's own dark theme.
 
 Rewrites the four `NZB360LicenseHelper` checks and the Upgrade Center's `isSubscribed()`, so
 All Access is active for every service module. Credits and Feature Bounties stay ungranted.
+The tracking patch turns off Firebase Analytics, Crashlytics and Firebase Sessions, removes the
+advertising-ID and installer-attribution permissions, and forces the in-app analytics switch
+off.
 
 [Port notes, hook map and verification →](docs/apps/nzb360.md)
 
