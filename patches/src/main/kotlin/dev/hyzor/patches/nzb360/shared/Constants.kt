@@ -3,7 +3,7 @@
  * https://github.com/rushiranpise/morphe-patches
  *
  * Ported from the nzb360 "Unlock All Access" patch in rushiranpise/morphe-patches
- * (GPLv3), re-resolved for 25.3.
+ * (GPLv3), re-resolved for 25.4.
  */
 
 package dev.hyzor.patches.nzb360.shared
@@ -33,14 +33,14 @@ object Constants {
         name = "nzb360",
         packageName = "com.kevinforeman.nzb360",
 
-        // The tested artifact is the APKMirror universal APK for 25.3 (versionCode 537, all
+        // The tested artifact is the APKMirror universal APK for 25.4 (versionCode 538, all
         // four ABIs in one file). nzb360 is APK-only on APKMirror, so a single APK target
         // covers it; there is no bundle to merge.
         apkFileType = ApkFileType.APK,
         appIconColor = 0x1565C0,
 
         targets = listOf(
-            AppTarget(version = "25.3", versionCode = 537),
+            AppTarget(version = "25.4", versionCode = 538),
         ),
     )
 }
