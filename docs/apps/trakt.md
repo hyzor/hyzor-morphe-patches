@@ -7,6 +7,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/trakt/`](../../patches/src/m
 | Patch | Default | What it does |
 |---|---|---|
 | Fix sign-in | on | Signs in through a regular browser tab so the OAuth callback can return to a re-signed build. If the browser offers to open Trakt, choose it. |
+| Disable tracking | on | Stops the app's Firebase Analytics event reporting, turns off Google Analytics, Crashlytics and Firebase Sessions collection, and removes the advertising-ID and Play installer-attribution permissions. |
 | Unlock VIP | on | Reports the signed-in account as VIP to the app's own checks, unlocking the local VIP gates (the recap screens, the VIP badge and the other surfaces gated on that flag). Client side only: limits and perks the Trakt API enforces server-side still follow the real account tier. |
 
 ## How the app decides you have VIP
@@ -41,6 +42,48 @@ Two constructors write `h`:
 Both are patched: the patch finds the `iput-boolean` into `User.h` in each constructor and
 inserts `const/16 <value register>, 0x1` immediately before it. The value register is read from
 the instruction, so the injection stays correct even if R8 renumbers the arguments.
+
+## Third-party telemetry
+
+3.31.0 bundles no ad SDK (there are no `com.google.android.gms.ads` classes) and none of
+Amplitude, Sentry, Segment, AppsFlyer, Adjust or the Facebook SDK. What it reports is Google's:
+
+| Component | What it reports | Where in the build |
+|---|---|---|
+| Google Analytics for Firebase | the app's own events | the `common.firebase.analytics…hal` event queue drained by `HalSendWorker`; every event ends at `FirebaseAnalytics.logEvent` through eleven generated tracker classes (`rh2`…`ii2`) |
+| Crashlytics | crashes, device metadata | `CrashlyticsRegistrar`, initialised by `FirebaseInitProvider` on every start |
+| Firebase Sessions | session events to Analytics/Crashlytics | `FirebaseSessionsRegistrar` and `SessionLifecycleService` |
+| Firebase Installations | the installation ID the components above authenticate with | registrar only |
+
+The app turns Crashlytics **on** itself: `TraktApplication.onCreate` calls
+`FirebaseCrashlytics.setCrashlyticsCollectionEnabled(true)` and rewrites the
+`firebase_crashlytics_collection_enabled` preference. R8 inlines that call, so there is no call
+site to hook, and the preference it writes beats a manifest flag on every later start. A
+flags-only build was caught on the device: logcat still showed `FirebaseCrashlytics:
+Initializing …`, a session registration and a `firebase-settings.crashlytics.com` fetch. The
+patch hooks the SDK gate instead (see below).
+
+The advertising identifiers are requested but no ad SDK consumes them: the manifest declares
+`com.google.android.gms.permission.AD_ID`, `ACCESS_ADSERVICES_AD_ID`,
+`ACCESS_ADSERVICES_ATTRIBUTION` and the Play install-referrer permission, and Google Analytics
+reads the advertising ID by default whenever the permission is present.
+
+### What `Disable tracking` changes
+
+| Hook | Effect |
+|---|---|
+| `FirebaseAnalytics.logEvent` (R8-renamed `a(String, Bundle)`) → `return-void` | every app event, including the `hal` queue and any tracker a future build adds, dies at the SDK boundary |
+| `m13.p()` (Crashlytics `isCollectionEnabled()`) → `false` | Crashlytics never collects or uploads, whatever the app's runtime enable did |
+| manifest flags (`firebase_analytics_collection_enabled`, `…_deactivated`, `firebase_crashlytics_collection_enabled`, `firebase_sessions_enabled`, `firebase_data_collection_default_enabled`, `google_analytics_adid_collection_enabled`) | stops the SDKs' *automatic* events (`first_open`, `session_start`, `user_engagement`, screen views) and the advertising-ID read, which `logEvent` alone cannot do |
+| removed permissions | no advertising ID, no Play install attribution |
+| disabled services (`AppMeasurementService`, `AppMeasurementJobService`, `SessionLifecycleService`) | no Analytics upload service/job and no Sessions lifecycle service |
+
+Left alone on purpose: `FirebaseInitProvider`, Firebase Messaging and Firebase Remote Config
+(push notifications, and the Remote Config flag the sign-in patch depends on), and the Younify
+streaming-provider connector. Younify is a third-party service, but it only runs after the user
+chooses to link a streaming account — it is an opt-in feature, not background telemetry — so
+blocking it would remove functionality rather than quiet a tracker. It is documented under
+[Limits](#limits).
 
 ## Sign-in on a re-signed build
 
@@ -124,6 +167,13 @@ The tested artifact is the APKMirror bundle for 3.31.0
 arm64-v8a/armeabi-v7a/x86/x86_64 splits). Trakt is distributed as a bundle, so the compatibility
 target is `APKM`; there is no plain-APK target.
 
+`Disable tracking` is new with 3.31.0, so it has no earlier target to compare against. Its two
+anchors are SDK internals that R8 renames along with the app: `FirebaseAnalytics.logEvent`
+(`a(String, Bundle)V` in 3.31.0, matched by class + shape rather than the letter) and
+`m13.p()Z` (Crashlytics' `isCollectionEnabled()`, matched by class + name + the `i` field it
+reads). Both have to be re-resolved on the next port, and `tools/verify_fingerprints.py` pins
+both so a rename shows up as a `MISS`.
+
 ## Verification
 
 - `python3 tools/verify_fingerprints.py <apkm>` — both `User.<init>` argument lists (with the
@@ -179,9 +229,47 @@ the prompt path a real install sees.
 Not exercised: the AuthTab failure itself (bypassed, not reproduced), a real VIP account
 upgrade/downgrade transition, and any server-enforced VIP-only call.
 
+### 3.31.0 tracking check
+
+Same physical Pixel 9, build with all three patches (`--validate`, 5 of 21,340 classes change:
+`FirebaseAnalytics`, `m13`, `nak`, `pa9`, `User`):
+
+- `tools/verify_fingerprints.py` resolves `FirebaseAnalytics.a(String, Bundle)V` and
+  `m13.p()Z` in the stock APK alongside the existing anchors.
+- Patched `classes3.dex`: `FirebaseAnalytics.logEvent` starts with `return-void`, and
+  `m13.p()` starts with `const/4 v0, #int 0; return v0`.
+- Patched manifest: the four ad-ID / install-referrer permissions are gone (`dumpsys package`
+  confirms the installed build no longer holds `AD_ID`), the six collection flags are present
+  with the "off" values, and `AppMeasurementService`, `AppMeasurementJobService` and
+  `SessionLifecycleService` are `android:enabled="false"`.
+- Device logcat after a cold start with an empty buffer:
+  - `FA: App measurement deactivated via the manifest` — Analytics is off;
+  - `FirebaseSessions: Sessions SDK disabled through data collection. Events will not be sent.`
+    (and `No Sessions subscribers`);
+  - no `firebase-settings.crashlytics.com` request, where the flags-only build still logged
+    `FirebaseCrashlytics: Settings request failed.` and a session registration;
+  - `HalSendWorker` still runs and returns `Worker result SUCCESS`, so disabling `logEvent` did
+    not break the app's queue drain;
+  - no fatal exception, and the app is still signed in with the VIP badge (the other two
+    patches are unaffected).
+
+Not exercised: a real crash on the patched build (Crashlytics must not upload it — verified from
+the gate hook and the absent settings fetch, not by crashing the app), push notifications, and a
+network capture (the evidence is the SDK's own "disabled" log lines plus the removed
+permissions).
+
 ### Limits
 
 - The patch only changes the client's `User.isVip`. Server-enforced limits (personal-list count,
   collection size, API-side VIP checks) still apply, even when the local UI looks unlocked.
 - A server-enforced VIP-only endpoint (for example adding more lists than the free tier allows)
   was not exercised; the device check covers the local UI gates.
+- `Disable tracking` does not remove the Firebase installation ID: Firebase Messaging
+  (push notifications) and Remote Config depend on it, so it still exists and is still
+  registered with Google. With Analytics, Crashlytics and Sessions off it is no longer used for
+  measurement.
+- The Younify streaming-provider connector (`tv.younify.sdk.connect`, which sends watch data to
+  `telemetry.younify.tv` and Trakt's `/younify/users` API) is **not** touched. It is opt-in:
+  nothing runs until the user links a streaming account from Settings, and blocking it would
+  remove that feature. A user who wants no third-party streaming link at all should simply not
+  connect a service.

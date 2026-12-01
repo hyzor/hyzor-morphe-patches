@@ -50,6 +50,26 @@ object Constants {
     /** Firebase Remote Config key that selects the HTTPS OAuth redirect on 3.31.0. */
     const val AUTH_REDIRECT_FLAG = "mobile_https_auth_callback_enabled_2"
 
+    /**
+     * `FirebaseAnalytics`: the Google Analytics for Firebase client every tracker in the app
+     * logs through. `logEvent(String, Bundle)` is the single gateway; R8 renames it (`a` in
+     * 3.31.0), so the tracking fingerprint anchors on the class and the `(String, Bundle)V`
+     * shape instead of the name.
+     */
+    const val FIREBASE_ANALYTICS = "Lcom/google/firebase/analytics/FirebaseAnalytics;"
+
+    /**
+     * `m13`: Firebase Crashlytics 21.1.0's preferences manager, R8-renamed with the rest of the
+     * SDK because the app is not minified against a library. [CRASHLYTICS_COLLECTION_GETTER] is
+     * its `isCollectionEnabled()`: it returns the explicit override when one is set (which is
+     * exactly what `TraktApplication.onCreate` does) and otherwise FirebaseApp's
+     * `firebase_data_collection_default_enabled`.
+     */
+    const val CRASHLYTICS_PREFS = "Lm13;"
+
+    /** `m13.p()Z`, Crashlytics' `isCollectionEnabled()`. */
+    const val CRASHLYTICS_COLLECTION_GETTER = "p"
+
     val TRAKT = Compatibility(
         name = "Trakt",
         packageName = "tv.trakt.trakt",

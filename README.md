@@ -139,7 +139,8 @@ setup wizard's own copy. VOD artwork is capped at 960×540dp so movies and serie
 
 Sets the VIP bit on both `User` constructors — the API mapping and the cached-session
 decoder. Fix sign-in routes OAuth through a regular Custom Tab, because Digital Asset Links
-verification fails on a re-signed build.
+verification fails on a re-signed build. Disable tracking silences Firebase Analytics and
+Crashlytics (which the app force-enables at startup) and drops the advertising-ID permissions.
 
 [Sign-in, hook map and verification →](docs/apps/trakt.md)
 
