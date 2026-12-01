@@ -1,3 +1,39 @@
+## [1.13.0-dev.5](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.4...v1.13.0-dev.5) (2026-12-01)
+
+### ✨ New Features
+
+* **nzb360:** add disable tracking patch ([46b882b](https://github.com/hyzor/hyzor-morphe-patches/commit/46b882b434caeb4ddc6f5af0fec4d85f0826785d))
+
+## [1.13.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.3...v1.13.0-dev.4) (2026-12-01)
+
+### 🚀 Updated App Support
+
+* **nzb360:** support 25.4 ([72e911b](https://github.com/hyzor/hyzor-morphe-patches/commit/72e911baea546be12a81373a7705cf160b285861))
+
+## [1.13.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.2...v1.13.0-dev.3) (2026-12-01)
+
+### ✨ New Features
+
+* **trakt:** add disable tracking patch ([7d8205b](https://github.com/hyzor/hyzor-morphe-patches/commit/7d8205b6c3a971ce0ced32869c89140019c756e8))
+
+## [1.13.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.1...v1.13.0-dev.2) (2026-12-01)
+
+### 🚀 Updated App Support
+
+* **trakt:** support 3.31.0 ([ee594a4](https://github.com/hyzor/hyzor-morphe-patches/commit/ee594a4dbba9a04ccdb228c3beecfda9266af7b1))
+
+## [1.13.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.2-dev.1...v1.13.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **foldersync:** add disable tracking patch ([694acc4](https://github.com/hyzor/hyzor-morphe-patches/commit/694acc4550584b1641a7c8e08929bb6a3404e7da))
+
+## [1.12.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.1...v1.12.2-dev.1) (2026-12-01)
+
+### 🚀 Updated App Support
+
+* **foldersync:** support 4.17.0 ([12f0036](https://github.com/hyzor/hyzor-morphe-patches/commit/12f003698773b0633bcb8079555c073836848134))
+
 ## [1.12.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.0...v1.12.1) (2026-11-29)
 
 ### 🐛 Bug Fixes

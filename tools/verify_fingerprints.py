@@ -137,18 +137,40 @@ TARGETS = {
         ("Lcom/duolingo/data/session/state/RampupTimerState$Tick;", "<init>"):
             ("V", True, "Unlimited RampUp time", "per-second tick state"),
     },
-    # FolderSync 4.14.0:
-    #   VersionFeaturesConfig(...Z...)  the data class whose second field is isPaidVersion;
-    #                                   every premium/ad consumer reads it, and the billing
-    #                                   flow rebuilds it, so the patch forces the constructor
-    #                                   argument instead of the preference
-    #   getPremiumVersionPurchased()Z   the "premium_version" preference read; seeds the initial
-    #                                   config and backs the direct readers (ads, About screen)
+    # FolderSync 4.17.0:
+    #   VersionFeaturesConfig(...ZZZ)   the data class holding isPaidVersion, webhooksAllowed
+    #                                   and automationAllowed; every premium consumer reads
+    #                                   them and the billing flow rebuilds the config, so the
+    #                                   patch forces the constructor arguments instead of the
+    #                                   preference
+    #   p()Z                            the "premium_version" preference read (the name is
+    #                                   obfuscated in 4.17.0; the real fingerprint anchors on
+    #                                   the key string); seeds the initial config and backs the
+    #                                   direct readers (ads, About screen)
     "FolderSync": {
         ("Ldk/tacit/foldersync/services/VersionFeaturesConfig;", "<init>"):
-            ("V", True, "Unlock Premium", "isPaidVersion store; single 4-arg constructor"),
-        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "getPremiumVersionPurchased"):
+            ("V", True, "Unlock Premium", "the three premium boolean stores; single 4-arg constructor"),
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "p"):
             ("Z", True, "Unlock Premium", "the \"premium_version\" preference"),
+        #   Disable tracking:
+        #   q()Z                 the "send_error_reports" preference (Crash reporting)
+        #   a(Z)V                Crashlytics collection switch
+        #   AdManagerAdMob d/c/e UMP consent form and the two ad-request paths
+        #   SettingsViewModel.e  the Privacy list; the patch forces the Usage Analytics row off
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "q"):
+            ("Z", True, "Disable tracking", "the \"send_error_reports\" preference"),
+        ("Ldk/tacit/foldersync/services/AppErrorReportingManager;", "a"):
+            ("V", True, "Disable tracking", "Crashlytics collection switch"),
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "d"):
+            ("V", True, "Disable tracking", "UMP consent form"),
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "c"):
+            ("V", True, "Disable tracking", "interstitial ad request"),
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "e"):
+            ("V", True, "Disable tracking", "second ad-request path"),
+        ("Ldk/tacit/android/foldersync/ui/settings/SettingsViewModel;", "e"):
+            ("Ljava/util/ArrayList;", True, "Disable tracking", "Privacy settings list"),
+        ("Ldk/tacit/foldersync/ui/screens/settings/SettingsViewModel;", "e"):
+            ("Ljava/util/ArrayList;", True, "Disable tracking", "Privacy settings list"),
     },
     # Projectivy Launcher 4.74:
     #   PTApplication.<init>   seeds the Boolean StateFlow with Boolean.TRUE ("locked");
@@ -185,45 +207,76 @@ TARGETS = {
         ("Lpl/solidexplorer/SEApp;", "setAnalyticsEnabled"):
             ("V", True, "Disable telemetry", "analytics/Crashlytics switch forced off"),
     },
-    # nzb360 25.3:
+    # nzb360 25.4:
     #   NZB360LicenseHelper    the singleton that owns both licence states: the All Access
     #                          flag and the per-service status list. isUnlocked(Service, Z)
     #                          combines them, and the two isLocked overloads are its inverted
-    #                          delegating wrappers (147 call sites). The patch replaces all
+    #                          delegating wrappers (153 call sites). The patch replaces all
     #                          five boolean bodies, so the exact names are pinned here as the
-    #                          fast pre-check; they are not obfuscated in 25.3.
+    #                          fast pre-check; they are not obfuscated in 25.4.
     #   Contract$UIState       the upgrade-center view state; isSubscribed() picks the paywall
     #                          vs the "already subscribed" UI.
     #   UpgradeCenterKt        SubscriptionSection seeds the plan toggle with "Monthly".
+    #   AnalyticsManager$Companion.applyDataCollectionEnabled
+    #                          the app's own collection switch, called from MyApp.onCreate and
+    #                          from the "Crash logs and analytics" toggle. Disable tracking
+    #                          forces its boolean to false.
+    #   FirebaseAnalytics.logEvent(String, Bundle)V
+    #                          R8 renames the SDK method too (`a` in 25.4). The patch matches
+    #                          class + shape, not the letter, so a MISS on the name below only
+    #                          means the letter moved; the argument list still has to resolve.
+    #   SettingsSectionsViewModel.reload
+    #                          builds the settings map; the patch clears the analytics toggle
+    #                          value in it so the screen shows off.
     "nzb360": {
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isAASubscriptionActive"):
             ("Z", True, "Unlock All Access", "cached All Access flag"),
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isUnlocked"):
             ("Z", True, "Unlock All Access", "the service gate (24 call sites)"),
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isLocked"):
-            ("Z", True, "Unlock All Access", "both inverted wrappers (147 call sites)"),
+            ("Z", True, "Unlock All Access", "both inverted wrappers (153 call sites)"),
         ("Lcom/kevinforeman/nzb360/upgradecenter/Contract$UIState;", "isSubscribed"):
             ("Z", True, "Unlock All Access", "upgrade-center subscribed state"),
         ("Lcom/kevinforeman/nzb360/upgradecenter/UpgradeCenterKt;", "SubscriptionSection"):
             ("V", True, "Unlock All Access", "plan toggle, seeded from \"Monthly\""),
+        ("Lcom/kevinforeman/nzb360/helpers/AnalyticsManager$Companion;", "applyDataCollectionEnabled"):
+            ("V", True, "Disable tracking", "collection switch; forced false"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"):
+            ("V", True, "Disable tracking", "logEvent(String, Bundle); one no-op covers every event"),
+        ("Lcom/kevinforeman/nzb360/settings/common/SettingsSectionsViewModel;", "reload"):
+            ("V", True, "Disable tracking", "settings map; analytics toggle forced off"),
     },
-    # Trakt 3.28.0:
-    #   User.<init>              the public 14-arg primary constructor; the app's API model is
-    #                            mapped to User through it (UserKt.a)
+    # Trakt 3.31.0:
+    #   User.<init>              the public 15-arg primary constructor; the app's API model is
+    #                            mapped to User through it (User.Companion.a / UserKt.a)
     #   User.<init>(I, ...)      the synthetic Kotlinx-serialization constructor used when a
     #                            User is decoded from JSON (cached sessions, list responses).
-    #                            3.28.0 stores the fields itself instead of delegating to the
+    #                            Since 3.28.0 it stores the fields itself instead of delegating to the
     #                            primary constructor, so both are patched.
-    #   s2j.b(MainActivity, String)Z
+    #   nak.e(MainActivity, String)Z
     #                            the AuthTab capability check; `Fix sign-in` forces it to false
     #                            so the OAuth flow uses a regular Custom Tab and the app's
     #                            https://app.trakt.tv/callback/app/trakt filter receives the code.
+    # 3.31.0 appended `o: VipVeteran` to the model, so both constructor argument lists carry one
+    # extra trailing parameter; `User.h` (isVip) and the store the patch rewrites did not move.
     # `User.h` (isVip) is obfuscated; REQUIRED_PARAMS pins both exact argument lists.
+    #   FirebaseAnalytics.logEvent(String, Bundle)V
+    #                            R8 renames the SDK method too (`a` in 3.31.0). The patch
+    #                            matches class + shape, not the letter, so a MISS on the name
+    #                            below only means the letter moved; the argument list still has
+    #                            to resolve.
+    #   m13.p()Z                 Crashlytics' isCollectionEnabled(). The app force-enables
+    #                            collection in TraktApplication.onCreate, so the patch hooks the
+    #                            SDK gate instead of the manifest flag alone.
     "Trakt": {
         ("Ltv/trakt/trakt/common/model/User;", "<init>"):
             ("V", True, "Unlock VIP", "public + serializer constructors; isVip store into User.h"),
-        ("Ls2j;", "b"):
+        ("Lnak;", "e"):
             ("Z", True, "Fix sign-in", "AuthTab support check; forced to false so the flow uses a Custom Tab"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"):
+            ("V", True, "Disable tracking", "logEvent(String, Bundle); one no-op covers every tracker"),
+        ("Lm13;", "p"):
+            ("Z", True, "Disable tracking", "Crashlytics isCollectionEnabled; the app force-enables collection"),
     },
     # Sparkle TV 2.4.0:
     #   `LibUtils` is the JNI wrapper; its method names are pinned by the native library and
@@ -293,9 +346,34 @@ REQUIRED_PARAMS = {
     },
     "FolderSync": {
         ("Ldk/tacit/foldersync/services/VersionFeaturesConfig;", "<init>"): [
-            ["Ldk/tacit/foldersync/services/VersionIdentifier;", "Z", "I", "I"],
+            ["Ldk/tacit/foldersync/services/VersionIdentifier;", "Z", "Z", "Z"],
         ],
-        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "getPremiumVersionPurchased"): [
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "p"): [
+            [],
+        ],
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "q"): [
+            [],
+        ],
+        ("Ldk/tacit/foldersync/services/AppErrorReportingManager;", "a"): [
+            ["Z"],
+        ],
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "d"): [
+            [
+                "Ldk/tacit/android/foldersync/activity/MainActivity;",
+                "Z",
+                "Ldk/tacit/android/foldersync/activity/a;",
+            ],
+        ],
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "c"): [
+            ["Landroid/app/Activity;"],
+        ],
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "e"): [
+            ["Landroid/app/Activity;"],
+        ],
+        ("Ldk/tacit/android/foldersync/ui/settings/SettingsViewModel;", "e"): [
+            [],
+        ],
+        ("Ldk/tacit/foldersync/ui/screens/settings/SettingsViewModel;", "e"): [
             [],
         ],
     },
@@ -327,6 +405,12 @@ REQUIRED_PARAMS = {
             ["Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper$Service;", "Z"],
         ],
         ("Lcom/kevinforeman/nzb360/upgradecenter/Contract$UIState;", "isSubscribed"): [[]],
+        ("Lcom/kevinforeman/nzb360/helpers/AnalyticsManager$Companion;", "applyDataCollectionEnabled"): [
+            ["Landroid/content/Context;", "Z"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"): [
+            ["Ljava/lang/String;", "Landroid/os/Bundle;"],
+        ],
     },
     "Sparkle TV": {
         ("Lse/hedekonsult/sparkle/MainActivity;", "onCreate"):
@@ -340,8 +424,14 @@ REQUIRED_PARAMS = {
         ("Lse/hedekonsult/utils/LibUtils;", "q"): [["Landroid/content/Context;"]],
     },
     "Trakt": {
-        ("Ls2j;", "b"): [
+        ("Lnak;", "e"): [
             ["Ltv/trakt/trakt/MainActivity;", "Ljava/lang/String;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"): [
+            ["Ljava/lang/String;", "Landroid/os/Bundle;"],
+        ],
+        ("Lm13;", "p"): [
+            [],
         ],
         ("Ltv/trakt/trakt/common/model/User;", "<init>"): [
             [
@@ -355,6 +445,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Images;",
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
+                "Ltv/trakt/trakt/common/model/VipVeteran;",
             ],
             [
                 "I",
@@ -368,6 +459,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Images;",
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
+                "Ltv/trakt/trakt/common/model/VipVeteran;",
             ],
         ],
     },
@@ -396,6 +488,8 @@ STRINGS = {
     "Trakt": {
         "mobile_https_auth_callback_enabled_2":
             "Fix sign-in: Remote Config key read by the auth coroutine",
+        "androidx.browser.auth.category.AuthTab":
+            "Fix sign-in: AuthTab capability check (nak.e) querying the browser filter",
     },
     "Nova Launcher": {
         "695bd40ef9ffbd57cae4c31d645e4a3d":

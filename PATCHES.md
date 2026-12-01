@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.12.1** (`main`) · **41 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.13.0-dev.5** (`dev`) · **44 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -54,11 +54,12 @@
 
 <img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="48" height="48" alt="">
 
-**Supported versions:** `4.14.0`
+**Supported versions:** `4.17.0`
 
 | Patch | Details |
 |---|---|
-| **Unlock Premium** | Unlocks FolderSync's premium without the in-app purchase and removes the ads, so you get unlimited sync pairs and the advanced options. |
+| **Disable tracking** | Stops FolderSync's Firebase Analytics, Crashlytics and Sentry reporting, removes the advertising-ID and install-referrer permissions, and skips the Google ad-consent form and ad requests. |
+| **Unlock Premium** | Unlocks FolderSync's premium without the in-app purchase and removes the ads, enabling the webhook and automation options. |
 
 ---
 
@@ -93,10 +94,11 @@
 
 <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="48" height="48" alt="">
 
-**Supported versions:** `25.3`
+**Supported versions:** `25.4`
 
 | Patch | Details |
 |---|---|
+| **Disable tracking** | Stops nzb360's Firebase Analytics event reporting and turns off Google Analytics, Crashlytics and Firebase Sessions collection. Removes the advertising-ID and Play installer-attribution permissions. Billing, shortcuts and the rest of the app keep working. |
 | **Unlock All Access** | Unlocks All Access without the in-app purchase, so every service module and the Upgrade Center behave as if the subscription is active. |
 
 ---
@@ -168,10 +170,11 @@
 
 <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="48" height="48" alt="">
 
-**Supported versions:** `3.28.0`
+**Supported versions:** `3.31.0`
 
 | Patch | Details |
 |---|---|
+| **Disable tracking** | Stops the app's Firebase Analytics event reporting and turns off Google Analytics, Crashlytics and Firebase Sessions collection. Removes the advertising-ID and Play installer-attribution permissions. Push notifications, Remote Config and the optional streaming-service connector keep working. |
 | **Fix sign-in** | Signs in through a regular browser tab so the OAuth callback can return to a re-signed build. If the browser offers to open Trakt, choose it. |
 | **Unlock VIP** | Reports the signed-in account as VIP to the app's own checks, unlocking the local VIP gates (the recap screens, the VIP badge and the other surfaces gated on that flag). Client side only: limits and perks the Trakt API enforces server-side still follow the real account tier. |
 
