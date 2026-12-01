@@ -7,6 +7,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/nytgames/`](../../patches/sr
 |---|---|---|
 | Unlock Subscription | on | Reports the account as an active Games subscriber (client-side only). |
 | AMOLED Black | on | Native UI only: paints the app's own dark theme pure black (`#000000`). The games are WebViews and stay dark grey. |
+| Disable tracking | on | Stops AppsFlyer attribution, Datadog, Firebase Analytics/Crashlytics/Performance/Sessions and the Google Mobile Ads SDK; removes the advertising-ID and install-referrer permissions. |
 
 This is a port of [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches)'
 6.33.0 patch. The newer build flattened the delegate chain that patch's fingerprint was
@@ -83,9 +84,53 @@ the app then tries to load a profile for a session that does not exist — that 
 | AMOLED Black | `ExtendedColorsKt.<clinit>` | Each `const-wide` holding `0xFF2A2A2A` or `0xFF121212` becomes `0xFF000000`. |
 | AMOLED Black (resources) | `res/values-night/colors.xml`, `res/values/colors.xml` | Page/sheet/toolbar/`wordlePrimary` and the `*AlwaysDark` colours become `#ff000000`. |
 | AMOLED Black (theme) | `res/values-night/styles.xml` | `AppTheme` gets `android:windowBackground` and `android:navigationBarColor` = `#ff000000`. |
+| Disable tracking | `Datadog.b(Application, Configuration)V` | `Datadog.initialize` returns before the SDK core exists; RUM, logs and the OkHttp tracing interceptor resolve to the SDK's no-op core. |
+| Disable tracking | `DataCollectionArbiter.isAutomaticDataCollectionEnabled()Z` | Crashlytics' upload gate is forced to `false`. |
+| Disable tracking | `AFb1tSDK.init(...)`, `start(Context)`, `getAppsFlyerUID(Context)` | AppsFlyer is never initialised, no session is sent, and the ID the app stores in ET2 is empty. |
+| Disable tracking (manifest) | `AndroidManifest.xml` | Firebase flags pinned off; AD_ID/`ACCESS_ADSERVICES_*`/install-referrer permissions removed; GMA and Datadog auto-init providers, the analytics services/receiver and the install-referrer receiver disabled. |
 
 The resource half is a non-listed helper patch (`name = null`) that `amoledBlackPatch`
 depends on, so it never appears in the patch list.
+
+## Third-party tracking
+
+6.51.0 ships six third-party SDKs. `Disable tracking` removes the collection from five of
+them and leaves the ones the app needs to function:
+
+| SDK | Role in this app | Patch treatment |
+|---|---|---|
+| AppsFlyer | Install/session attribution. `CrosswordApplication.onCreate` inlines `subscribeForDeepLink` → `init` → `getAppsFlyerUID` → `start`, then sends the AppsFlyer ID to ET2 as `appsflyer-id`. | `init` returns null, `start(Context)` is a no-op, `getAppsFlyerUID` returns null. |
+| Datadog | RUM, logs and an OkHttp tracing interceptor (`DatadogModule`, `DatadogGamesWebViewTracker`). | `Datadog.initialize` returns early; the SDK's own no-op core is all the app ever sees. |
+| Google Analytics for Firebase | Automatic `first_open`/`session_start`/screen events. `FirebaseAnalytics.logEvent` has no call site in the app. | Manifest flags (`firebase_analytics_collection_deactivated`, `google_analytics_adid/ssaid_collection_enabled`) plus the measurement service/receiver disabled. |
+| Firebase Crashlytics | Crash reports. `onCreate` forces `setCrashlyticsCollectionEnabled(true)` on every start. | `DataCollectionArbiter.isAutomaticDataCollectionEnabled()` returns `false`, so reports and IDs are never collected or uploaded. |
+| Firebase Performance / Sessions | Trace and session collection. | `firebase_performance_collection_*` and `firebase_sessions_enabled` pinned off. |
+| Google Mobile Ads | Ad SDK; the games code makes no `MobileAds.initialize()` call (the subscription patch hides the ad surfaces). | `MobileAdsInitProvider` disabled, `AdService` disabled, and the AD_ID / `ACCESS_ADSERVICES_*` permissions removed. |
+
+Also removed or disabled: the `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE`
+permission, `com.nytimes.games.core.util.InstallReferrerReceiver` (it forwards the Play
+referrer to ET2), and the Google Analytics `AppMeasurementReceiver`.
+
+### What is deliberately left alone
+
+- **Statsig** — its remote config is the app's feature-flag source (for example the Duolingo
+  acquisition, Crossword family-week and Abra flags), so switching the SDK off is a functional
+  change. The gateway is `https://www.nytimes.com/statsig`, i.e. the app's own host, and the
+  user object carries the Android ID as a custom `agent_id` plus timezone and device type.
+  This is the one remaining third-party collector; the patch does not touch it.
+- **DataDome** — the subauth network stack routes every request through its bot-detection
+  interceptor, and a challenge would break sign-in. It is a security control, not telemetry.
+- **Iterate surveys** — loads only when the app decides to show a survey; a feature, not
+  background collection.
+- **Firebase Installations / Remote Config / Messaging** — push notifications and Remote
+  Config depend on them, so `FirebaseInitProvider` stays enabled and the installation ID still
+  exists. With Analytics/Crashlytics/Performance/Sessions off it is not used for measurement.
+- **Amazon Ads** — the APS/DTB activities are declared but the games code has no initialisation
+  or ad-request call site; the library is inert. Removing it would be a repackaging change,
+  not a patch.
+
+The Fides consent blocker (`tcf_blocker_*` strings, `TCFViewModel`) is **not** patched. It
+still appears on first launch and records the user's choice, but the SDKs above stay silent
+whichever choice is made.
 
 ## On-device verification
 
@@ -98,8 +143,8 @@ Build and apply:
 
 - bundle `patches-1.13.0.mpp` built from this branch, applied with **Morphe Desktop v2.5.0**
   (patcher 2.6.0);
-- `--validate`, `--exclusive` for the two patches; both fingerprints matched exactly once and
-  `2 of 41,075 classes` were made mutable, plus `3` decoded resource files;
+- `--validate`, `--exclusive` for the three patches; all seven fingerprints matched exactly
+  once and `5 of 41,075 classes` were made mutable, plus `3` decoded resource files;
 - output signed with the project key
   (`07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a`).
 
@@ -125,6 +170,21 @@ AMOLED Black, dark theme (`Settings → Dark Mode → Dark`), sampled from the s
 | Play home page background | `#2A2A2A` | `#000000` |
 | Bottom tab bar | black already | black |
 
+Tracking (`Disable tracking` applied, same install updated over the previous patched build):
+
+- `adb shell dumpsys package com.nytimes.crossword` lists none of `AD_ID`,
+  `ACCESS_ADSERVICES_*` or `BIND_GET_INSTALL_REFERRER_SERVICE`.
+- `logcat` shows `FA: App measurement deactivated via the manifest` and
+  `FA: Event not sent since app measurement is disabled`; there are **zero** `AppsFlyer` or
+  `Datadog` lines, matching the disabled `init`/`start` and the no-op Datadog core.
+- Crashlytics still initialises locally (its registrar is part of `FirebaseInitProvider`), but
+  its upload gate returns `false`; no crash report or ID collection is attempted. Firebase
+  Installations still contacts Google for Remote Config/Messaging and **fails with a 403** on
+  this re-signed build, so it is not a working reporting channel here either.
+- The A/B screens above were captured before the tracking patch was added. After updating in
+  place, Me → Settings still reports `NYT GAMES SUBSCRIBER`, the home still has no sale banner,
+  and a Sudoku game (the hybrid WebView host) loads and starts a `0:09` timer without a crash.
+
 Screenshots: `screenshots/6.51.0__stock_*.png` and `screenshots/6.51.0__patched_*.png`
 (both onboarding/consent states, home light and dark, Me, Settings, archive, bonus, dark-mode
 screen).
@@ -137,8 +197,9 @@ signed with `CN=NYT Games Test`, not the project key, and that keystore is not a
 this machine, so installing the patched build meant uninstalling 6.48.0 and losing its
 signed-in session (user-approved). The signed-in rendering of the same hook was verified on
 6.50.0 (below); 6.51.0 reproduces the anonymous half. Also not exercised: the Play
-purchase/restore flow, one-time Game Packs, pushes, and the WebView games' own dark theme
-(the web app loaded light and this patch cannot reach it).
+purchase/restore flow, one-time Game Packs, pushes, the Fides consent blocker from a cleared
+data directory (the update kept the stored choice), and the WebView games' own dark theme (the
+web app loaded light and this patch cannot reach it).
 
 ### 6.50.0 (previous target)
 
@@ -155,6 +216,11 @@ Only the client-side decision is changed. Anything the NYT backend decides for i
 state, and an anonymous user stays anonymous — the patch reports *subscribed*, not
 *signed in*. Game **Packs** are one-time purchases rather than a subscription and are not
 covered by this patch.
+
+`Disable tracking` does not cover everything in the APK: Statsig (feature flags), DataDome
+(bot protection) and Firebase Installations/Remote Config/Messaging (push and flags) remain,
+and the Fides consent blocker still runs. See [Third-party tracking](#third-party-tracking)
+for why each is left.
 
 ## AMOLED Black (native UI only)
 

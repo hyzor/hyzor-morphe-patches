@@ -157,7 +157,7 @@ migrate it before adding new work:
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
 | Android virtual device | default runtime testing | `tools/check-device.sh` reports the attached emulator; if none is attached, ask the user to start one. |
-| Morphe CLI | applying and testing the bundle | Installed globally via Homebrew as `morphe` (Morphe Desktop **2.4.0**, `/home/linuxbrew/.linuxbrew/bin/morphe`). Older outputs may show 1.x; use 2.4.0 for new work. See [Morphe CLI and signing](#morphe-cli-and-signing). |
+| Morphe CLI | applying and testing the bundle | Installed globally via Homebrew as `morphe` (Morphe Desktop **2.5.0**, `/home/linuxbrew/.linuxbrew/bin/morphe`). Older outputs may show 1.x/2.4.0; use 2.5.0 for new work. See [Morphe CLI and signing](#morphe-cli-and-signing). |
 | Python 3 | `tools/verify_fingerprints.py`, README generator | Standard library only. |
 | jadx / apktool | re-resolving fingerprints | Optional, but you will need one to read a new APK version. |
 | Node.js + npm | release tooling only | semantic-release runs in CI; local builds don't need it. |
@@ -179,7 +179,7 @@ Libraries (pinned in `gradle/libs.versions.toml`):
 to `implementation` using the versions from `gradle/libs.versions.toml` — the plugin version
 does *not* choose the patcher, the catalog does. The resolved patcher version is also what the
 bundle stamps as `Patcher-Version:` in `META-INF/MANIFEST.MF`. Keep the trio aligned with the
-Morphe Desktop used for testing (Desktop **2.4.0** embeds patcher **2.6.0** and smali
+Morphe Desktop used for testing (Desktop **2.5.0** embeds patcher **2.6.0** and smali
 `5a5249e22f`); the pair to copy is the current
 [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 
@@ -237,12 +237,12 @@ reported to `patches/build/reports/animalsniffer/` (nothing is written when the 
 The CLI is installed globally with Homebrew and is the standard way to apply the bundle:
 
 ```bash
-morphe --version       # Morphe Desktop v2.4.0
+morphe --version       # Morphe Desktop v2.5.0
 command -v morphe      # /home/linuxbrew/.linuxbrew/bin/morphe
 ```
 
-Morphe **2.4.0** is what new work uses. Older outputs in `.tmp/` were made with 1.19.0 and
-2.1.1; their `patched-apps.json` records the version. The `patch` flags used here
+Morphe **2.5.0** is what new work uses. Older outputs in `.tmp/` were made with 1.19.0,
+2.1.1 and 2.4.0; their `patched-apps.json` records the version. The `patch` flags used here
 (`--patches`, `--exclusive`, `-e`, `--validate`, `--keystore*`, `-o`, `--result-file`) are the
 same, but record the version in the apply log/PR. In `list-patches`, `--patches` is the
 long form and `-p` means `--with-packages`, which is easy to mix up.
@@ -672,7 +672,7 @@ claim in the PR.
 |---|---|
 | Sleep as Android | Premium surfaces unlocked; no unknown-signature warning; Cloud Premium patch only when selected. |
 | SnoreLab | Grant microphone first (`adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`); start and stop a session; a premium-only soundscape plays without the purchase screen; Trends has no upgrade banner; Subscription page reports Premium. |
-| NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. |
+| NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled`, has no `AppsFlyer`/`Datadog` lines, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
 | Chess.com | Noam's Patches row appears; only selected patches are listed; ads gone; Arrows draws on the board; Stockfish analyses offline (after the patch-time download); optionally clone installs as `com.chess.noam` alongside the stock app. |
 | Duolingo | Fresh install + email login works; Super Dashboard and profile badge; debug options open; one launcher icon; RampUp timer only if the account has a challenge. |
 | Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. With *Disable telemetry*: cold start leaves no `Amplitude` SDK lines in `logcat` (the stock build has them) and no `rawDataLog`/mediation traffic; Firebase's own manifest provider still initialises `FirebaseApp`, so Firebase Installations/Remote Config still call Google — that silence comes from *Remove internet…*, not from the consent hook. With *Remove internet…*: `adb shell dumpsys package com.teslacoilsw.launcher \| grep INTERNET` shows no permission, sockets fail with `android_getaddrinfo failed: EPERM`, and home, drawer, gestures and local search still work while weather and Nova Now stay empty. |
@@ -785,6 +785,10 @@ force-stop the app so the next test starts cold.
 - **Version string mismatch:** Morphe matches the target's `versionName`. Sleep as Android
   has no build suffix; Chess.com includes `-googleplay`. A typo makes Morphe show the target
   while every fingerprint fails.
+- **Morphe 2.5.0 checks `minSdk`:** a target whose `minSdk` is below the APK's (or missing,
+  which is treated as below) makes the apply print an `ERROR` line and offers the bundle to
+  devices that cannot install the app. Declare `minSdk` in `AppTarget` for every target whose
+  APK sets one (NYT Games 6.51.0 needs `minSdk = 29`).
 - **`ApkFileType` is part of compatibility:** one `Compatibility` cannot cover both APK and
   APKM. Sleep as Android is APK-only today.
 - **Extension refactors break smali:** renaming an extension class/method without updating

@@ -84,7 +84,9 @@ is off by default.
 
 Forces `SubauthEntitlementClientImpl.P()`, the bit the app reads as Games-subscribed, so
 archives and bonus puzzles open. AMOLED Black covers the native UI only — the games are
-WebViews with the website's own dark theme.
+WebViews with the website's own dark theme. A third patch disables AppsFlyer attribution,
+Datadog, Firebase Analytics/Crashlytics/Performance and the Google Mobile Ads SDK, and
+removes the advertising-ID permissions.
 
 [Port notes, verification and the AMOLED write-up →](docs/apps/nyt-games.md)
 
