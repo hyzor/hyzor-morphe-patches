@@ -112,7 +112,9 @@ Installations/Crashlytics hosts. Ships as both the universal APK and the arm64 A
 
 Premium is decided on-device: the Play Billing signature check is rewritten and the two
 tamper flags cleared, so the paid `com.urbandroid.sleep.full.key` unlocker is neither needed
-nor compatible. APK only.
+nor compatible. A companion *Disable tracking* patch turns off Google Analytics for Firebase,
+pins the Facebook/Google ad opt-ins off and removes the advertising-ID and install-referrer
+permissions. APK only.
 
 [How the app decides you are premium →](docs/apps/sleep-as-android.md)
 
@@ -215,8 +217,8 @@ attribution:
   [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 - **Sleep as Android:** descends from
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
-  (GPLv3). The 20261016 compatibility target, the two extra fingerprint hooks and the cloud
-  patch are new here.
+  (GPLv3). The 20261125 compatibility target, the two extra premium fingerprint hooks, the
+  cloud patch and the Disable tracking patch are new here.
 - **SnoreLab:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3).
 - **NYT Games:** port of

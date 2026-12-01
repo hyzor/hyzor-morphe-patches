@@ -54,6 +54,10 @@ TARGETS = {
             ("Z", False, "Enable Cloud Premium", "cloud subscription flag"),
         ("Lcom/urbandroid/common/util/PreferencesUtils;", "isCloudPremiumStatusUnknown"):
             ("Z", False, "Enable Cloud Premium", "cloud state unresolved sentinel"),
+        ("Lcom/urbandroid/sleep/share/analytics/FirebaseAnalyticsManager;", "canEnableAnalyticsGlobally"):
+            ("Z", True, "Disable tracking", "app analytics gate; every event and the startup collection toggle"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setAnalyticsCollectionEnabled"):
+            ("V", True, "Disable tracking", "SDK collection switch; no-op keeps the manifest default off"),
     },
     # SnoreLab 2.34.0.8791:
     #   kub.<init>(ZZZZZZL…;L…;Z)V
@@ -361,6 +365,12 @@ TARGETS = {
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "Sleep as Android": {
+        ("Lcom/urbandroid/sleep/share/analytics/FirebaseAnalyticsManager;", "canEnableAnalyticsGlobally"):
+            [["Landroid/content/Context;"]],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setAnalyticsCollectionEnabled"):
+            [["Z"]],
+    },
     "SnoreLab": {
         # The premium-status constructor: six booleans, then the expiry date and order id
         # reference types, then freeTrialAvailable.
