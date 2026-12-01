@@ -152,6 +152,25 @@ TARGETS = {
             ("V", True, "Unlock Premium", "the three premium boolean stores; single 4-arg constructor"),
         ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "p"):
             ("Z", True, "Unlock Premium", "the \"premium_version\" preference"),
+        #   Disable tracking:
+        #   q()Z                 the "send_error_reports" preference (Crash reporting)
+        #   a(Z)V                Crashlytics collection switch
+        #   AdManagerAdMob d/c/e UMP consent form and the two ad-request paths
+        #   SettingsViewModel.e  the Privacy list; the patch forces the Usage Analytics row off
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "q"):
+            ("Z", True, "Disable tracking", "the \"send_error_reports\" preference"),
+        ("Ldk/tacit/foldersync/services/AppErrorReportingManager;", "a"):
+            ("V", True, "Disable tracking", "Crashlytics collection switch"),
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "d"):
+            ("V", True, "Disable tracking", "UMP consent form"),
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "c"):
+            ("V", True, "Disable tracking", "interstitial ad request"),
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "e"):
+            ("V", True, "Disable tracking", "second ad-request path"),
+        ("Ldk/tacit/android/foldersync/ui/settings/SettingsViewModel;", "e"):
+            ("Ljava/util/ArrayList;", True, "Disable tracking", "Privacy settings list"),
+        ("Ldk/tacit/foldersync/ui/screens/settings/SettingsViewModel;", "e"):
+            ("Ljava/util/ArrayList;", True, "Disable tracking", "Privacy settings list"),
     },
     # Projectivy Launcher 4.74:
     #   PTApplication.<init>   seeds the Boolean StateFlow with Boolean.TRUE ("locked");
@@ -299,6 +318,31 @@ REQUIRED_PARAMS = {
             ["Ldk/tacit/foldersync/services/VersionIdentifier;", "Z", "Z", "Z"],
         ],
         ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "p"): [
+            [],
+        ],
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "q"): [
+            [],
+        ],
+        ("Ldk/tacit/foldersync/services/AppErrorReportingManager;", "a"): [
+            ["Z"],
+        ],
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "d"): [
+            [
+                "Ldk/tacit/android/foldersync/activity/MainActivity;",
+                "Z",
+                "Ldk/tacit/android/foldersync/activity/a;",
+            ],
+        ],
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "c"): [
+            ["Landroid/app/Activity;"],
+        ],
+        ("Ldk/tacit/android/foldersync/ads/AdManagerAdMob;", "e"): [
+            ["Landroid/app/Activity;"],
+        ],
+        ("Ldk/tacit/android/foldersync/ui/settings/SettingsViewModel;", "e"): [
+            [],
+        ],
+        ("Ldk/tacit/foldersync/ui/screens/settings/SettingsViewModel;", "e"): [
             [],
         ],
     },
