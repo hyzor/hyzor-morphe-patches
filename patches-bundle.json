@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-01T18:12:07",
-  "description": "## [1.12.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.1...v1.12.2-dev.1) (2026-12-01)\n\n### 🚀 Updated App Support\n\n* **foldersync:** support 4.17.0 ([12f0036](https://github.com/hyzor/hyzor-morphe-patches/commit/12f003698773b0633bcb8079555c073836848134))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.12.2-dev.1/patches-1.12.2-dev.1.mpp",
+  "created_at": "2026-12-01T18:32:50",
+  "description": "## [1.13.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.2-dev.1...v1.13.0-dev.1) (2026-12-01)\n\n### ✨ New Features\n\n* **foldersync:** add disable tracking patch ([694acc4](https://github.com/hyzor/hyzor-morphe-patches/commit/694acc4550584b1641a7c8e08929bb6a3404e7da))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.13.0-dev.1/patches-1.13.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.12.2-dev.1"
+  "version": "1.13.0-dev.1"
 }
