@@ -66,7 +66,7 @@ TARGETS = {
         ("Lmp/d;", "p"):
             ("Z", True, "Enable Premium", "premium expiry check"),
     },
-    # NYT Games 6.50.0:
+    # NYT Games 6.51.0:
     #   SubauthEntitlementClientImpl  the subauth bridge; class is not obfuscated but all of
     #                                 its members are one letter. P() = isSubscribedForGames,
     #                                 D() = isSubscribedAndLinked, J() = isSubscribedViaGooglePlay,

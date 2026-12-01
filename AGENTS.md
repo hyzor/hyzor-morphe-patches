@@ -26,7 +26,7 @@ conventions the repository follows.
 |---|---|---|---|
 | Sleep as Android | `com.urbandroid.sleep` | `20261016` | `patches/.../sleep/` |
 | SnoreLab | `com.snorelab.app` | `2.33.7.7953` | `patches/.../snorelab/` |
-| NYT Games | `com.nytimes.crossword` | `6.50.0` | `patches/.../nytgames/` |
+| NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.27` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.104.5` | `patches/.../duolingo/` |
 | Nova Launcher | `com.teslacoilsw.launcher` | `9.0.2` | `patches/.../nova/` |

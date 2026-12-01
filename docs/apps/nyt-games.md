@@ -1,6 +1,6 @@
 # NYT Games
 
-Package `com.nytimes.crossword`, supported target `6.50.0` (versionCode `6428354`, APKM).
+Package `com.nytimes.crossword`, supported target `6.51.0` (versionCode `6428514`, APKM).
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/nytgames/`](../../patches/src/main/kotlin/dev/hyzor/patches/nytgames/).
 
 | Patch | Default | What it does |
@@ -15,25 +15,37 @@ method was identified.
 
 ## Port notes
 
-6.50.0 keeps the hook: `SubauthEntitlementClientImpl.P()` still returns `NYTUserState.f`
-with the same single `iget-boolean`, and the class kept its name because it is the app's own
-subauth bridge (`com.nytimes.games.integrations.subauth.library`), not obfuscated code. What
-moved are the neighbouring one-letter getters:
+### 6.50.0 → 6.51.0
 
-| Role | 6.48.0 | 6.50.0 |
-|---|---|---|
-| `isSubscribedForGames` | `P()` | `P()` |
-| `isSubscribedAndLinked` | `E()` | `D()` |
-| `isSubscribedViaGooglePlay` | `K()` | `J()` |
-| `hasUnlinkedSubscription` | `R()` | `R()` |
+Nothing moved. `SubauthEntitlementClientImpl` kept its name and every one-letter getter:
 
-The class also has a `k()` helper that unions the raw entitlement values into a non-empty
-check; nothing in the patch uses it.
+| Role | 6.48.0 | 6.50.0 | 6.51.0 |
+|---|---|---|---|
+| `isSubscribedForGames` | `P()` | `P()` | `P()` |
+| `isSubscribedAndLinked` | `E()` | `D()` | `D()` |
+| `isSubscribedViaGooglePlay` | `K()` | `J()` | `J()` |
+| `hasUnlinkedSubscription` | `R()` | `R()` | `R()` |
 
-The `AMOLED Black` hook is unchanged too: `ExtendedColorsKt.<clinit>` still builds the same
-palettes from `const-wide` literals, and the two dark greys (`#121212`, `#2A2A2A`) are the
-only values in `ExtendedColorsKt` that the patch rewrites. The `res/values-night/colors.xml`
-names and their values are identical in 6.50.0.
+`P()` is still exactly one `iget-boolean` of `NYTUserState.f` followed by `return` (15 code
+units), and it is still the only `iget-boolean` in the class — the `IGET_BOOLEAN` fingerprint
+filter does not drift onto the other getters. The `k()` any-entitlement helper is still
+there; nothing uses it.
+
+`ExtendedColorsKt.<clinit>` still builds both palettes from `const-wide` literals, and
+`0xFF2A2A2A` and `0xFF121212` each occur exactly once, so the patch rewrites two constants.
+`res/values-night/colors.xml` keeps the same names and values, and `res/values-night/styles.xml`
+still has the `AppTheme` block the patch appends its `windowBackground`/`navigationBarColor`
+items to. The `#424242` and `#363636` palette entries are still left grey on purpose.
+
+One compatibility change: the target now declares `minSdk = 29`. Morphe Desktop 2.5.0 rejects
+a target whose `minSdk` is below the APK's (a missing one is treated as below), and 6.51.0
+declares `minSdkVersion 29`. Without it the apply still completes, but prints an `ERROR` line
+about the target and every device below Android 10 is offered a build it cannot install.
+
+### Earlier ports
+
+6.50.0 kept the `P()` hook but renamed the neighbouring getters `E()`/`K()` → `D()`/`J()`.
+6.48.0 was the first port in this tree; its `E()`/`K()` letters are in the table above.
 
 ## How the app decides you are a subscriber
 
@@ -58,49 +70,83 @@ entitlement — and `SubauthEntitlementClientImpl` exposes them:
 - ads, analytics and reporting targeting (`AppTargetingImpl`, `EventTrackerUserGeneratorImpl`,
   the Statsig Duolingo-acquisition flag, `BugReportingRepositoryImpl`).
 
-That chain is unchanged in 6.50.0: `AppEntitlementsImpl.e()` still has 29 call sites, and the
-subauth interface's `P()` is called from 12 places.
-
 The patch forces only `P()` to `true`. The signed-in and linked bits are left alone on
 purpose: forcing them changes `NYTUserImpl.d()` to *registered + subscribed + linked*, and
 the app then tries to load a profile for a session that does not exist — that is the
 "Oops, something went wrong" Me-page bug noted in the reference patch.
 
+## What the patch changes
+
+| Patch | Hook | Effect |
+|---|---|---|
+| Unlock Subscription | `SubauthEntitlementClientImpl.P()Z` | Body is prefixed with `const/4 v0, 1` + `return v0`; the original `iget-boolean` remains unreachable. |
+| AMOLED Black | `ExtendedColorsKt.<clinit>` | Each `const-wide` holding `0xFF2A2A2A` or `0xFF121212` becomes `0xFF000000`. |
+| AMOLED Black (resources) | `res/values-night/colors.xml`, `res/values/colors.xml` | Page/sheet/toolbar/`wordlePrimary` and the `*AlwaysDark` colours become `#ff000000`. |
+| AMOLED Black (theme) | `res/values-night/styles.xml` | `AppTheme` gets `android:windowBackground` and `android:navigationBarColor` = `#ff000000`. |
+
+The resource half is a non-listed helper patch (`name = null`) that `amoledBlackPatch`
+depends on, so it never appears in the patch list.
+
 ## On-device verification
 
-6.50.0 was verified on an Android 16 (API 36) x86_64 emulator, running the arm64-v8a APKM
-through the NDK ARM translation, with a signed-in **free** NYT account. The bundle was applied
-to the stock APKM with Morphe CLI `--validate` (2 of 40,980 classes changed, both fingerprints
-matched exactly once) and installed as a single re-signed APK; the stock screens were captured
-first with the same account.
+### 6.51.0
 
-| Surface | Stock 6.50.0 | Patched 6.50.0 |
+Verified on a physical **Pixel 9, Android 17 (API 37), arm64-v8a, 1080x2424**, on
+2026-12-01, with an **anonymous (not signed in) free** install.
+
+Build and apply:
+
+- bundle `patches-1.13.0.mpp` built from this branch, applied with **Morphe Desktop v2.5.0**
+  (patcher 2.6.0);
+- `--validate`, `--exclusive` for the two patches; both fingerprints matched exactly once and
+  `2 of 41,075 classes` were made mutable, plus `3` decoded resource files;
+- output signed with the project key
+  (`07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a`).
+
+The same APKM was installed as stock first (`adb install-multiple` of `base.apk` + the
+arm64/xxhdpi/xxxhdpi/language splits) and its screens were captured before uninstalling it.
+The two builds were exercised on the same device, the same day, with the same anonymous
+state.
+
+| Surface | Stock 6.51.0 | Patched 6.51.0 |
 |---|---|---|
-| Me → Settings | `NOT SUBSCRIBED`, **Subscribe** row | `NYT GAMES SUBSCRIBER`, no Subscribe row |
-| Play home | “Limited Time Offer / Subscribe now” banner, lock badge on the Wordle tile | no banner, no lock badge |
-| Wordle archive | “Unlock the archive to play over 1,000 puzzles” + Subscribe | calendar for November 2026 opens |
-| Bonus puzzles | (not captured on stock) | `November Week 2` opens; *Wordle in 1* shows its **Play** button |
-| Me page (signed in) | stats and badges | same stats, no “Oops, something went wrong” |
+| Me → Settings header | `NOT SUBSCRIBED`, **Subscribe** row | `NYT GAMES SUBSCRIBER`, no Subscribe row |
+| Play home | “Sale: Limited Time Offer” green banner, “Subscribe to Games”, locked tiles | no sale banner, no Subscribe card, no lock badges |
+| Bonus puzzles card | “Starter set / Try these puzzles for free” | “November Week 4”, **NEW PUZZLES AVAILABLE** |
+| Bonus sheet | Starter set + November Week 4 | November Week 4 with its puzzles; *Wordle in 1* opens a detail page with a **Play** button |
+| Wordle archive | “Access all past Wordle puzzles.” + Subscribe | December 2026 calendar opens; no paywall |
+| Me page (anonymous) | “Ready to unveil your stats and badges?” | same (the patch does not sign in) |
 
-The same subscription surfaces flip with no account signed in: a fresh anonymous install
-already reports `NYT GAMES SUBSCRIBER` in Settings and opens the archive calendar.
-
-The Spelling Bee `Geniuses` stat keeps its lock badge on both builds. It is not one of the
-`P()`-driven surfaces, and the 6.48.0 port behaved the same way.
-
-AMOLED Black, dark theme (`Settings → Dark Mode → Dark`), sampled from screenshots:
+AMOLED Black, dark theme (`Settings → Dark Mode → Dark`), sampled from the screenshots:
 
 | Screen | Stock | Patched |
 |---|---|---|
-| Settings, Me, Play home, bonus-puzzle sheet page background | `#2A2A2A` | `#000000` |
-| Wordle in the WebView | the web app's own theme | unchanged (light here) |
+| Settings, Dark Mode screen | `#2A2A2A` (`srgba(42,42,42,1)`) | `#000000` (`srgba(0,0,0,1)`) |
+| Play home page background | `#2A2A2A` | `#000000` |
+| Bottom tab bar | black already | black |
 
-Not exercised: the Google Play purchase/restore flow (the emulator image has no Play Store),
-one-time Game Packs and pushes. The WebView games' own dark theme was not reached either —
-the web app loaded in its light theme and this patch cannot reach it.
+Screenshots: `screenshots/6.51.0__stock_*.png` and `screenshots/6.51.0__patched_*.png`
+(both onboarding/consent states, home light and dark, Me, Settings, archive, bonus, dark-mode
+screen).
 
-The 6.48.0 port had been verified end-to-end on a Pixel 9 (Android 17); the hook and the
-resource edits are unchanged, and this build reproduces those results.
+The patched build cold-starts with no `FATAL EXCEPTION` and the `crash` logcat buffer stays
+empty.
+
+**What was not exercised:** a signed-in account on 6.51.0. The previous 6.48.0 install was
+signed with `CN=NYT Games Test`, not the project key, and that keystore is not available on
+this machine, so installing the patched build meant uninstalling 6.48.0 and losing its
+signed-in session (user-approved). The signed-in rendering of the same hook was verified on
+6.50.0 (below); 6.51.0 reproduces the anonymous half. Also not exercised: the Play
+purchase/restore flow, one-time Game Packs, pushes, and the WebView games' own dark theme
+(the web app loaded light and this patch cannot reach it).
+
+### 6.50.0 (previous target)
+
+Verified on an Android 16 (API 36) x86_64 emulator through the NDK ARM translation with a
+signed-in free account. Me → Settings reported `NYT GAMES SUBSCRIBER` with no Subscribe row,
+the archive calendar opened, the bonus *Wordle in 1* showed **Play**, and the stock build
+showed `NOT SUBSCRIBED` / the paywall on the same account. AMOLED surfaces measured
+`#2A2A2A` → `#000000`. The 6.48.0 port had been verified end-to-end on this Pixel 9.
 
 ## Limitations
 
