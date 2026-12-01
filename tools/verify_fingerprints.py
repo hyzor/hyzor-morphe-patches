@@ -137,17 +137,20 @@ TARGETS = {
         ("Lcom/duolingo/data/session/state/RampupTimerState$Tick;", "<init>"):
             ("V", True, "Unlimited RampUp time", "per-second tick state"),
     },
-    # FolderSync 4.14.0:
-    #   VersionFeaturesConfig(...Z...)  the data class whose second field is isPaidVersion;
-    #                                   every premium/ad consumer reads it, and the billing
-    #                                   flow rebuilds it, so the patch forces the constructor
-    #                                   argument instead of the preference
-    #   getPremiumVersionPurchased()Z   the "premium_version" preference read; seeds the initial
-    #                                   config and backs the direct readers (ads, About screen)
+    # FolderSync 4.17.0:
+    #   VersionFeaturesConfig(...ZZZ)   the data class holding isPaidVersion, webhooksAllowed
+    #                                   and automationAllowed; every premium consumer reads
+    #                                   them and the billing flow rebuilds the config, so the
+    #                                   patch forces the constructor arguments instead of the
+    #                                   preference
+    #   p()Z                            the "premium_version" preference read (the name is
+    #                                   obfuscated in 4.17.0; the real fingerprint anchors on
+    #                                   the key string); seeds the initial config and backs the
+    #                                   direct readers (ads, About screen)
     "FolderSync": {
         ("Ldk/tacit/foldersync/services/VersionFeaturesConfig;", "<init>"):
-            ("V", True, "Unlock Premium", "isPaidVersion store; single 4-arg constructor"),
-        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "getPremiumVersionPurchased"):
+            ("V", True, "Unlock Premium", "the three premium boolean stores; single 4-arg constructor"),
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "p"):
             ("Z", True, "Unlock Premium", "the \"premium_version\" preference"),
     },
     # Projectivy Launcher 4.74:
@@ -293,9 +296,9 @@ REQUIRED_PARAMS = {
     },
     "FolderSync": {
         ("Ldk/tacit/foldersync/services/VersionFeaturesConfig;", "<init>"): [
-            ["Ldk/tacit/foldersync/services/VersionIdentifier;", "Z", "I", "I"],
+            ["Ldk/tacit/foldersync/services/VersionIdentifier;", "Z", "Z", "Z"],
         ],
-        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "getPremiumVersionPurchased"): [
+        ("Ldk/tacit/foldersync/services/AppPreferenceManager;", "p"): [
             [],
         ],
     },
