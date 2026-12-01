@@ -62,9 +62,10 @@ login-integrity patch, which every other Duolingo patch depends on.
 
 ### FolderSync
 
-Forces `VersionFeaturesConfig`'s `isPaidVersion` argument, so every config the app rebuilds
-is paid and `showAds` follows. The lite build already ships `Int.MAX_VALUE` account and
-folder-pair limits.
+Forces the three premium booleans in `VersionFeaturesConfig` — `isPaidVersion`,
+`webhooksAllowed` and `automationAllowed` — plus the `premium_version` preference, so every
+config the app rebuilds stays fully licensed and the ads stay off. The lite build already
+ships `Int.MAX_VALUE` account and folder-pair limits.
 
 [Port notes, billing details and verification →](docs/apps/foldersync.md)
 
@@ -223,7 +224,7 @@ attribution:
   Enable Prime patch derives from this repository.
 - **FolderSync:** port of
   [arandomhooman/hoomans-morphe-patches](https://github.com/arandomhooman/hoomans-morphe-patches)
-  (GPLv3), re-resolved for 4.14.0.
+  (GPLv3), re-resolved for 4.17.0.
 - **Projectivy Launcher:** port of the 4.71 "Unlock Premium" patch in
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
   (GPLv3), re-resolved for 4.74; the "Disable tracking" patch is ported from
