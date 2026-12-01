@@ -7,6 +7,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/foldersync/`](../../patches/
 | Patch | Default | What it does |
 |---|---|---|
 | Unlock Premium | on | Reports the lite build as the paid version and turns off its ads, unlocking the premium UI plus the webhook and automation options. The account and folder-pair limits were already unlimited in the lite build. |
+| Disable tracking | on | Stops Firebase Analytics, Crashlytics and Sentry reporting, removes the advertising-ID and Play install-referrer permissions, and skips Google's ad-consent form and ad requests. |
 
 ## Port notes
 
@@ -38,6 +39,12 @@ the apply) when an `AppTarget` omits it and the APK declares a higher minimum.
 The tested artifact is the APKMirror APKM (`base.apk` plus `arm64-v8a`, `480` and `640` dpi
 splits, versionCode `2020100219`). Morphe merges the four modules into one APK, patches that,
 and writes a single signed APK.
+
+The **Disable tracking** patch is original to this bundle; its manifest flag list is adapted
+from the Solid Explorer telemetry patches in
+[BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra)
+(GPLv3). The app labels the two switches **Crash reporting** and **Usage Analytics**; the
+patch forces both off and removes the ad-tracking permissions and consent form.
 
 ## How the app decides you are premium
 
@@ -79,17 +86,59 @@ config the app builds — the seed and each rebuild — has all three flags `tru
 forces the preference getter to `true` for the direct readers. Only the client-side decision
 changes; anything FolderSync's backend verifies is untouched.
 
+## Telemetry, tracking and ads
+
+The Privacy section of the Settings screen has two switches, plus a link to the ad-consent
+form:
+
+- **Crash reporting** is the `"send_error_reports"` preference (default `true`).
+  `FolderSync.onCreate` passes it to `AppErrorReportingManager.a(Z)`, which calls Firebase
+  Crashlytics' collection setter; `AppLoggingManager.FileLoggingTree` also forwards
+  `SEVERE` log records through the same path when the preference is on.
+- **Usage Analytics** is the `"send_analytics"` preference (default `true`). In 4.17.0 the
+  injected analytics manager (`dk.tacit.foldersync.analytics.NoopAnalyticsManager`) is an empty
+  class with no methods, so the switch is cosmetic; Firebase Analytics is separately pinned
+  off by the manifest (`firebase_analytics_collection_enabled=false`).
+- **Sentry** is embedded (`SentryContextProvider`, `SentryPerformanceProvider`,
+  `SentryNdkPreloadProvider`) but the app never calls `Sentry.init`, so the SDK is dormant.
+- **Ads** are driven by `AdManagerAdMob`. `MainActivity.B` calls `AdManagerAdMob.d` to show
+  the Google UMP consent form at startup; `c` and `e` request ads after checking the
+  `consent_status` preference. The manifest asks for
+  `com.google.android.gms.permission.AD_ID` and
+  `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` for ad and install
+  attribution.
+
+The **Disable tracking** patch pins the Firebase/Google Analytics flags off, disables the
+Sentry providers, removes the two ad-tracking permissions, forces the Crash reporting switch
+off, makes the Usage Analytics row read off, and returns before the consent form and both
+ad-request paths. The ad consent form is advertising consent rather than telemetry, but with
+ad requests gone it has nothing left to consent to; skipping it also removes the first-start
+dialog.
+
 ## What the patch changes
 
 | Patch | Class | Method | Change |
 |---|---|---|---|
 | Unlock Premium | `VersionFeaturesConfig` | `<init>(VersionIdentifier;ZZZ)V` | prepend `const/4 p2, 0x1`, `const/4 p3, 0x1`, `const/4 p4, 0x1` |
 | Unlock Premium | `AppPreferenceManager` | `p()Z` | prepend `const/4 v0, 0x1` / `return v0` |
+| Disable tracking | `AndroidManifest.xml` | — | force the Firebase/GA flags off, remove `AD_ID` and the install-referrer permission, disable the three Sentry providers |
+| Disable tracking | `AppPreferenceManager` | `q()Z` | prepend `const/4 v0, 0x0` / `return v0` |
+| Disable tracking | `AppErrorReportingManager` | `a(Z)V` | prepend `const/4 p1, 0x0` |
+| Disable tracking | both `SettingsViewModel`s | `e()Ljava/util/ArrayList;` | replace the `getBoolean("send_analytics", …)` result with `false` |
+| Disable tracking | `AdManagerAdMob` | `d(...)`, `c(Activity)`, `e(Activity)` | `return-void` at entry |
 
 The constructor fingerprint pins all three `iput-boolean` stores (`b`, `c`, `d`), so a field
 reshuffle fails the patch instead of forcing the wrong boolean. The getter injection is
 verifier-safe: `v0` is an existing local (`.locals 2`), and the original `SharedPreferences`
 body is left behind as dead code after the injected `return`.
+
+The tracking hooks only silence reporters and ad requests. The Crashlytics hook overwrites
+its argument rather than returning early, so the original body still runs its "disable
+collection" path and tells an instance that was already created to stop. The Usage Analytics
+replacement is needed because the preference is read inline in both settings-list builders;
+the manager itself is a no-op in this build, so the visible toggle is cosmetic but should not
+claim analytics is on. Both `SettingsViewModel.e()` builders are patched because 4.17.0 keeps
+the legacy settings screen and the Compose one.
 
 ## Known issues and limits
 
@@ -106,21 +155,42 @@ body is left behind as dead code after the injected `return`.
   premium preference, so a paid install would also pass `true` for them.
 - `p()` is obfuscated. The fingerprint survives the rename by matching the key string, but
   the offline pre-check in `tools/verify_fingerprints.py` has to keep the `p` name updated.
+- The **Disable tracking** patch removes ads for free users as part of removing ad tracking.
+  The premium purchase (`GooglePlayBillingService`) and every sync provider are untouched.
+- The **Usage Analytics** and **GDPR Consent** rows remain in Settings. Usage Analytics is
+  forced to read off; the GDPR Consent link does nothing because the UMP form is disabled.
+  Crashlytics still initialises (its startup log is unavoidable), but the collection switch
+  is forced off, so nothing is uploaded; Firebase Analytics logs `Analytics storage consent
+  denied`.
+- Firebase Remote Config, Firebase Installations and the Play update check still reach Google.
+  They are functional infrastructure, not user analytics; this patch deliberately does not
+  remove `INTERNET` or break remote-config flags. A fully offline mode would be a separate
+  internet-removal patch.
 
 ## Verification
 
 Static checks on 4.17.0 (`2020100219`), 2026-12-01:
 
-- `tools/verify_fingerprints.py` resolves both anchors against the stock APKM.
-- Bundle `patches-1.12.1.mpp` built with JDK 21; Morphe Desktop 2.5.0 applies it to the stock
-  APKM with `--validate`: both fingerprints match exactly once and the patch changes 2 of
-  24,934 classes.
+- `tools/verify_fingerprints.py` resolves all nine anchors (two premium, seven tracking)
+  against the stock APKM.
+- Bundle `patches-1.12.1.mpp` built with JDK 21 (the rebased dev line builds as
+  `1.12.2-dev.1` and produces the same patched APK); Morphe Desktop 2.5.0 applies it to the
+  stock APKM with `--validate`; the default set (Unlock Premium + Disable tracking) changes 6
+  of 24,934 classes, and the tracking-only apply changes 5. Both match every fingerprint
+  exactly once.
 - The patched DEX was disassembled with apktool. `VersionFeaturesConfig.<init>` begins with
   `const/4 p2, 0x1`, `const/4 p3, 0x1`, `const/4 p4, 0x1` before the three `iput-boolean`
   stores, and `AppPreferenceManager.p()` is `const/4 v0, 0x1; return v0`.
-- Both patched classes were stripped from their original DEX: each now exists only in
-  the new DEX Morphe wrote (`classes5.dex` in this run), so there is no duplicate class
-  definition.
+- Tracking hooks in the same DEX: `AppPreferenceManager.q()` returns `0`;
+  `AppErrorReportingManager.a(Z)` starts with `const/4 p1, 0x0`; `AdManagerAdMob.d/c/e`
+  begin with `return-void`; both `SettingsViewModel.e()` builders load `const/16 … 0x0` in
+  place of the `getBoolean("send_analytics", …)` result.
+- The rewritten classes were stripped from their original DEX and exist only in the new DEX
+  Morphe wrote, so there is no duplicate class definition.
+- The manifest has `firebase_data_collection_default_enabled`, the Firebase Analytics,
+  Crashlytics and Sessions flags, and the GA ad/SSA-ID flags all off; `AD_ID` and the Play
+  install-referrer permission are gone; the three Sentry providers have
+  `android:enabled="false"`.
 - The output is signed by the project key
   (`07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a`) and still declares
   `dk.tacit.android.foldersync.lite` `4.17.0` (`2020100219`, minSdk 29, targetSdk 37).
@@ -147,7 +217,8 @@ Device runs on 2026-12-01.
 
 **Pixel 9, Android 17 (API 37)**, stock FolderSync not installed:
 
-- Installed the patched 4.17.0 APK fresh; onboarding and the UMP consent dialog completed.
+- Installed the premium-only 4.17.0 APK fresh; onboarding and the UMP consent dialog
+  completed. This is the pre-tracking build used to test the premium hooks.
 - About sheet: `FolderSync (Premium)` / `4.17.0`; dashboard: no ad or upgrade banner.
 - Automation tab: licensed with **Add Event**.
 - **Real sync**: created a local two-way folder pair (`Download` ↔ `Documents`), pushed a
@@ -156,6 +227,21 @@ Device runs on 2026-12-01.
 - **Play Billing**: the device has the Play Store, but FolderSync's `BillingClient` still logs
   `In-app billing API version 3 is not supported on this device` on Android 17, so the real
   purchase callback that writes `premium_version = false` could not be exercised here either.
+
+**Tracking build (Pixel 9, fresh data).** The default set (Unlock Premium + Disable tracking)
+was installed after clearing app data:
+
+- Onboarding finished **without the Google consent dialog**: `AdManagerAdMob.d` returns
+  before the UMP form (`screenshots/physical/41-final-dashboard.png`).
+- Settings → Privacy shows **Crash reporting** and **Usage Analytics** both off
+  (`screenshots/physical/43-final-privacy.png`).
+- About sheet still reads `FolderSync (Premium)` / `4.17.0`; the premium state is unaffected.
+- **Real sync** still works: a `track-test.txt` in `Download` appeared in `Documents` after
+  **Sync**, and `MediaScannerConnection` logged the scan
+  (`screenshots/physical/48-final-sync.png`).
+- `logcat` contains `FA: Analytics storage consent denied; will not get app instance id`,
+  no consent/ad-request lines, and no fatal exception. Crashlytics' initialisation line still
+  appears, but its collection switch is the forced-false hook above.
 
 **Constructor-only check (physical device).** To exercise the state that callback would
 produce, a temporary build with the preference hook removed was installed after clearing app
@@ -169,9 +255,13 @@ data (the default preference is `false`):
 The first row is the important one: `AboutViewModel` reads the preference directly and saw
 `false`, while the Automation tab read `VersionFeaturesConfig.b = true` through the
 constructor injection. The temporary source change was reverted and the final APK rebuilt;
-its SHA-256 is still `d0a843605a5c814e8d70ad9a25c777fafd3d489c02a877941c26cd01a7d453be`.
+that premium-only APK's SHA-256 is still
+`d0a843605a5c814e8d70ad9a25c777fafd3d489c02a877941c26cd01a7d453be`. The tracking patch was
+added afterwards; the combined default-set APK is
+`fb8e9cb1f3631e829184eca8ddcffa12a7f43710a3c217ba054a3f7087722c61`.
 
 Not exercised: the purchase screen (there is no purchase row in the premium state), more
 than two accounts or folder pairs (the limits are hard-coded `Int.MAX_VALUE` in the list view
-models), and a cloud-provider sync (the sync above is local storage only). A Play-enabled
-purchase callback remains untested on both devices.
+models), a cloud-provider sync (the syncs above are local storage only), a Play-enabled
+purchase callback on either device, re-enabling Crash reporting (the hook keeps it off), and
+the GDPR Consent row (its form is disabled, so the link is inert).

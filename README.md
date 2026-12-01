@@ -65,7 +65,9 @@ login-integrity patch, which every other Duolingo patch depends on.
 Forces the three premium booleans in `VersionFeaturesConfig` — `isPaidVersion`,
 `webhooksAllowed` and `automationAllowed` — plus the `premium_version` preference, so every
 config the app rebuilds stays fully licensed and the ads stay off. The lite build already
-ships `Int.MAX_VALUE` account and folder-pair limits.
+ships `Int.MAX_VALUE` account and folder-pair limits. A second **Disable tracking** patch
+turns off Firebase Analytics, Crashlytics and Sentry, removes the advertising-ID and Play
+install-referrer permissions, and skips Google's ad-consent form and ad requests.
 
 [Port notes, billing details and verification →](docs/apps/foldersync.md)
 
