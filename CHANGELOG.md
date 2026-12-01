@@ -1,3 +1,9 @@
+## [1.15.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.15.0-dev.1...v1.15.0-dev.2) (2026-12-01)
+
+### ✨ New Features
+
+* **sleep:** support 20261125 and add Disable tracking ([62ae408](https://github.com/hyzor/hyzor-morphe-patches/commit/62ae4080e8890ca2ceec27846e35c20b6d6e24c9))
+
 ## [1.15.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.14.0...v1.15.0-dev.1) (2026-12-01)
 
 ### ✨ New Features
