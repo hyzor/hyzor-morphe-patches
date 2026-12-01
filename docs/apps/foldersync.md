@@ -98,7 +98,10 @@ body is left behind as dead code after the injected `return`.
 - The Play Billing client does not work on an emulator without Play (`BillingClient: In-app
   billing API version 3 is not supported on this device`). `AppLiteVersionFeatures` then takes
   its no-billing fallback and writes the current `p()` value back into the preference, which
-  is exactly the path the constructor hook has to survive.
+  is exactly the path the constructor hook has to survive. A Pixel 9 on Android 17 with the
+  Play Store reports the same error from the stock `BillingClient`, so the purchase callback is
+  not reachable on current devices and the constructor-only check is the closest available
+  substitute.
 - Forcing `c` and `d` is correct for this build: the lite app constructs both from the same
   premium preference, so a paid install would also pass `true` for them.
 - `p()` is obfuscated. The fingerprint survives the rename by matching the key string, but
