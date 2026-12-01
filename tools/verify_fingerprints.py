@@ -66,7 +66,7 @@ TARGETS = {
         ("Lmp/d;", "p"):
             ("Z", True, "Enable Premium", "premium expiry check"),
     },
-    # NYT Games 6.50.0:
+    # NYT Games 6.51.0:
     #   SubauthEntitlementClientImpl  the subauth bridge; class is not obfuscated but all of
     #                                 its members are one letter. P() = isSubscribedForGames,
     #                                 D() = isSubscribedAndLinked, J() = isSubscribedViaGooglePlay,
@@ -79,6 +79,27 @@ TARGETS = {
             ("Z", True, "Unlock Subscription", "isSubscribedForGames; only iget-boolean of NYTUserState.f"),
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"):
             ("V", True, "AMOLED Black", "static light/dark palette; dark greys rewritten to #000000"),
+        # Disable tracking (6.51.0 third-party SDKs):
+        #   Datadog.b(Application, Configuration)V   R8-renamed Datadog.initialize; starts RUM,
+        #                                            logs and the OkHttp tracing interceptor.
+        #   DataCollectionArbiter.isAutomaticDataCollectionEnabled()Z
+        #                                            Crashlytics' upload gate; the app forces the
+        #                                            collection flag to true in onCreate.
+        #   AFb1tSDK.init(String, AppsFlyerConversionListener, Context)
+        #                                            AppsFlyer SDK entry point; the NYT wrapper is
+        #                                            inlined into CrosswordApplication.onCreate.
+        #   AFb1tSDK.start(Context)V                 the session that sends attribution events.
+        #   AFb1tSDK.getAppsFlyerUID(Context)String  the ID the app stores in its ET2 analytics.
+        ("Lcom/datadog/android/Datadog;", "b"):
+            ("V", True, "Disable tracking", "Datadog.initialize; RUM/logs/tracing are no-ops without it"),
+        ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"):
+            ("Z", True, "Disable tracking", "Crashlytics upload gate; app force-enables collection"),
+        ("Lcom/appsflyer/internal/AFb1tSDK;", "init"):
+            ("Lcom/appsflyer/AppsFlyerLib;", True, "Disable tracking", "AppsFlyer SDK init"),
+        ("Lcom/appsflyer/internal/AFb1tSDK;", "start"):
+            ("V", True, "Disable tracking", "AppsFlyer session start; sends install/open events"),
+        ("Lcom/appsflyer/internal/AFb1tSDK;", "getAppsFlyerUID"):
+            ("Ljava/lang/String;", True, "Disable tracking", "AppsFlyer device ID read by CrosswordApplication"),
     },
     # Nova Launcher 9.0.2 (versionName "90200 (9.0.2)"):
     #   rw.e1.b()                    the static "is Prime or Prime APK" gate; the patch
@@ -320,6 +341,26 @@ TARGETS = {
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "NYT Games": {
+        ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"): [[]],
+        ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"): [[]],
+        ("Lcom/datadog/android/Datadog;", "b"): [
+            ["Landroid/app/Application;", "Lcom/datadog/android/core/configuration/Configuration;"],
+        ],
+        ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"): [
+            [],
+        ],
+        ("Lcom/appsflyer/internal/AFb1tSDK;", "init"): [
+            [
+                "Ljava/lang/String;",
+                "Lcom/appsflyer/AppsFlyerConversionListener;",
+                "Landroid/content/Context;",
+            ],
+        ],
+        # start() has three overloads; the app calls start(Context)V.
+        ("Lcom/appsflyer/internal/AFb1tSDK;", "start"): [["Landroid/content/Context;"]],
+        ("Lcom/appsflyer/internal/AFb1tSDK;", "getAppsFlyerUID"): [["Landroid/content/Context;"]],
+    },
     "Nova Launcher": {
         ("Lrw/e1;", "b"): [[]],
         ("Lp00/i2;", "a"): [["Landroid/content/SharedPreferences;"]],
