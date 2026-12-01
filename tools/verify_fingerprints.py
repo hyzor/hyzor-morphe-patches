@@ -229,22 +229,24 @@ TARGETS = {
         ("Lcom/kevinforeman/nzb360/upgradecenter/UpgradeCenterKt;", "SubscriptionSection"):
             ("V", True, "Unlock All Access", "plan toggle, seeded from \"Monthly\""),
     },
-    # Trakt 3.28.0:
-    #   User.<init>              the public 14-arg primary constructor; the app's API model is
-    #                            mapped to User through it (UserKt.a)
+    # Trakt 3.31.0:
+    #   User.<init>              the public 15-arg primary constructor; the app's API model is
+    #                            mapped to User through it (User.Companion.a / UserKt.a)
     #   User.<init>(I, ...)      the synthetic Kotlinx-serialization constructor used when a
     #                            User is decoded from JSON (cached sessions, list responses).
-    #                            3.28.0 stores the fields itself instead of delegating to the
+    #                            Since 3.28.0 it stores the fields itself instead of delegating to the
     #                            primary constructor, so both are patched.
-    #   s2j.b(MainActivity, String)Z
+    #   nak.e(MainActivity, String)Z
     #                            the AuthTab capability check; `Fix sign-in` forces it to false
     #                            so the OAuth flow uses a regular Custom Tab and the app's
     #                            https://app.trakt.tv/callback/app/trakt filter receives the code.
+    # 3.31.0 appended `o: VipVeteran` to the model, so both constructor argument lists carry one
+    # extra trailing parameter; `User.h` (isVip) and the store the patch rewrites did not move.
     # `User.h` (isVip) is obfuscated; REQUIRED_PARAMS pins both exact argument lists.
     "Trakt": {
         ("Ltv/trakt/trakt/common/model/User;", "<init>"):
             ("V", True, "Unlock VIP", "public + serializer constructors; isVip store into User.h"),
-        ("Ls2j;", "b"):
+        ("Lnak;", "e"):
             ("Z", True, "Fix sign-in", "AuthTab support check; forced to false so the flow uses a Custom Tab"),
     },
     # Sparkle TV 2.4.0:
@@ -387,7 +389,7 @@ REQUIRED_PARAMS = {
         ("Lse/hedekonsult/utils/LibUtils;", "q"): [["Landroid/content/Context;"]],
     },
     "Trakt": {
-        ("Ls2j;", "b"): [
+        ("Lnak;", "e"): [
             ["Ltv/trakt/trakt/MainActivity;", "Ljava/lang/String;"],
         ],
         ("Ltv/trakt/trakt/common/model/User;", "<init>"): [
@@ -402,6 +404,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Images;",
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
+                "Ltv/trakt/trakt/common/model/VipVeteran;",
             ],
             [
                 "I",
@@ -415,6 +418,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Images;",
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
+                "Ltv/trakt/trakt/common/model/VipVeteran;",
             ],
         ],
     },
@@ -443,6 +447,8 @@ STRINGS = {
     "Trakt": {
         "mobile_https_auth_callback_enabled_2":
             "Fix sign-in: Remote Config key read by the auth coroutine",
+        "androidx.browser.auth.category.AuthTab":
+            "Fix sign-in: AuthTab capability check (nak.e) querying the browser filter",
     },
     "Nova Launcher": {
         "695bd40ef9ffbd57cae4c31d645e4a3d":

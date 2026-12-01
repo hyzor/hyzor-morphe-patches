@@ -244,7 +244,7 @@ attribution:
   re-resolved for 25.3.
 - **Trakt:** port of
   [ineednotitle/Proteus-Patches](https://github.com/ineednotitle/Proteus-Patches) (GPLv3),
-  re-resolved for 3.28.0.
+  re-resolved for 3.31.0.
 - **Sparkle TV:** port of the "Unlock Plus" patch in
   [HSlightsteel/slight-patches](https://github.com/HSlightsteel/slight-patches) (GPLv3),
   re-resolved for 2.4.0.
