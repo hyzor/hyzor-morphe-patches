@@ -137,7 +137,8 @@ whichever choice is made.
 ### 6.51.0
 
 Verified on a physical **Pixel 9, Android 17 (API 37), arm64-v8a, 1080x2424**, on
-2026-12-01, with an **anonymous (not signed in) free** install.
+2026-12-01, first with an **anonymous** install and later the same day signed in to a **free**
+NYT account.
 
 Build and apply:
 
@@ -162,6 +163,17 @@ state.
 | Wordle archive | “Access all past Wordle puzzles.” + Subscribe | December 2026 calendar opens; no paywall |
 | Me page (anonymous) | “Ready to unveil your stats and badges?” | same (the patch does not sign in) |
 
+The same build was then signed in to the free account (`jesper.hansson.f@gmail.com`):
+
+- Me → Settings reads `NYT GAMES SUBSCRIBER` above the account email, with no Subscribe row;
+- the Me page renders the stats and badges (“Hi, puzzle pro.”, Spelling Bee counts) and does
+  **not** show the “Oops, something went wrong” profile error that forcing the signed-in and
+  linked bits causes — `P()` is the only bit the patch changes;
+- the Wordle archive still opens the December 2026 calendar, and the bonus *Wordle in 1* page
+  still shows its **Play** button;
+- the home shows the signed-in cards (“Unfinished puzzle? Catch up in the Strands archive”,
+  `0/4 PLAYED`) with no sale banner, and the AMOLED surfaces stay `#000000`.
+
 AMOLED Black, dark theme (`Settings → Dark Mode → Dark`), sampled from the screenshots:
 
 | Screen | Stock | Patched |
@@ -184,22 +196,26 @@ Tracking (`Disable tracking` applied, same install updated over the previous pat
 - The A/B screens above were captured before the tracking patch was added. After updating in
   place, Me → Settings still reports `NYT GAMES SUBSCRIBER`, the home still has no sale banner,
   and a Sudoku game (the hybrid WebView host) loads and starts a `0:09` timer without a crash.
+- The signed-in session above was established after the tracking patch was installed; the
+  `FA: Event not sent since app measurement is disabled` lines keep appearing as activities
+  resume, and no `AppsFlyer`/`Datadog` lines appear. Sign-in, stats and the archive/bonus
+  surfaces work with the tracking patch on.
 
-Screenshots: `screenshots/6.51.0__stock_*.png` and `screenshots/6.51.0__patched_*.png`
-(both onboarding/consent states, home light and dark, Me, Settings, archive, bonus, dark-mode
-screen).
+Screenshots: `screenshots/6.51.0__stock_*.png`, `screenshots/6.51.0__patched_*.png` and
+`screenshots/6.51.0__signedin_*.png` (onboarding/consent, home light and dark, Me, Settings,
+archive, bonus, dark-mode screen, and the signed-in Me/Settings/archive/bonus captures).
 
 The patched build cold-starts with no `FATAL EXCEPTION` and the `crash` logcat buffer stays
 empty.
 
-**What was not exercised:** a signed-in account on 6.51.0. The previous 6.48.0 install was
-signed with `CN=NYT Games Test`, not the project key, and that keystore is not available on
-this machine, so installing the patched build meant uninstalling 6.48.0 and losing its
-signed-in session (user-approved). The signed-in rendering of the same hook was verified on
-6.50.0 (below); 6.51.0 reproduces the anonymous half. Also not exercised: the Play
-purchase/restore flow, one-time Game Packs, pushes, the Fides consent blocker from a cleared
-data directory (the update kept the stored choice), and the WebView games' own dark theme (the
-web app loaded light and this patch cannot reach it).
+**Install history:** the previous 6.48.0 install was signed with `CN=NYT Games Test`, not the
+project key, and that keystore is not available on this machine, so installing the patched
+build meant uninstalling 6.48.0 and losing its session (user-approved); the account was signed
+in again on 6.51.0 afterwards.
+
+**What was not exercised:** the Play purchase/restore flow, one-time Game Packs, pushes, the
+Fides consent blocker from a cleared data directory (the install kept the stored choice), and
+the WebView games' own dark theme (the web app loaded light and this patch cannot reach it).
 
 ### 6.50.0 (previous target)
 
