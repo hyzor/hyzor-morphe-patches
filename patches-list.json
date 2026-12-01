@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.13.0-dev.3",
+  "version": "1.13.0-dev.4",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -1106,12 +1106,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "25.3",
+              "version": "25.4",
               "versionCodes": {
-                "ARM64_V8A": 537,
-                "ARMEABI_V7A": 537,
-                "X86_64": 537,
-                "X86": 537
+                "ARM64_V8A": 538,
+                "ARMEABI_V7A": 538,
+                "X86_64": 538,
+                "X86": 538
               },
               "isExperimental": false,
               "minSdk": null,

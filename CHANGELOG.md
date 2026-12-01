@@ -1,3 +1,9 @@
+## [1.13.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.3...v1.13.0-dev.4) (2026-12-01)
+
+### 🚀 Updated App Support
+
+* **nzb360:** support 25.4 ([72e911b](https://github.com/hyzor/hyzor-morphe-patches/commit/72e911baea546be12a81373a7705cf160b285861))
+
 ## [1.13.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.2...v1.13.0-dev.3) (2026-12-01)
 
 ### ✨ New Features

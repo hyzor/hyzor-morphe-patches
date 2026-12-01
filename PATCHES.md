@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.13.0-dev.3** (`dev`) · **43 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.13.0-dev.4** (`dev`) · **43 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -94,7 +94,7 @@
 
 <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="48" height="48" alt="">
 
-**Supported versions:** `25.3`
+**Supported versions:** `25.4`
 
 | Patch | Details |
 |---|---|
