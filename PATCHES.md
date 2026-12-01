@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.13.0** (`main`) · **44 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.14.0-dev.1** (`dev`) · **45 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -81,11 +81,12 @@
 
 <img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="48" height="48" alt="">
 
-**Supported versions:** `6.50.0`
+**Supported versions:** `6.51.0`
 
 | Patch | Details |
 |---|---|
 | **AMOLED Black** | Paints the app's own dark theme pure black (#000000) instead of dark grey, for OLED screens. Native UI only: the games themselves are WebViews with their own web CSS and stay dark grey. |
+| **Disable tracking** | Stops third-party tracking at the source: AppsFlyer install attribution, Datadog RUM/logs/tracing, Google Analytics for Firebase, Crashlytics, Firebase Performance and Sessions, and the Google Mobile Ads SDK. Removes the advertising-ID and install-referrer permissions. Feature flags, push notifications and sign-in keep working. |
 | **Unlock Subscription** | Reports the account as an active Games subscriber, unlocking subscriber-only archives and bonus puzzles. Client side only; the backend may still refuse some content. |
 
 ---

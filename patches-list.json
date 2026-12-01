@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.13.0",
+  "version": "1.14.0-dev.1",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -18,15 +18,15 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "6.50.0",
+              "version": "6.51.0",
               "versionCodes": {
-                "ARM64_V8A": 6428354,
-                "ARMEABI_V7A": 6428354,
-                "X86_64": 6428354,
-                "X86": 6428354
+                "ARM64_V8A": 6428514,
+                "ARMEABI_V7A": 6428514,
+                "X86_64": 6428514,
+                "X86": 6428514
               },
               "isExperimental": false,
-              "minSdk": null,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -368,6 +368,38 @@
                 "ARMEABI_V7A": 2020100219,
                 "X86_64": 2020100219,
                 "X86": 2020100219
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable tracking",
+      "description": "Stops third-party tracking at the source: AppsFlyer install attribution, Datadog RUM/logs/tracing, Google Analytics for Firebase, Crashlytics, Firebase Performance and Sessions, and the Google Mobile Ads SDK. Removes the advertising-ID and install-referrer permissions. Feature flags, push notifications and sign-in keep working.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.nytimes.crossword",
+          "name": "NYT Games",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#3C9C3C",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "6.51.0",
+              "versionCodes": {
+                "ARM64_V8A": 6428514,
+                "ARMEABI_V7A": 6428514,
+                "X86_64": 6428514,
+                "X86": 6428514
               },
               "isExperimental": false,
               "minSdk": 29,
@@ -1284,15 +1316,15 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "6.50.0",
+              "version": "6.51.0",
               "versionCodes": {
-                "ARM64_V8A": 6428354,
-                "ARMEABI_V7A": 6428354,
-                "X86_64": 6428354,
-                "X86": 6428354
+                "ARM64_V8A": 6428514,
+                "ARMEABI_V7A": 6428514,
+                "X86_64": 6428514,
+                "X86": 6428514
               },
               "isExperimental": false,
-              "minSdk": null,
+              "minSdk": 29,
               "description": null
             }
           ]
