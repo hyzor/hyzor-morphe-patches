@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.12.1** (`main`) · **41 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.12.2-dev.1** (`dev`) · **41 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -54,11 +54,11 @@
 
 <img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="48" height="48" alt="">
 
-**Supported versions:** `4.14.0`
+**Supported versions:** `4.17.0`
 
 | Patch | Details |
 |---|---|
-| **Unlock Premium** | Unlocks FolderSync's premium without the in-app purchase and removes the ads, so you get unlimited sync pairs and the advanced options. |
+| **Unlock Premium** | Unlocks FolderSync's premium without the in-app purchase and removes the ads, enabling the webhook and automation options. |
 
 ---
 

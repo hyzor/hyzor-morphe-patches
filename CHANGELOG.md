@@ -1,3 +1,9 @@
+## [1.12.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.1...v1.12.2-dev.1) (2026-12-01)
+
+### 🚀 Updated App Support
+
+* **foldersync:** support 4.17.0 ([12f0036](https://github.com/hyzor/hyzor-morphe-patches/commit/12f003698773b0633bcb8079555c073836848134))
+
 ## [1.12.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.12.0...v1.12.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
