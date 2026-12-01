@@ -23,12 +23,14 @@ import dev.hyzor.patches.foldersync.shared.Constants.FOLDERSYNC
  * `Int.MAX_VALUE` values in the list view models and no longer need a patch.
  *
  * `b` is what most surfaces read: `DashboardViewModel`, `AccountListViewModel`,
- * `FolderPairListViewModel`, the folder-pair screens, `AppViewModel`, and the About screen's
- * "(Premium)" suffix (`LicenseKeyManagerKt`). `c` gates folder-pair webhooks in the v1/v2
- * `FolderPairDetailsViewModel`s, and `d` gates automation in `AutomationManagerImpl` and
- * `AutomationViewModel`. Ads are decided separately: `AdManagerAdMob` calls the preference
- * getter directly, and `MainViewModel$checkBillingState$1` reads `b` before enqueuing an
- * interstitial, so forcing both hooks keeps the dashboard ad-free.
+ * `FolderPairListViewModel`, the folder-pair screens, `AppViewModel`, and the Settings screen's
+ * version row through `LicenseKeyManagerKt`. The About sheet header is the exception:
+ * `AboutViewModel` reads the `"premium_version"` preference directly, not the config. `c`
+ * gates folder-pair webhooks in the v1/v2 `FolderPairDetailsViewModel`s, and `d` gates
+ * automation in `AutomationManagerImpl` and `AutomationViewModel`. Ads are decided
+ * separately: `AdManagerAdMob` calls the preference getter directly, and
+ * `MainViewModel$checkBillingState$1` reads `b` before enqueuing an interstitial, so forcing
+ * both hooks keeps the dashboard ad-free.
  *
  * ### Why the constructor, not the preference
  *
@@ -55,11 +57,10 @@ import dev.hyzor.patches.foldersync.shared.Constants.FOLDERSYNC
  *
  * ### Belt and suspenders
  *
- * The preference getter is forced too. It seeds the initial config and backs the About
- * screen's "(Premium)" suffix and the ad manager's own check, and it covers any future
- * direct reader that does not go through the config flow. Its writers are the Play Billing
- * result and the no-billing fallback, which only echo a purchase state; neither is `true`
- * for a non-owner.
+ * The preference getter is forced too. It seeds the initial config, backs the About sheet
+ * header and the ad manager's own check, and it covers any future direct reader that does
+ * not go through the config flow. Its writers are the Play Billing result and the no-billing
+ * fallback, which only echo a purchase state; neither is `true` for a non-owner.
  *
  * Everything here is client side: the app's own premium checks change, the sync providers
  * and anything the FolderSync backend verifies do not.

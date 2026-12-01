@@ -56,12 +56,15 @@ with literal values (`Int.MAX_VALUE`, `Int.MAX_VALUE`, `null`); they are not fie
 so there is nothing to unlock for the lite build's account/pair limits.
 
 Field `b` is read by the dashboard, the account and folder-pair lists, both folder-pair
-detail screens, `AppViewModel`, `AutomationViewModel` and the About screen's `" (Premium)"`
-suffix (`LicenseKeyManagerKt`). Field `c` gates the folder-pair webhook option in the v1/v2
-`FolderPairDetailsViewModel`s; field `d` gates automation in `AutomationManagerImpl` and
-`AutomationViewModel`. The ad manager does not use the config: `AdManagerAdMob.c/e` check
-`AppPreferenceManager.p()` directly. `MainViewModel$checkBillingState$1` reads `config.b`
-only to decide whether to enqueue a `LoadInterstitial` event, so both hooks matter for ads.
+detail screens, `AppViewModel`, `AutomationViewModel` and the Settings screen's version row
+(`LicenseKeyManagerKt`). The **About sheet header is the exception**: `AboutViewModel` builds
+its app name from `AppPreferenceManager.p()` directly, not from the config, so it is the
+preference hook's visible surface. Field `c` gates the folder-pair webhook option in the
+v1/v2 `FolderPairDetailsViewModel`s; field `d` gates automation in `AutomationManagerImpl`
+and `AutomationViewModel`. The ad manager also does not use the config: `AdManagerAdMob.c/e`
+check `AppPreferenceManager.p()` directly. `MainViewModel$checkBillingState$1` reads
+`config.b` only to decide whether to enqueue a `LoadInterstitial` event, so both hooks matter
+for ads.
 
 The live part is what makes a single preference hook insufficient. `AppLiteVersionFeatures`
 seeds a `MutableStateFlow` with a config built from three `p()` calls, then collects
@@ -119,25 +122,53 @@ Static checks on 4.17.0 (`2020100219`), 2026-12-01:
   (`07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a`) and still declares
   `dk.tacit.android.foldersync.lite` `4.17.0` (`2020100219`, minSdk 29, targetSdk 37).
 
-Device run on an Android 16 x86_64 API 36 emulator (`sdk_gphone64_x86_64`), 2026-12-01:
+Device runs on 2026-12-01.
+
+**Android 16 x86_64 API 36 emulator** (`sdk_gphone64_x86_64`):
 
 - Fresh install of the patched APK (the emulator's old 4.14.0 build was signed with a
   different key, so it was uninstalled first). Onboarding completed; no fatal exception.
 - **About sheet** (gear): header reads `FolderSync (Premium)`, version `4.17.0`
-  (`screenshots/12-settings.png`).
+  (`screenshots/12-settings.png`). This is the forced `AppPreferenceManager.p()` read.
 - **Dashboard**: no ad, no upgrade or purchase text. The app pid's `logcat` contains no
   AdMob/ad-request lines, only `BillingClient: In-app billing API version 3 is not supported
   on this device`.
 - **Automation tab**: licensed content with **Add Event**, no `PremiumVersionWidget`
   (`screenshots/13-automation.png`), so `automationAllowed` is true.
-- Created a local folder pair (Internal Storage `Download` ↔ `Documents`), opened
-  **Webhooks** in its details, and opened **Add webhook**: the full editor (name, URL,
-  POST/GET, trigger event, **Webhook parameters**) is available instead of a paywall
-  (`screenshots/25-pair-webhooks.png`, `26-add-webhook.png`), so `webhooksAllowed` is true.
+- **Webhooks**: created a local folder pair and opened **Webhooks → Add webhook**; the full
+  editor (name, URL, POST/GET, trigger event, **Webhook parameters**) is available instead of
+  a paywall (`screenshots/25-pair-webhooks.png`, `26-add-webhook.png`), so
+  `webhooksAllowed` is true.
 - The no-billing fallback writes the forced getter value back into the preference, so this
-  run does not isolate the constructor hook the way the 4.14.0 constructor-only build did;
-  the constructor injection is covered by the DEX inspection above.
+  run does not isolate the constructor hook; the constructor-only check below does.
 
-Not exercised: running a real sync (no remote provider), the purchase screen, creating more
-than two accounts or folder pairs (the limits are hard-coded `Int.MAX_VALUE` in the list
-view models), and a Play-enabled billing run that writes `premium_version = false`.
+**Pixel 9, Android 17 (API 37)**, stock FolderSync not installed:
+
+- Installed the patched 4.17.0 APK fresh; onboarding and the UMP consent dialog completed.
+- About sheet: `FolderSync (Premium)` / `4.17.0`; dashboard: no ad or upgrade banner.
+- Automation tab: licensed with **Add Event**.
+- **Real sync**: created a local two-way folder pair (`Download` ↔ `Documents`), pushed a
+  `fs-test.txt` into `Download`, and tapped **Sync**. The file appeared in `Documents` and
+  `MediaScannerConnection` logged the scan, so the patched app's actual sync path works.
+- **Play Billing**: the device has the Play Store, but FolderSync's `BillingClient` still logs
+  `In-app billing API version 3 is not supported on this device` on Android 17, so the real
+  purchase callback that writes `premium_version = false` could not be exercised here either.
+
+**Constructor-only check (physical device).** To exercise the state that callback would
+produce, a temporary build with the preference hook removed was installed after clearing app
+data (the default preference is `false`):
+
+| Build (fresh data) | About sheet header | Automation tab |
+|---|---|---|
+| constructor hook only | `FolderSync` (preference really false) | licensed, **Add Event**, no upgrade widget |
+| full patch reapplied over that data | `FolderSync (Premium)` | licensed |
+
+The first row is the important one: `AboutViewModel` reads the preference directly and saw
+`false`, while the Automation tab read `VersionFeaturesConfig.b = true` through the
+constructor injection. The temporary source change was reverted and the final APK rebuilt;
+its SHA-256 is still `d0a843605a5c814e8d70ad9a25c777fafd3d489c02a877941c26cd01a7d453be`.
+
+Not exercised: the purchase screen (there is no purchase row in the premium state), more
+than two accounts or folder pairs (the limits are hard-coded `Int.MAX_VALUE` in the list view
+models), and a cloud-provider sync (the sync above is local storage only). A Play-enabled
+purchase callback remains untested on both devices.
