@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.13.0-dev.4** (`dev`) · **43 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.13.0-dev.5** (`dev`) · **44 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -98,6 +98,7 @@
 
 | Patch | Details |
 |---|---|
+| **Disable tracking** | Stops nzb360's Firebase Analytics event reporting and turns off Google Analytics, Crashlytics and Firebase Sessions collection. Removes the advertising-ID and Play installer-attribution permissions. Billing, shortcuts and the rest of the app keep working. |
 | **Unlock All Access** | Unlocks All Access without the in-app purchase, so every service module and the Upgrade Center behave as if the subscription is active. |
 
 ---
