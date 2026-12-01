@@ -243,11 +243,23 @@ TARGETS = {
     # 3.31.0 appended `o: VipVeteran` to the model, so both constructor argument lists carry one
     # extra trailing parameter; `User.h` (isVip) and the store the patch rewrites did not move.
     # `User.h` (isVip) is obfuscated; REQUIRED_PARAMS pins both exact argument lists.
+    #   FirebaseAnalytics.logEvent(String, Bundle)V
+    #                            R8 renames the SDK method too (`a` in 3.31.0). The patch
+    #                            matches class + shape, not the letter, so a MISS on the name
+    #                            below only means the letter moved; the argument list still has
+    #                            to resolve.
+    #   m13.p()Z                 Crashlytics' isCollectionEnabled(). The app force-enables
+    #                            collection in TraktApplication.onCreate, so the patch hooks the
+    #                            SDK gate instead of the manifest flag alone.
     "Trakt": {
         ("Ltv/trakt/trakt/common/model/User;", "<init>"):
             ("V", True, "Unlock VIP", "public + serializer constructors; isVip store into User.h"),
         ("Lnak;", "e"):
             ("Z", True, "Fix sign-in", "AuthTab support check; forced to false so the flow uses a Custom Tab"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"):
+            ("V", True, "Disable tracking", "logEvent(String, Bundle); one no-op covers every tracker"),
+        ("Lm13;", "p"):
+            ("Z", True, "Disable tracking", "Crashlytics isCollectionEnabled; the app force-enables collection"),
     },
     # Sparkle TV 2.4.0:
     #   `LibUtils` is the JNI wrapper; its method names are pinned by the native library and
@@ -391,6 +403,12 @@ REQUIRED_PARAMS = {
     "Trakt": {
         ("Lnak;", "e"): [
             ["Ltv/trakt/trakt/MainActivity;", "Ljava/lang/String;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"): [
+            ["Ljava/lang/String;", "Landroid/os/Bundle;"],
+        ],
+        ("Lm13;", "p"): [
+            [],
         ],
         ("Ltv/trakt/trakt/common/model/User;", "<init>"): [
             [
