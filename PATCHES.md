@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.14.0** (`main`) · **45 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.15.0-dev.1** (`dev`) · **46 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -134,10 +134,11 @@
 
 <img src="https://publicmetadata.co.uk/com.snorelab.app" width="48" height="48" alt="">
 
-**Supported versions:** `2.33.7.7953`
+**Supported versions:** `2.34.0.8791`
 
 | Patch | Details |
 |---|---|
+| **Disable tracking** | Stops AppsFlyer attribution and events, Google Analytics for Firebase, Crashlytics, Firebase Performance and Sessions, and Customer.io's analytics pipeline. Removes the advertising-ID and install-referrer permissions. Push notifications and sign-in keep working. |
 | **Enable Premium** | Enables app features locked behind the subscription paywall. |
 
 ---
