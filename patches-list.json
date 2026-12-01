@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.13.0-dev.2",
+  "version": "1.13.0-dev.3",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -426,6 +426,38 @@
               },
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable tracking",
+      "description": "Stops the app's Firebase Analytics event reporting and turns off Google Analytics, Crashlytics and Firebase Sessions collection. Removes the advertising-ID and Play installer-attribution permissions. Push notifications, Remote Config and the optional streaming-service connector keep working.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "tv.trakt.trakt",
+          "name": "Trakt",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#ED1C24",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.31.0",
+              "versionCodes": {
+                "ARM64_V8A": 456,
+                "ARMEABI_V7A": 456,
+                "X86_64": 456,
+                "X86": 456
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]

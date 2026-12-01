@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.13.0-dev.2** (`dev`) · **42 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.13.0-dev.3** (`dev`) · **43 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -173,6 +173,7 @@
 
 | Patch | Details |
 |---|---|
+| **Disable tracking** | Stops the app's Firebase Analytics event reporting and turns off Google Analytics, Crashlytics and Firebase Sessions collection. Removes the advertising-ID and Play installer-attribution permissions. Push notifications, Remote Config and the optional streaming-service connector keep working. |
 | **Fix sign-in** | Signs in through a regular browser tab so the OAuth callback can return to a re-signed build. If the browser offers to open Trakt, choose it. |
 | **Unlock VIP** | Reports the signed-in account as VIP to the app's own checks, unlocking the local VIP gates (the recap screens, the VIP badge and the other surfaces gated on that flag). Client side only: limits and perks the Trakt API enforces server-side still follow the real account tier. |
 

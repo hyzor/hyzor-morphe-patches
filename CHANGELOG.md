@@ -1,3 +1,9 @@
+## [1.13.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.2...v1.13.0-dev.3) (2026-12-01)
+
+### ✨ New Features
+
+* **trakt:** add disable tracking patch ([7d8205b](https://github.com/hyzor/hyzor-morphe-patches/commit/7d8205b6c3a971ce0ced32869c89140019c756e8))
+
 ## [1.13.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.1...v1.13.0-dev.2) (2026-12-01)
 
 ### 🚀 Updated App Support
