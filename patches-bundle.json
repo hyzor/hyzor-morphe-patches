@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-01T19:03:35",
-  "description": "## [1.13.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.1...v1.13.0-dev.2) (2026-12-01)\n\n### 🚀 Updated App Support\n\n* **trakt:** support 3.31.0 ([ee594a4](https://github.com/hyzor/hyzor-morphe-patches/commit/ee594a4dbba9a04ccdb228c3beecfda9266af7b1))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.13.0-dev.2/patches-1.13.0-dev.2.mpp",
+  "created_at": "2026-12-01T19:19:38",
+  "description": "## [1.13.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0-dev.2...v1.13.0-dev.3) (2026-12-01)\n\n### ✨ New Features\n\n* **trakt:** add disable tracking patch ([7d8205b](https://github.com/hyzor/hyzor-morphe-patches/commit/7d8205b6c3a971ce0ced32869c89140019c756e8))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.13.0-dev.3/patches-1.13.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.13.0-dev.2"
+  "version": "1.13.0-dev.3"
 }
