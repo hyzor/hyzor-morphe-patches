@@ -207,13 +207,13 @@ TARGETS = {
         ("Lpl/solidexplorer/SEApp;", "setAnalyticsEnabled"):
             ("V", True, "Disable telemetry", "analytics/Crashlytics switch forced off"),
     },
-    # nzb360 25.3:
+    # nzb360 25.4:
     #   NZB360LicenseHelper    the singleton that owns both licence states: the All Access
     #                          flag and the per-service status list. isUnlocked(Service, Z)
     #                          combines them, and the two isLocked overloads are its inverted
-    #                          delegating wrappers (147 call sites). The patch replaces all
+    #                          delegating wrappers (153 call sites). The patch replaces all
     #                          five boolean bodies, so the exact names are pinned here as the
-    #                          fast pre-check; they are not obfuscated in 25.3.
+    #                          fast pre-check; they are not obfuscated in 25.4.
     #   Contract$UIState       the upgrade-center view state; isSubscribed() picks the paywall
     #                          vs the "already subscribed" UI.
     #   UpgradeCenterKt        SubscriptionSection seeds the plan toggle with "Monthly".
@@ -223,7 +223,7 @@ TARGETS = {
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isUnlocked"):
             ("Z", True, "Unlock All Access", "the service gate (24 call sites)"),
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isLocked"):
-            ("Z", True, "Unlock All Access", "both inverted wrappers (147 call sites)"),
+            ("Z", True, "Unlock All Access", "both inverted wrappers (153 call sites)"),
         ("Lcom/kevinforeman/nzb360/upgradecenter/Contract$UIState;", "isSubscribed"):
             ("Z", True, "Unlock All Access", "upgrade-center subscribed state"),
         ("Lcom/kevinforeman/nzb360/upgradecenter/UpgradeCenterKt;", "SubscriptionSection"):
