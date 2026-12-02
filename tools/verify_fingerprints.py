@@ -361,6 +361,11 @@ TARGETS = {
         ("Lse/hedekonsult/utils/LibUtils;", "t"): ("Ljava/lang/String;", True, "Enable Plus", "shared-plan label"),
         ("Lse/hedekonsult/utils/LibUtils;", "p"): ("Ljava/lang/String;", True, "Enable Plus", "native string getter, blanked"),
         ("Lse/hedekonsult/utils/LibUtils;", "q"): ("Ljava/lang/String;", True, "Enable Plus", "native string getter, blanked"),
+        # Crashlytics' merged DataCollectionArbiter. The class is R8 output and moves between
+        # builds; the patch finds it through the "Crashlytics automatic data collection " log
+        # literal, so this one entry is only valid for the current target.
+        ("Li9/d0;", "a"):
+            ("Z", True, "Disable tracking", "Crashlytics collection gate, forced false"),
     },
 }
 
@@ -546,6 +551,7 @@ REQUIRED_PARAMS = {
             [["Landroid/content/Context;", "Ljava/lang/String;", "Ljava/lang/String;"]],
         ("Lse/hedekonsult/utils/LibUtils;", "p"): [["Landroid/content/Context;"]],
         ("Lse/hedekonsult/utils/LibUtils;", "q"): [["Landroid/content/Context;"]],
+        ("Li9/d0;", "a"): [[]],
     },
     "Trakt": {
         ("Lnak;", "e"): [
