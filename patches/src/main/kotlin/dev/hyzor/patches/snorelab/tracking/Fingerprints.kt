@@ -109,3 +109,42 @@ object CustomerIoDataPipelinesConfigFingerprint : Fingerprint(
     name = "<init>",
     parameters = listOf("L", "L", "I", "I", "Ljava/util/List;", "Z", "Z", "Z", "L"),
 )
+
+/**
+ * `und.<init>(…, Z permissionThirdPartyTracking, …)` — the user-data model behind
+ * *Settings → Profile → Privacy → Third Party Tracking*.
+ *
+ * Unlike the SDK flags, this is the app's own consent toggle: `und.o` is what the privacy row
+ * renders (`zl9`), what the audit payload reports to the backend (`bnd`:
+ * `"permissionThirdPartyTracking"`), and what the model copy keeps. It defaults to `true` in
+ * both constructors, so the UI showed "on" even with every SDK disabled.
+ *
+ * The class is located through its `toString()` literal `", permissionThirdPartyTracking="`,
+ * which is unique and cannot be renamed. Both constructor shapes are pinned: the 18-argument
+ * one (used by direct construction and by the generated `copy`) and the 19-argument masked
+ * synthetic generated for Kotlin default arguments.
+ */
+private val userDataClassFingerprint = Fingerprint(
+    name = "toString",
+    strings = listOf(", permissionThirdPartyTracking="),
+)
+
+object UserDataTrackingPreferenceFingerprint : Fingerprint(
+    classFingerprint = userDataClassFingerprint,
+    name = "<init>",
+    parameters = listOf(
+        "L", "L", "L", "L", "L", "L", "Z",
+        "L", "L", "L", "L",
+        "Z", "Z", "Z", "Z", "L", "Z", "Z",
+    ),
+)
+
+object UserDataTrackingPreferenceMaskedFingerprint : Fingerprint(
+    classFingerprint = userDataClassFingerprint,
+    name = "<init>",
+    parameters = listOf(
+        "I", "L", "L", "L", "L", "L", "L", "Z",
+        "L", "L", "L", "L",
+        "Z", "Z", "Z", "Z", "L", "Z", "Z",
+    ),
+)

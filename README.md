@@ -124,8 +124,9 @@ permissions. APK only.
 flag, fakes the expiry date and forces the merged `SnoreLabPremiumStatus` object — every
 premium surface reports Premium while the backend still sees the real account. *Disable
 tracking* stops AppsFlyer, Google Analytics for Firebase, Crashlytics, Performance/Sessions and
-Customer.io's analytics pipeline, and removes the advertising-ID and install-referrer
-permissions; push notifications keep working, AppsFlyer deep links do not. Recording needs the
+Customer.io's analytics pipeline, forces the in-app *Third Party Tracking* consent off, and
+removes the advertising-ID and install-referrer permissions; push notifications keep working,
+AppsFlyer deep links do not. Recording needs the
 microphone permission — grant it again after every reinstall. XAPK.
 
 [Port notes, verification and billing details →](docs/apps/snorelab.md)

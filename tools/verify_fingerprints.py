@@ -89,6 +89,8 @@ TARGETS = {
             ("V", True, "Disable tracking", "AppsFlyer event sink"),
         ("Lez2;", "<init>"):
             ("V", True, "Disable tracking", "Customer.io DataPipelines config toggles"),
+        ("Lund;", "<init>"):
+            ("V", True, "Disable tracking", "user-data model; Third Party Tracking forced off"),
     },
     # NYT Games 6.51.0:
     #   SubauthEntitlementClientImpl  the subauth bridge; class is not obfuscated but all of
@@ -401,6 +403,22 @@ REQUIRED_PARAMS = {
             ],
         ("Lez2;", "<init>"):
             [["L", "L", "I", "I", "Ljava/util/List;", "Z", "Z", "Z", "L"]],
+        # The user-data model has the 18-argument constructor (also used by the generated
+        # copy) and the 19-argument masked synthetic for default arguments; both default
+        # permissionThirdPartyTracking to true and both are patched.
+        ("Lund;", "<init>"):
+            [
+                [
+                    "L", "L", "L", "L", "L", "L", "Z",
+                    "L", "L", "L", "L",
+                    "Z", "Z", "Z", "Z", "L", "Z", "Z",
+                ],
+                [
+                    "I", "L", "L", "L", "L", "L", "L", "Z",
+                    "L", "L", "L", "L",
+                    "Z", "Z", "Z", "Z", "L", "Z", "Z",
+                ],
+            ],
         # The six premium/expiry booleans, then the (obfuscated) expiry date and order-id
         # reference types, then freeTrialAvailable. "L" pins any reference type.
         ("Lkub;", "<init>"):

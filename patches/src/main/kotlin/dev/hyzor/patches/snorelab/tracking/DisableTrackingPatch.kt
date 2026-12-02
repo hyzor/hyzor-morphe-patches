@@ -259,6 +259,21 @@ val disableTrackingPatch = patch(
         // identifier for the app to send.
         AppsFlyerUidFingerprint.method.returnEarlyNull()
 
+        // The app's own consent toggle defaults to true in both constructors, so force it off
+        // there. p15 of the 18-argument constructor is `permissionThirdPartyTracking`.
+        UserDataTrackingPreferenceFingerprint.method.addInstructions(0, "const/16 p15, 0x0")
+
+        // The masked synthetic constructor (`i` in p1) assigns `this.o = true` when its
+        // `permissionThirdPartyTracking` bit is clear, so set bit 14 (0x4000) and the value
+        // (p16) to false. `or-int/lit16` avoids needing a spare local register.
+        UserDataTrackingPreferenceMaskedFingerprint.method.addInstructions(
+            0,
+            """
+                or-int/lit16 p1, p1, 0x4000
+                const/16 p16, 0x0
+            """.trimIndent(),
+        )
+
         // p0 is `this`; p6…p8 are autoAddCustomerIODestination,
         // trackApplicationLifecycleEvents and autoTrackDeviceAttributes. `const/16` is used
         // because the constructor's parameters can sit above v15.
