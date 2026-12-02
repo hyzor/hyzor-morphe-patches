@@ -31,7 +31,8 @@ PrathxmOp/Prathxm-Patches (https://github.com/PrathxmOp/Prathxm-Patches), GPL-3.
 
 The Sleep as Android patches (patches/src/main/kotlin/dev/hyzor/patches/sleep) descend from
 Entree3k/Morning-Entree-Patches (https://github.com/Entree3k/Morning-Entree-Patches), GPLv3,
-with additional 20261016 support, fingerprint hooks and a cloud patch.
+with additional 20261125 support, fingerprint hooks, a cloud patch and a Disable tracking
+patch.
 
 The SnoreLab patch (patches/src/main/kotlin/dev/hyzor/patches/snorelab) is derived from
 hoo-dles/morphe-patches (https://github.com/hoo-dles/morphe-patches), GPLv3.

@@ -21,7 +21,7 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.14.0](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.14.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**45 patches** across **12 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.15.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.15.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**47 patches** across **12 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -32,8 +32,8 @@ is in [PATCHES.md](PATCHES.md).
 | 5 | <img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="24" height="24" align="absmiddle" alt=""> [**NYT Games**](PATCHES.md#nyt-games-comnytimescrossword) | 3 | `6.51.0` | [`com.nytimes.crossword`](https://play.google.com/store/apps/details?id=com.nytimes.crossword) |
 | 6 | <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="24" height="24" align="absmiddle" alt=""> [**nzb360**](PATCHES.md#nzb360-comkevinforemannzb360) | 2 | `25.4` | [`com.kevinforeman.nzb360`](https://play.google.com/store/apps/details?id=com.kevinforeman.nzb360) |
 | 7 | <img src="https://publicmetadata.co.uk/com.spocky.projengmenu" width="24" height="24" align="absmiddle" alt=""> [**Projectivy Launcher (Android TV)**](PATCHES.md#projectivy-launcher-android-tv-comspockyprojengmenu) | 2 | `4.74` | [`com.spocky.projengmenu`](https://play.google.com/store/apps/details?id=com.spocky.projengmenu) |
-| 8 | <img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="24" height="24" align="absmiddle" alt=""> [**Sleep as Android**](PATCHES.md#sleep-as-android-comurbandroidsleep) | 2 | `20261016` | [`com.urbandroid.sleep`](https://play.google.com/store/apps/details?id=com.urbandroid.sleep) |
-| 9 | <img src="https://publicmetadata.co.uk/com.snorelab.app" width="24" height="24" align="absmiddle" alt=""> [**SnoreLab**](PATCHES.md#snorelab-comsnorelabapp) | 1 | `2.33.7.7953` | [`com.snorelab.app`](https://play.google.com/store/apps/details?id=com.snorelab.app) |
+| 8 | <img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="24" height="24" align="absmiddle" alt=""> [**Sleep as Android**](PATCHES.md#sleep-as-android-comurbandroidsleep) | 3 | `20261125` | [`com.urbandroid.sleep`](https://play.google.com/store/apps/details?id=com.urbandroid.sleep) |
+| 9 | <img src="https://publicmetadata.co.uk/com.snorelab.app" width="24" height="24" align="absmiddle" alt=""> [**SnoreLab**](PATCHES.md#snorelab-comsnorelabapp) | 2 | `2.34.0.8791` | [`com.snorelab.app`](https://play.google.com/store/apps/details?id=com.snorelab.app) |
 | 10 | <img src="https://publicmetadata.co.uk/pl.solidexplorer2" width="24" height="24" align="absmiddle" alt=""> [**Solid Explorer**](PATCHES.md#solid-explorer-plsolidexplorer2) | 2 | `3.6.5` | [`pl.solidexplorer2`](https://play.google.com/store/apps/details?id=pl.solidexplorer2) |
 | 11 | <img src="https://publicmetadata.co.uk/se.hedekonsult.sparkle" width="24" height="24" align="absmiddle" alt=""> [**Sparkle TV (Android TV)**](PATCHES.md#sparkle-tv-android-tv-sehedekonsultsparkle) | 1 | `2.4.0` | [`se.hedekonsult.sparkle`](https://play.google.com/store/apps/details?id=se.hedekonsult.sparkle) |
 | 12 | <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="24" height="24" align="absmiddle" alt=""> [**Trakt**](PATCHES.md#trakt-tvtrakttrakt) | 3 | `3.31.0` | [`tv.trakt.trakt`](https://play.google.com/store/apps/details?id=tv.trakt.trakt) |
@@ -112,15 +112,22 @@ Installations/Crashlytics hosts. Ships as both the universal APK and the arm64 A
 
 Premium is decided on-device: the Play Billing signature check is rewritten and the two
 tamper flags cleared, so the paid `com.urbandroid.sleep.full.key` unlocker is neither needed
-nor compatible. APK only.
+nor compatible. A companion *Disable tracking* patch turns off Google Analytics for Firebase,
+pins the Facebook/Google ad opt-ins off and removes the advertising-ID and install-referrer
+permissions. APK only.
 
 [How the app decides you are premium →](docs/apps/sleep-as-android.md)
 
 ### SnoreLab
 
-Forces the local premium source (`up.h.q()`, `mp.d.p(...)`) so the billing merge always
-reports Premium; the backend still sees the real account. Recording needs the microphone
-permission — grant it again after every reinstall. XAPK.
+2.34.0 restructured the premium decision, so the patch now stores the `remotePremiumActive`
+flag, fakes the expiry date and forces the merged `SnoreLabPremiumStatus` object — every
+premium surface reports Premium while the backend still sees the real account. *Disable
+tracking* stops AppsFlyer, Google Analytics for Firebase, Crashlytics, Performance/Sessions and
+Customer.io's analytics pipeline, forces the in-app *Third Party Tracking* consent off, and
+removes the advertising-ID and install-referrer permissions; push notifications keep working,
+AppsFlyer deep links do not. Recording needs the
+microphone permission — grant it again after every reinstall. XAPK.
 
 [Port notes, verification and billing details →](docs/apps/snorelab.md)
 
@@ -211,8 +218,8 @@ attribution:
   [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 - **Sleep as Android:** descends from
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
-  (GPLv3). The 20261016 compatibility target, the two extra fingerprint hooks and the cloud
-  patch are new here.
+  (GPLv3). The 20261125 compatibility target, the two extra premium fingerprint hooks, the
+  cloud patch and the Disable tracking patch are new here.
 - **SnoreLab:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3).
 - **NYT Games:** port of

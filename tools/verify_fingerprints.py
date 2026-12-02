@@ -54,17 +54,43 @@ TARGETS = {
             ("Z", False, "Enable Cloud Premium", "cloud subscription flag"),
         ("Lcom/urbandroid/common/util/PreferencesUtils;", "isCloudPremiumStatusUnknown"):
             ("Z", False, "Enable Cloud Premium", "cloud state unresolved sentinel"),
+        ("Lcom/urbandroid/sleep/share/analytics/FirebaseAnalyticsManager;", "canEnableAnalyticsGlobally"):
+            ("Z", True, "Disable tracking", "app analytics gate; every event and the startup collection toggle"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setAnalyticsCollectionEnabled"):
+            ("V", True, "Disable tracking", "SDK collection switch; no-op keeps the manifest default off"),
     },
-    # SnoreLab 2.33.7.7953:
-    #   up.h.q()          remotePremiumActive getter (the class has three ()Z getters,
-    #                     so the patch pins the obfuscated method name too). Moved from
-    #                     vp.h in 2.33.5.7814; the fingerprint's string anchors do not care.
-    #   mp.d.p(Lg80/g;)   premium expiration-date check in the local premium source
+    # SnoreLab 2.34.0.8791:
+    #   kub.<init>(ZZZZZZL…;L…;Z)V
+    #                     SnoreLabPremiumStatus, the merged premium status the UI reads (303
+    #                     references, most of them field reads). 2.34.0 removed the
+    #                     `remotePremiumActive` getter the 2.33.x patch hooked (R8 inlined the
+    #                     delegated property) and the merged status object replaced the
+    #                     repository merge, so the patch now forces the constructor's flags.
+    #                     The obfuscated name moves (`kub` here); STRINGS below pins the real
+    #                     anchor, its `toString()` literal.
+    #   jnd.<init>/jnd.a()  UserDataSharedPreferences: the constructor now stores
+    #                     `remotePremiumActive=true` and the expiry getter returns a far-future
+    #                     date, because the `()Z` active-flag getter no longer exists.
+    #   AFa1tSDK.*        AppsFlyer's SDK implementation; every method is on the class that
+    #                     extends AppsFlyerLib, so the renamed impl class only affects this
+    #                     exact-name pre-check. `ez2` is Customer.io's DataPipelinesModuleConfig.
     "SnoreLab": {
-        ("Lup/h;", "q"):
-            ("Z", True, "Enable Premium", "remotePremiumActive getter"),
-        ("Lmp/d;", "p"):
-            ("Z", True, "Enable Premium", "premium expiry check"),
+        ("Lkub;", "<init>"):
+            ("V", True, "Enable Premium", "SnoreLabPremiumStatus constructor, premium flags"),
+        ("Ljnd;", "<init>"):
+            ("V", True, "Enable Premium", "UserDataSharedPreferences, stores remotePremiumActive"),
+        ("Ljnd;", "a"):
+            ("Lm87;", True, "Enable Premium", "remotePremiumExpirationDate getter, future date"),
+        ("Lcom/appsflyer/internal/AFa1tSDK;", "init"):
+            ("Lcom/appsflyer/AppsFlyerLib;", True, "Disable tracking", "AppsFlyer SDK start"),
+        ("Lcom/appsflyer/internal/AFa1tSDK;", "start"):
+            ("V", True, "Disable tracking", "AppsFlyer session start"),
+        ("Lcom/appsflyer/internal/AFa1tSDK;", "logEvent"):
+            ("V", True, "Disable tracking", "AppsFlyer event sink"),
+        ("Lez2;", "<init>"):
+            ("V", True, "Disable tracking", "Customer.io DataPipelines config toggles"),
+        ("Lund;", "<init>"):
+            ("V", True, "Disable tracking", "user-data model; Third Party Tracking forced off"),
     },
     # NYT Games 6.51.0:
     #   SubauthEntitlementClientImpl  the subauth bridge; class is not obfuscated but all of
@@ -341,6 +367,63 @@ TARGETS = {
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "Sleep as Android": {
+        ("Lcom/urbandroid/sleep/share/analytics/FirebaseAnalyticsManager;", "canEnableAnalyticsGlobally"):
+            [["Landroid/content/Context;"]],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setAnalyticsCollectionEnabled"):
+            [["Z"]],
+    },
+    "SnoreLab": {
+        # The premium-status constructor: six booleans, then the expiry date and order id
+        # reference types, then freeTrialAvailable.
+        ("Lkub;", "<init>"):
+            [["Z", "Z", "Z", "Z", "Z", "Z", "L", "L", "Z"]],
+        ("Ljnd;", "<init>"):
+            [["Landroid/content/SharedPreferences;", "L"]],
+        ("Ljnd;", "a"):
+            [[]],
+        # AppsFlyer: the listener typealias resolves to com.appsflyer.share in DEX.
+        ("Lcom/appsflyer/internal/AFa1tSDK;", "init"):
+            [[
+                "Ljava/lang/String;",
+                "Lcom/appsflyer/share/AppsFlyerConversionListener;",
+                "Landroid/content/Context;",
+            ]],
+        ("Lcom/appsflyer/internal/AFa1tSDK;", "start"):
+            [[], ["Lcom/appsflyer/share/attribution/AppsFlyerRequestListener;"]],
+        ("Lcom/appsflyer/internal/AFa1tSDK;", "logEvent"):
+            [
+                ["Landroid/content/Context;", "Ljava/lang/String;", "Ljava/util/Map;"],
+                [
+                    "Landroid/content/Context;",
+                    "Ljava/lang/String;",
+                    "Ljava/util/Map;",
+                    "Lcom/appsflyer/share/attribution/AppsFlyerRequestListener;",
+                ],
+            ],
+        ("Lez2;", "<init>"):
+            [["L", "L", "I", "I", "Ljava/util/List;", "Z", "Z", "Z", "L"]],
+        # The user-data model has the 18-argument constructor (also used by the generated
+        # copy) and the 19-argument masked synthetic for default arguments; both default
+        # permissionThirdPartyTracking to true and both are patched.
+        ("Lund;", "<init>"):
+            [
+                [
+                    "L", "L", "L", "L", "L", "L", "Z",
+                    "L", "L", "L", "L",
+                    "Z", "Z", "Z", "Z", "L", "Z", "Z",
+                ],
+                [
+                    "I", "L", "L", "L", "L", "L", "L", "Z",
+                    "L", "L", "L", "L",
+                    "Z", "Z", "Z", "Z", "L", "Z", "Z",
+                ],
+            ],
+        # The six premium/expiry booleans, then the (obfuscated) expiry date and order-id
+        # reference types, then freeTrialAvailable. "L" pins any reference type.
+        ("Lkub;", "<init>"):
+            [["Z", "Z", "Z", "Z", "Z", "Z", "L", "L", "Z"]],
+    },
     "NYT Games": {
         ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"): [[]],
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"): [[]],
@@ -511,6 +594,12 @@ REQUIRED_PARAMS = {
 # only anchor is a string literal: an obfuscated class or method name would not survive an update,
 # so the name tables above cannot check them.
 STRINGS = {
+    # SnoreLab 2.34.0.8791: the premium-status fingerprint finds the class through its
+    # `toString()` literal because the obfuscated class name changes with every build.
+    "SnoreLab": {
+        "SnoreLabPremiumStatus(subscriptionPremium=":
+            "Enable Premium: SnoreLabPremiumStatus class anchor",
+    },
     # Projectivy Launcher 4.74: the tracking fingerprints anchor only on these literals (the
     # obfuscated class and method names move with every build), so the string table is the
     # fast pre-check for them.

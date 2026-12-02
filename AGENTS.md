@@ -24,8 +24,8 @@ conventions the repository follows.
 
 | App | Package | Targets | Sources |
 |---|---|---|---|
-| Sleep as Android | `com.urbandroid.sleep` | `20261016` | `patches/.../sleep/` |
-| SnoreLab | `com.snorelab.app` | `2.33.7.7953` | `patches/.../snorelab/` |
+| Sleep as Android | `com.urbandroid.sleep` | `20261125` | `patches/.../sleep/` |
+| SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
 | NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.27` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.104.5` | `patches/.../duolingo/` |
@@ -151,7 +151,7 @@ migrate it before adding new work:
 
 | Software | Needed for | Notes |
 |---|---|---|
-| JDK 21+ | everything | CI uses Temurin 21, and 21 is the safe choice: on JDK 27 the `extensions/*` javac step fails in AGP's `JdkImageTransform`, because `jlink` refuses the Android `core-for-system-modules.jar` ("cannot find the build signature … likely from an earlier build"). Build with `JAVA_HOME=/usr/lib/jvm/java-21-temurin`. Gradle comes from the wrapper (9.8.2). |
+| JDK 21+ | everything | CI uses Temurin 21, and 21 is the safe choice: on JDK 27 the `extensions/*` javac step fails in AGP's `JdkImageTransform`, because `jlink` refuses the Android `core-for-system-modules.jar` ("cannot find the build signature … likely from an earlier build"). Build with `JAVA_HOME=/usr/lib/jvm/java-21-temurin`. Gradle comes from the wrapper (9.9.3). |
 | GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.6.0 from GitHub Packages. Public packages still need auth, and a `gh auth token` does **not** carry `read:packages` — use the `gpr.key` PAT. |
 | Android SDK | the `extensions/*` modules | The Android Gradle plugin needs a platform and build-tools. Point Gradle at it with `ANDROID_HOME` or `local.properties` (`sdk.dir=…`, gitignored). GitHub-hosted runners already have it. |
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
@@ -670,8 +670,8 @@ claim in the PR.
 
 | App | What to verify |
 |---|---|
-| Sleep as Android | Premium surfaces unlocked; no unknown-signature warning; Cloud Premium patch only when selected. |
-| SnoreLab | Grant microphone first (`adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`); start and stop a session; a premium-only soundscape plays without the purchase screen; Trends has no upgrade banner; Subscription page reports Premium. |
+| Sleep as Android | Premium surfaces unlocked; no unknown-signature warning; Cloud Premium patch only when selected. With *Disable tracking*: `logcat` shows `App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled` even after agreeing to the analytics consent, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
+| SnoreLab | Grant microphone first (`adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`); start and stop a session; Trends has no upgrade banner; *Settings → Profile → Your Subscription* reports “You're managing your snoring with SnoreLab Premium”; Playback Options accepts the premium-only **Full** night mode. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest`, `Event not sent since app measurement is disabled` and the Crashlytics “automatic data collection DISABLED by … manifest flag” line, has no AppsFlyer output, `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission, and Settings → Profile → Privacy shows **Third Party Tracking** off. |
 | NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled`, has no `AppsFlyer`/`Datadog` lines, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
 | Chess.com | Noam's Patches row appears; only selected patches are listed; ads gone; Arrows draws on the board; Stockfish analyses offline (after the patch-time download); optionally clone installs as `com.chess.noam` alongside the stock app. |
 | Duolingo | Fresh install + email login works; Super Dashboard and profile badge; debug options open; one launcher icon; RampUp timer only if the account has a challenge. |

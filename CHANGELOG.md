@@ -1,3 +1,25 @@
+## [1.15.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.15.0-dev.2...v1.15.0-dev.3) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **snorelab:** force the Third Party Tracking consent off ([6f5831c](https://github.com/hyzor/hyzor-morphe-patches/commit/6f5831c55a3211e44f2e9b9e0c66bdac2ec92fec))
+
+## [1.15.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.15.0-dev.1...v1.15.0-dev.2) (2026-12-01)
+
+### ✨ New Features
+
+* **sleep:** support 20261125 and add Disable tracking ([62ae408](https://github.com/hyzor/hyzor-morphe-patches/commit/62ae4080e8890ca2ceec27846e35c20b6d6e24c9))
+
+## [1.15.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.14.0...v1.15.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **snorelab:** disable tracking and telemetry ([1ab2d53](https://github.com/hyzor/hyzor-morphe-patches/commit/1ab2d53302c7bedacdfe3fc1a1f3135e6ee5ac2b))
+
+### 🚀 Updated App Support
+
+* **snorelab:** support 2.34.0.8791 ([0582cac](https://github.com/hyzor/hyzor-morphe-patches/commit/0582cac69271fd5e9c60dd97ae69a0609426b3d7))
+
 ## [1.14.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.13.0...v1.14.0) (2026-12-01)
 
 ### ✨ New Features
