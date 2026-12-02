@@ -24,6 +24,7 @@ import zipfile
 
 # App -> class descriptor prefix used to pick the target set below.
 MARKERS = {
+    "Calm": "Lcom/calm/android/",
     "Sleep as Android": "Lcom/urbandroid/sleep/",
     "SnoreLab": "Lcom/snorelab/",
     "NYT Games": "Lcom/nytimes/games/",
@@ -39,6 +40,33 @@ MARKERS = {
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
 TARGETS = {
+    # Calm 7.6.1:
+    #   Subscription.getValid()Z is the root entitlement flag. 6.102 also had
+    #   SubscriptionRefreshResponse, but 7.6.1 removed it and refreshSubscription() parses
+    #   the getMe user straight into Subscription.
+    #   UserRepository and ProgramRepository moved from com.calm.android.core.data.repositories
+    #   to com.calm.android.data.repository in 7.x.
+    #   The Home/Sleep/Discover "Special Offer" is a BannerPromo whose PackItem URL is
+    #   calm://upsell?context=special_offer; onBindView hides only that variant, leaving the
+    #   subscriber-only Bedtime Reminder BannerPromo visible.
+    "Calm": {
+        ("Lcom/calm/android/data/subscription/Subscription;", "getValid"):
+            ("Z", True, "Unlock Premium", "root entitlement flag; player, home tabs, upsell"),
+        ("Lcom/calm/android/data/repository/UserRepository;", "isSubscribed"):
+            ("Z", True, "Unlock Premium", "repository helper used by free-access and pack builders"),
+        ("Lcom/calm/android/data/repository/UserRepository;", "getHasValidSubscription"):
+            ("Z", True, "Unlock Premium", "second repository helper"),
+        ("Lcom/calm/android/data/repository/ProgramRepository;", "isGuideInFreeAccessLimit"):
+            ("Z", True, "Unlock Premium", "free-session gate"),
+        ("Lcom/calm/android/data/repository/ProgramRepository;", "isFreeAccessSessionLocked"):
+            ("Lio/reactivex/Single;", True, "Unlock Premium", "session lock; emits Single.just(false)"),
+        ("Lcom/calm/android/packs/viewholders/BannerPromoViewHolder;", "onBindView"):
+            ("V", True, "Unlock Premium", "hides upsell BannerPromo cards by their calm://upsell URL"),
+        ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"):
+            ("Z", True, "Unlock Premium", "server-set card lock flag"),
+        ("Lcom/calm/android/data/packs/ActionData;", "isLocked"):
+            ("Z", True, "Unlock Premium", "per-tap lock flag"),
+    },
     "Sleep as Android": {
         ("Lcom/urbandroid/sleep/TrialFilter;", "isTrial"):
             ("Z", True, "Enable Premium", "the paywall; 64 external call sites and isTrialExpired()"),
@@ -361,12 +389,33 @@ TARGETS = {
         ("Lse/hedekonsult/utils/LibUtils;", "t"): ("Ljava/lang/String;", True, "Enable Plus", "shared-plan label"),
         ("Lse/hedekonsult/utils/LibUtils;", "p"): ("Ljava/lang/String;", True, "Enable Plus", "native string getter, blanked"),
         ("Lse/hedekonsult/utils/LibUtils;", "q"): ("Ljava/lang/String;", True, "Enable Plus", "native string getter, blanked"),
+        # Crashlytics' merged DataCollectionArbiter. The class is R8 output and moves between
+        # builds; the patch finds it through the "Crashlytics automatic data collection " log
+        # literal, so this one entry is only valid for the current target.
+        ("Li9/d0;", "a"):
+            ("Z", True, "Disable tracking", "Crashlytics collection gate, forced false"),
     },
 }
 
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "Calm": {
+        ("Lcom/calm/android/data/subscription/Subscription;", "getValid"): [[]],
+        ("Lcom/calm/android/data/repository/UserRepository;", "isSubscribed"): [[]],
+        ("Lcom/calm/android/data/repository/UserRepository;", "getHasValidSubscription"): [[]],
+        ("Lcom/calm/android/data/repository/ProgramRepository;", "isGuideInFreeAccessLimit"): [
+            ["Lcom/calm/android/data/Guide;"],
+        ],
+        ("Lcom/calm/android/data/repository/ProgramRepository;", "isFreeAccessSessionLocked"): [
+            ["Ljava/lang/String;", "Z"],
+        ],
+        ("Lcom/calm/android/packs/viewholders/BannerPromoViewHolder;", "onBindView"): [
+            ["Lcom/calm/android/data/packs/PackCell;"],
+        ],
+        ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"): [[]],
+        ("Lcom/calm/android/data/packs/ActionData;", "isLocked"): [[]],
+    },
     "Sleep as Android": {
         ("Lcom/urbandroid/sleep/share/analytics/FirebaseAnalyticsManager;", "canEnableAnalyticsGlobally"):
             [["Landroid/content/Context;"]],
@@ -546,6 +595,7 @@ REQUIRED_PARAMS = {
             [["Landroid/content/Context;", "Ljava/lang/String;", "Ljava/lang/String;"]],
         ("Lse/hedekonsult/utils/LibUtils;", "p"): [["Landroid/content/Context;"]],
         ("Lse/hedekonsult/utils/LibUtils;", "q"): [["Landroid/content/Context;"]],
+        ("Li9/d0;", "a"): [[]],
     },
     "Trakt": {
         ("Lnak;", "e"): [
