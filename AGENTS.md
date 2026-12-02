@@ -8,7 +8,7 @@ conventions the repository follows.
 
 ## What this repository is
 
-- A **Morphe patch bundle** for twelve Android apps. It contains Kotlin patches that edit
+- A **Morphe patch bundle** for thirteen Android apps. It contains Kotlin patches that edit
   Dalvik bytecode and decoded resources, plus one Java extension that is merged into the
   patched app as extra classes.
 - **Not an app, and not a fork of the apps.** The build output is `patches/build/libs/patches-<version>.mpp`
@@ -24,6 +24,7 @@ conventions the repository follows.
 
 | App | Package | Targets | Sources |
 |---|---|---|---|
+| Calm | `com.calm.android` | `7.6.1` | `patches/.../calm/` |
 | Sleep as Android | `com.urbandroid.sleep` | `20261125` | `patches/.../sleep/` |
 | SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
 | NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
@@ -103,10 +104,11 @@ For example:
 .tmp/solid_explorer/3.6.5/screenshots/01-drawer.png
 ```
 
-The per-app folder names are `.tmp/chess_com/`, `.tmp/duolingo/`, `.tmp/foldersync/`,
-`.tmp/nova_launcher/`, `.tmp/nyt_games/`, `.tmp/nzb360/`, `.tmp/projectivy_launcher/`,
-`.tmp/sleep_as_android/`, `.tmp/snorelab/`, `.tmp/solid_explorer/`, `.tmp/sparkle_tv/` and
-`.tmp/trakt/`. Shared, non-versioned state goes in `.tmp/_shared/` (for the Morphe CLI,
+The per-app folder names are `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
+`.tmp/foldersync/`, `.tmp/nova_launcher/`, `.tmp/nyt_games/`, `.tmp/nzb360/`,
+`.tmp/projectivy_launcher/`, `.tmp/sleep_as_android/`, `.tmp/snorelab/`,
+`.tmp/solid_explorer/`, `.tmp/sparkle_tv/` and `.tmp/trakt/`. Shared, non-versioned state goes
+in `.tmp/_shared/` (for the Morphe CLI,
 `MORPHE_DATA_DIR="$PWD/.tmp/_shared/morphe-data"`). Do not drop files directly in `.tmp/`,
 at the top of an app folder, or in the repository root.
 
@@ -670,6 +672,7 @@ claim in the PR.
 
 | App | What to verify |
 |---|---|
+| Calm | Sign in with a free account; Home, Sleep and Discover have no “Special Offer”/“Unlock everything with Calm Premium” `BannerPromo` card, while the subscriber-only “Set a Bedtime Reminder” remains on Sleep; premium sleep stories/meditations and locked guide sessions play instead of opening the upsell; the player's free-access banner is gone. Daily Move video returns HTTP 401 from `content.calm.com` (server-side; cannot be patched locally). Purchase/restore is untouched (client-side patch only). |
 | Sleep as Android | Premium surfaces unlocked; no unknown-signature warning; Cloud Premium patch only when selected. With *Disable tracking*: `logcat` shows `App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled` even after agreeing to the analytics consent, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
 | SnoreLab | Grant microphone first (`adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`); start and stop a session; Trends has no upgrade banner; *Settings → Profile → Your Subscription* reports “You're managing your snoring with SnoreLab Premium”; Playback Options accepts the premium-only **Full** night mode. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest`, `Event not sent since app measurement is disabled` and the Crashlytics “automatic data collection DISABLED by … manifest flag” line, has no AppsFlyer output, `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission, and Settings → Profile → Privacy shows **Third Party Tracking** off. |
 | NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled`, has no `AppsFlyer`/`Datadog` lines, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
@@ -746,7 +749,7 @@ force-stop the app so the next test starts cold.
   `fix` → patch, `feat` → minor, `perf` → patch, `bump` → “Updated App Support”,
   `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
   (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
-- Scopes used here: `chesscom`, `duolingo`, `foldersync`, `nova`, `nytgames`, `nzb360`,
+- Scopes used here: `calm`, `chesscom`, `duolingo`, `foldersync`, `nova`, `nytgames`, `nzb360`,
   `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes

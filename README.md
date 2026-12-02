@@ -44,6 +44,16 @@ is in [PATCHES.md](PATCHES.md).
 How each patch set works, in a paragraph. The linked page is that app's handbook: the hook
 map, the port history, the known issues and the on-device verification record.
 
+### Calm
+
+Forces the `Subscription.valid` flag and both repository helpers, neutralises the free-session
+limit and the server-set content locks, and hides the Home/Sleep/Discover premium upsell cards
+while leaving the subscriber-only Bedtime Reminder. Server-side entitlements and CDN checks are
+unchanged, so some media (for example Daily Move) can still return HTTP 401. Targets the 7.6.1
+arm64 APKM.
+
+[Port notes, hook map and verification →](docs/apps/calm.md)
+
 ### Chess.com
 
 Twenty patches on the bundle's Java extension: the **Noam's Patches** row switches features
@@ -217,6 +227,10 @@ attribution:
 
 - **Template:** built from
   [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
+- **Calm:** port of the "Unlock Premium" patch in
+  [rushiforai/morphe-patches](https://github.com/rushiforai/morphe-patches) (GPLv3),
+  re-resolved for 7.6.1 (repositories moved to `data.repository`, the refresh DTO was removed
+  and the pack-cell factory signature changed).
 - **Sleep as Android:** descends from
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
   (GPLv3). The 20261125 compatibility target, the two extra premium fingerprint hooks, the
@@ -264,10 +278,10 @@ attribution:
   re-resolved for 2.4.0.
 
 Original patch code is © the upstream authors and contributors — ImNoammm, hoo-dles,
-rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel and their
+rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel, rushiforai and their
 contributors. New code in this repository is © hyzor.
 
-Not affiliated with Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
+Not affiliated with Calm, Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
 Launcher, TeslaCoil Software, Tacit Dynamics, Projectivy Launcher, Solid Explorer, nzb360,
 Trakt, Sparkle TV, the Morphe project, or the above authors.
 
