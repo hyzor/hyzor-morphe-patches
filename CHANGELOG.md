@@ -1,3 +1,9 @@
+## [1.16.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.0-dev.1...v1.16.0-dev.2) (2026-12-02)
+
+### ✨ New Features
+
+* **calm:** add Unlock Premium for Calm 7.6.1 ([ce78636](https://github.com/hyzor/hyzor-morphe-patches/commit/ce786362bb30cc238f9c5a8ce6c9952816e0d809))
+
 ## [1.16.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.15.0...v1.16.0-dev.1) (2026-12-02)
 
 ### ✨ New Features

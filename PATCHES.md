@@ -1,6 +1,18 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.16.0-dev.1** (`dev`) · **48 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.16.0-dev.2** (`dev`) · **49 patches** across **13 apps** · back to [README](README.md)
+
+---
+
+## Calm (com.calm.android)
+
+<img src="https://publicmetadata.co.uk/com.calm.android" width="48" height="48" alt="">
+
+**Supported versions:** `7.6.1`
+
+| Patch | Details |
+|---|---|
+| **Unlock Premium** | Unlocks Calm Premium: removes subscription gates, upsell banners, video session locks and content locks. Server-side entitlements and CDN checks are unchanged, so some media (for example Daily Move) can still return HTTP 401. |
 
 ---
 
