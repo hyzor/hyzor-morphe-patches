@@ -1,3 +1,9 @@
+## [1.15.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.15.0-dev.2...v1.15.0-dev.3) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **snorelab:** force the Third Party Tracking consent off ([6f5831c](https://github.com/hyzor/hyzor-morphe-patches/commit/6f5831c55a3211e44f2e9b9e0c66bdac2ec92fec))
+
 ## [1.15.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.15.0-dev.1...v1.15.0-dev.2) (2026-12-01)
 
 ### ✨ New Features
