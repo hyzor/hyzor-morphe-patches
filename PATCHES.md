@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.15.0** (`main`) · **47 patches** across **12 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.16.0-dev.1** (`dev`) · **48 patches** across **12 apps** · back to [README](README.md)
 
 ---
 
@@ -165,6 +165,7 @@
 
 | Patch | Details |
 |---|---|
+| **Disable tracking** | Stops Sparkle's Google Analytics for Firebase event reporting, keeps Crashlytics and Firebase Sessions collection off even when "Send diagnostic information" is enabled, and removes the advertising-ID and Play installer-attribution permissions. Playback, EPG, billing and the rest of the app keep working. |
 | **Enable Plus** | Unlocks the Plus subscription features, including DVR, timeshift, multiview, VOD (movies &amp; series), multi-source setup and channel/category editing. |
 
 ---

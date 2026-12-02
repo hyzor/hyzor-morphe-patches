@@ -1,3 +1,9 @@
+## [1.16.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.15.0...v1.16.0-dev.1) (2026-12-02)
+
+### ✨ New Features
+
+* **sparkle:** add Disable tracking patch ([388ef60](https://github.com/hyzor/hyzor-morphe-patches/commit/388ef605d74a9db3b178bc4e0c2b549a27a574f2))
+
 ## [1.15.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.14.0...v1.15.0) (2026-12-02)
 
 ### ✨ New Features
