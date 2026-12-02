@@ -52,6 +52,7 @@ method left — and `mp.d` became `utb` with the check inline in its suspend `d(
 | Disable tracking | `AFa1tSDK.logEvent(…, 3- and 4-arg)` | No-ops; the app's analytics facade (`nid.c`) forwards every event to AppsFlyer through these. |
 | Disable tracking | `AFa1tSDK.getAppsFlyerUID` | Returns `null`, so the app (`eq2`) has no AppsFlyer identifier to forward. |
 | Disable tracking | `ez2.<init>` (Customer.io `DataPipelinesModuleConfig`) | Clears `autoAddCustomerIODestination`, `trackApplicationLifecycleEvents` and `autoTrackDeviceAttributes`, so the bundled Segment data pipeline has nothing to send. |
+| Disable tracking | `und.<init>`, both shapes | Builds every user-data model with `permissionThirdPartyTracking = false`, so *Settings → Profile → Privacy → Third Party Tracking* reads off, the app's own consent payload reports the opt-out, and toggling it back on re-renders off. |
 
 Fingerprint anchors worth remembering:
 
@@ -93,6 +94,11 @@ Deliberate functional losses:
 - **Customer.io analytics stops, push keeps working.** The SDK has no single analytics switch;
   the three config toggles are what the app's (non-existent) explicit tracking would otherwise
   use.
+- **The app's own consent toggle is forced off.** *Profile → Privacy → Third Party Tracking* is
+  the `permissionThirdPartyTracking` field of the `und` user-data model, defaulting to `true` in
+  both constructors; disabling the SDKs did not change it. Forcing it false also makes the
+  audit payload the app sends to its backend report the opt-out. The other privacy rows
+  (`Personalized Content`, `Email Notifications`) are left alone.
 
 ## Known issues and limits
 
@@ -138,6 +144,9 @@ Runtime, Pixel 9 (Android 17, build `CP3A.261005.005`, API 37), clean install:
   firebase_crashlytics_collection_enabled manifest flag`.
 - `logcat` contains no AppsFlyer output at all (the SDK never initialises), and the app cold
   starts and navigates normally with the SDK short-circuited.
+- *Settings → Profile → Privacy* shows **Third Party Tracking** off while `Personalized
+  Content` stays on, and tapping the row leaves it off
+  (`screenshots/14-toggle-final.png`).
 
 Not exercised:
 
