@@ -387,6 +387,7 @@ and how each anchor was re-resolved:
 | Classic puzzle state / graph / point | `l0$a`, `p`, `q` | `n0$a`, `q`, `r` (the models shifted one letter) |
 | Puzzles hub state | `home/ui/i0` (13 params, path 4, user 5) | `home/ui/f0` (17 params, path 6, user 7), path `j0`, user `i0` |
 | Score containers | `(PuzzlePathResult, Rating, ApiException)` built in the scoring method | `base/e` built with the path result *wrapped* for the path API (`net/v1/path/a$a`), and the result `base/n` is generic, so its second parameter is erased to `Object` |
+| Puzzles menu button model | `(icon type, int, Function0)` | `(icon type, int, Function0, Z)`: the extension copies every parameter except the text and the click from a button the app built, instead of constructing a `g` from a fixed shape |
 
 Three lessons that cost time and are worth keeping:
 
@@ -404,6 +405,12 @@ Three lessons that cost time and are worth keeping:
   moved it into a suspend lambda) produced a patch that failed with "The puzzle scoring body
   was not found" while `dexdump` showed the `new-instance base/n` two instructions from the
   `"Scoring puzzle "` literal. Read the disassembly before restructuring a lookup.
+- **A reflection-built UI model fails silently.** The extension builds the *Solve Puzzles*
+  entry by reflection, and the 4.10.33 menu button has one parameter more than 4.10.27's. The
+  old three-parameter match found nothing, `buttons()` returned the list unchanged, and the
+  entry simply did not appear — no exception, no log line. When a hook builds an app model,
+  match on the *roles* (the int that is the text, the `Function0` that is the click), copy the
+  rest from an instance the app made, and check the surface on a device.
 
 ## Feature groups
 
@@ -483,6 +490,22 @@ On the device, as a guest (`com.chess`, clean install at the end of the round):
   Limits as toasts, No ads, No rating prompts, Time controls under a minute, Unlimited Game
   Review, Unlimited Play Coach, Unlock Premium content, Unlock all bots.
 
+Signed in (the operator's account on the same emulator), which is where the Puzzles hub looks
+different from the guest one:
+
+- The hub shows both entries: **Solve Puzzles** (the menu button the extension adds, with
+  chess.com's own puzzle icon) above **Puzzles from Lichess** (the big button). Tapping
+  *Solve Puzzles* opens chess.com's rated puzzle screen — coach commentary, the account's
+  puzzle rating and the puzzle's rating (2,224 / 1,318), no Lichess seeding in the log.
+  Tapping *Puzzles from Lichess* still starts a Lichess session (`cleared chess.com guest
+  puzzles (source=4)`, `storing 5 near 1306`, rating box at the Lichess rating).
+- The first round of this port shipped with the *Solve Puzzles* entry **missing**, for guests
+  and signed-in accounts alike: the menu's button model changed from `(icon, int, Function0)`
+  to `(icon, int, Function0, Z)` in 4.10.33, the extension built the entry from a
+  three-parameter constructor, and it silently returned no button. `button()` now copies every
+  parameter except the text and the click from a button the app itself built, so a shape
+  change in that model no longer drops the entry.
+
 Static-only in this round:
 
 - **Time controls under a minute**: the guest game-setup flow does not expose the custom
@@ -502,4 +525,6 @@ Static-only in this round:
   (`ChessBoardView`, `PieceView`, the two painters) and the bot game at least renders.
 
 Not exercised at all: the clone build (`com.chess.noam`) on 4.10.33, Lichess Game Review with a
-Lichess account, and a signed-in free account.
+Lichess account, and the signed-in sides of *Hide Premium-only content* and *No ads* — the
+signed-in account that was tested is the operator's, and its tier (so whether a sale banner,
+an Upgrade row or an ad slot would have shown unpatched) was not established.

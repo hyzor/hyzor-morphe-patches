@@ -446,16 +446,16 @@ public final class LichessPuzzles {
         return text == 0 ? solvePuzzles : text;
     }
 
-    /** The spot above the big button: Solve Puzzles, unless Next Lesson has it. */
-    public static Object secondary(int solvePuzzles, Object secondary, List<Object> buttons) {
-        if (secondary != null || !enabled()) return secondary;
+    /** The big button: chess.com's own, or a Solve Puzzles one when the app has none. */
+    public static Object secondary(int solvePuzzles, Object bigButton, List<Object> buttons) {
+        if (bigButton != null || !enabled()) return bigButton;
         return button(buttons.isEmpty() ? null : buttons.get(0), solvePuzzles);
     }
 
-    /** The menu's list: Solve Puzzles goes first when Next Lesson has the spot above the big button. */
-    public static List<Object> buttons(int solvePuzzles, Object secondary, List<Object> buttons) {
-        if (secondary == null || !enabled()) return buttons;
-        Object button = button(secondary, solvePuzzles);
+    /** The menu's buttons: Solve Puzzles first, next to the big button (Puzzles from Lichess). */
+    public static List<Object> buttons(int solvePuzzles, Object bigButton, List<Object> buttons) {
+        if (bigButton == null || !enabled()) return buttons;
+        Object button = button(bigButton, solvePuzzles);
         if (button == null) return buttons;
         List<Object> list = new ArrayList<>(buttons.size() + 1);
         list.add(button);
@@ -463,19 +463,62 @@ public final class LichessPuzzles {
         return list;
     }
 
-    /** A menu button (image, text, onClick) of the same class as one of chess.com's own. */
+    /**
+     * A menu button of chess.com's own model, built from {@code like} so that everything except
+     * the text and the click is what the app itself passes: 4.10.33 added a fourth parameter
+     * (an enabled flag) and the icon's type is obfuscated, so the fields are copied by type
+     * rather than by position.
+     */
     private static Object button(Object like, int text) {
         if (like == null || text == 0) return null;
-        try {
-            for (Constructor<?> constructor : like.getClass().getDeclaredConstructors()) {
-                Class<?>[] types = constructor.getParameterTypes();
-                if (types.length == 3 && types[1] == int.class && types[2] == Function0.class) {
-                    constructor.setAccessible(true);
-                    return constructor.newInstance(null, text, SOLVE);
-                }
+        for (Constructor<?> constructor : like.getClass().getDeclaredConstructors()) {
+            Class<?>[] types = constructor.getParameterTypes();
+            int label = -1;
+            int click = -1;
+            for (int i = 0; i < types.length; i++) {
+                if (types[i] == int.class) label = i;
+                else if (types[i] == Function0.class) click = i;
             }
-        } catch (Throwable ignored) {
+            if (label < 0 || click < 0) continue;
+            Object[] arguments = new Object[types.length];
+            boolean complete = true;
+            for (int i = 0; i < types.length && complete; i++) {
+                if (i == label) arguments[i] = text;
+                else if (i == click) arguments[i] = SOLVE;
+                else arguments[i] = copy(like, types[i]);
+                complete = arguments[i] != null || !types[i].isPrimitive();
+            }
+            if (!complete) continue;
+            try {
+                constructor.setAccessible(true);
+                return constructor.newInstance(arguments);
+            } catch (Throwable ignored) {
+                // Another constructor may fit this model; keep looking.
+            }
         }
+        return null;
+    }
+
+    /** The value of {@code like}'s field of this type, or a zero for a primitive it lacks. */
+    private static Object copy(Object like, Class<?> type) {
+        for (Field field : like.getClass().getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) || field.getType() != type) continue;
+            try {
+                field.setAccessible(true);
+                return field.get(like);
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        if (!type.isPrimitive()) return null;
+        if (type == boolean.class) return Boolean.FALSE;
+        if (type == int.class) return 0;
+        if (type == long.class) return 0L;
+        if (type == float.class) return 0f;
+        if (type == double.class) return 0d;
+        if (type == short.class) return (short) 0;
+        if (type == byte.class) return (byte) 0;
+        if (type == char.class) return (char) 0;
         return null;
     }
 
