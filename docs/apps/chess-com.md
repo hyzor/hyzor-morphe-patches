@@ -194,3 +194,12 @@ The settings screen groups the features as follows (names as shown in *Noam's Pa
 
 Two further patches are not feature toggles: **Noam's Patches settings** adds the screen
 itself, and **Clone Chess.com** changes the package name.
+
+## First-run onboarding
+
+Not recorded for `4.10.27`.
+
+FILL: walk a clean install and write down, in order, the first screen, each button or row
+tapped (sign-in can be skipped for the board/ads checks; note the exact "skip"/"not now" label
+if there is one), and the screen the flow ends on. Also note the cloned `com.chess.noam` build,
+which installs as a second app and needs its own first run.
