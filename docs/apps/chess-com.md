@@ -104,12 +104,20 @@ on the dark squares. `BoardColors` therefore hands the dark shade the chosen dar
 the light shade the chosen light colour. Reversed, every coordinate takes the colour of the
 square under it and disappears — the bug reported upstream as issue #28.
 
-The page also has a **Use the app's board theme** switch. While it is on the hook passes the
-background and both coordinate colours through unchanged, so the board chosen in *More →
-Theme → Board* applies — including the app's patterned themes, which this patch does not
-reproduce. Picking any preset or custom colour switches back to the patch's colours. That is
-how the app's theme menu and Board colors coexist: the feature stays installed, but it only
-overrides the board while one of its own colours is selected.
+One switch decides it: **Board colors** in *hyzor's Patches*. On, every hook replaces the board
+of the app itself; off, every hook passes the theme through unchanged, so the board picked in
+*More → Theme → Board* applies — including the app's patterned themes, which this patch does
+not reproduce. There used to be a second "Use the app's board theme" switch inside the feature
+page; it is gone, because a feature page that can undo its own feature leaves two places that
+answer the same yes/no, and the settings list already has the honest one. The app's own board
+choice is never touched by either state, so turning the feature off restores the board that was
+already selected there.
+
+The stock theme screen has no way of showing that its boards are replaced: while the feature is
+on, its previews draw our colours too, so tapping board after board changes nothing visible.
+`BoardColors.noticeStockThemes` is hooked into `ThemeSettingsActivity.onCreate` and toasts the
+explanation and the way back — once per app run, so repeat visits stay quiet — and only while
+the feature is on.
 
 ## Caveats
 
@@ -617,3 +625,34 @@ means uninstalling the installed build or wiping its data. Static only.
 
 `patches-list.json` and `PATCHES.md` still carry the old name in the tree: they are generated
 from the bundle by the release CI, which regenerates both on the next release.
+
+### Board colors: one switch
+
+2026-12-06, same emulator (API 36 `sdk_gphone64_x86_64`), Morphe CLI 2.6.3, project signing
+key (`07c15a63…`), bundle built from this tree, applied with `--exclusive -e "Board colors"
+--validate` on the same four-ABI APKM (the settings patch comes along as a dependency).
+
+The feature page lost its **Use the app's board theme** switch. `BoardColors.appTheme()` and
+`setAppTheme()` are gone with it, the page's preview and presets are always drawn, and the
+hooks read `enabled()` alone — so the patch-level toggle is the one place that decides between
+these colours and chess.com's own board.
+
+- Build clean, `checkAndroidApi` included; `--validate` resolved every fingerprint once,
+  `Changed 8 of 91398 classes to mutable`.
+- Emitted DEX, `ThemeSettingsActivity.onCreate` (the `More → Theme` screen): instruction 0 is
+  `invoke-static … BoardColors.noticeStockThemes()`, ahead of the app's own `setContent`.
+- On the device, feature **on**: the page shows the preview, the 20 presets and the custom
+  rows, no switch, and the caption ends "…turning Board colors off on the main page brings
+  them back". `More → Theme → Board` draws the patch's colours in its big preview while the
+  list still shows *Walnut* selected, and a two-line toast says "Board colors replaces these
+  boards. Switch it off in hyzor's Patches." — once per app run, so a second visit to the
+  screen in the same session is silent.
+- Feature **off** (switch on the settings list): the same screen draws the app's patterned
+  *Walnut* board, no toast, and the feature page says it is off and keeps the colours for when
+  it is switched back on.
+- `screenshots/02-board-colors-page.png`, `03-…-caption.png`, `09-theme-toast-on.png`,
+  `10-theme-second-visit.png`, `08-theme-off.png`, `11-page-on-caption.png`,
+  `12-page-off-caption.png`.
+
+Not exercised: a game board with the feature switched off after being on (the theme screen's
+own preview was the check, and the hooks are the same two methods that produced it).

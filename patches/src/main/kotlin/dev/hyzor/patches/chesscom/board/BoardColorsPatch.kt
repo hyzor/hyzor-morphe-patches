@@ -29,11 +29,24 @@ internal object DarkAndLightSquaresToStringFingerprint : Fingerprint(
     strings = listOf("DarkAndLightSquares(darkSquareColor="),
 )
 
+/**
+ * The app's own theme screen (More → Theme), where the boards this patch replaces are chosen.
+ * Its Compose screen cannot be told about the replacement, so the extension says it in a toast
+ * while the feature is on.
+ */
+internal object ThemeSettingsOnCreateFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/features/more/themes/settings/ThemeSettingsActivity;",
+    name = "onCreate",
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;"),
+)
+
 @Suppress("unused")
 val boardColorsPatch = patch(
     name = "Board colors",
     description = "Choose the board's square colours: your own, or one of chess.com's colour " +
-        "themes, on every board of the app. In hyzor's Patches → Board colors.",
+        "themes, on every board of the app. Switch it off to use the app's own boards (More → " +
+        "Theme → Board). In hyzor's Patches → Board colors.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
 
@@ -69,5 +82,14 @@ val boardColorsPatch = patch(
                 """,
             )
         }
+
+        // While the feature is on, the app's own theme screen draws these colours on every board
+        // it lists, so the extension says so when the screen opens.
+        val themeSettings = mutableClassDefBy(ThemeSettingsOnCreateFingerprint.originalClassDef)
+            .methods.single {
+                it.name == "onCreate" &&
+                    it.parameterTypes.map { type -> type.toString() } == listOf("Landroid/os/Bundle;")
+            }
+        themeSettings.addInstructions(0, "invoke-static { }, $BOARD_COLORS->noticeStockThemes()V")
     }
 }
