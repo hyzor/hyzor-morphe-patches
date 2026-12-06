@@ -21,12 +21,12 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.16.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.16.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**49 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.17.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.17.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**49 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | <img src="https://publicmetadata.co.uk/com.calm.android" width="24" height="24" align="absmiddle" alt=""> [**Calm**](PATCHES.md#calm-comcalmandroid) | 1 | `7.6.1` | [`com.calm.android`](https://play.google.com/store/apps/details?id=com.calm.android) |
-| 2 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 20 | `4.10.27-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
+| 2 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 20 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
 | 3 | <img src="https://publicmetadata.co.uk/com.duolingo" width="24" height="24" align="absmiddle" alt=""> [**Duolingo**](PATCHES.md#duolingo-comduolingo) | 4 | `6.104.5` | [`com.duolingo`](https://play.google.com/store/apps/details?id=com.duolingo) |
 | 4 | <img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="24" height="24" align="absmiddle" alt=""> [**FolderSync**](PATCHES.md#foldersync-dktacitandroidfoldersynclite) | 2 | `4.17.0` | [`dk.tacit.android.foldersync.lite`](https://play.google.com/store/apps/details?id=dk.tacit.android.foldersync.lite) |
 | 5 | <img src="https://publicmetadata.co.uk/com.teslacoilsw.launcher" width="24" height="24" align="absmiddle" alt=""> [**Nova Launcher**](PATCHES.md#nova-launcher-comteslacoilswlauncher) | 3 | `90500 (9.0.5)` | [`com.teslacoilsw.launcher`](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher) |
@@ -57,9 +57,10 @@ arm64 APKM.
 
 ### Chess.com
 
-Twenty patches on the bundle's Java extension: the **Noam's Patches** row switches features
-on and off, Stockfish downloads the official arm64 engine (~80 MB) while patching, and Clone
-installs alongside the stock app as `com.chess.noam`. Only the current target is supported.
+Twenty patches on the bundle's Java extension: the **hyzor's Patches** row switches features
+on and off, Stockfish downloads its engine while patching (arm64-v8a from upstream, x86_64
+built from the same source for emulators and Windows Subsystem for Android), and Clone
+installs alongside the stock app as `com.chess.hyzor`. Only the current target is supported.
 
 [Patch groups, caveats and credits →](docs/apps/chess-com.md)
 
@@ -242,7 +243,7 @@ attribution:
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3).
 - **Chess.com:** port of
   [Noam's Morphe Patches](https://github.com/ImNoammm/Noams-Morphe-Patches) (GPLv3); the
-  4.10.27 support is new here. The clone patch derives from
+  4.10.27 and 4.10.33 support is new here. The clone patch derives from
   [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0).
 - **Duolingo:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3), re-resolved

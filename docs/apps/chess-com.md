@@ -1,6 +1,6 @@
 # Chess.com
 
-Package `com.chess`, supported target `4.10.27-googleplay` (versionCode 280120). The patches
+Package `com.chess`, supported target `4.10.33-googleplay` (versionCode 280151). The patches
 are written for that build only: no older version's shapes are kept as fallbacks.
 Sources: [`patches/.../chesscom/`](../../patches/src/main/kotlin/dev/hyzor/patches/chesscom/) and
 [`extensions/chesscom/`](../../extensions/chesscom/).
@@ -15,10 +15,10 @@ The set is a port of [Noam's Morphe Patches](https://github.com/ImNoammm/Noams-M
 [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0); the
 file header keeps that attribution.
 
-## Noam's Patches settings
+## hyzor's Patches settings
 
-Applying **Noam's Patches settings** adds a row at the top of the More tab (titled
-*Noam's Patches · hyzor*). That screen is
+Applying **hyzor's Patches settings** adds a row at the top of the More tab (titled
+*hyzor's Patches*). That screen is
 part of the extension (`MorpheSettingsActivity`, registered in the manifest by a resource
 patch) and groups the options into *Board*, *Look*, *Games* and *Less clutter*. Settings are
 stored in the `morphe_chesscom` SharedPreferences file.
@@ -116,24 +116,24 @@ overrides the board while one of its own colours is selected.
 - **One target, no fallbacks.** The patches name the supported build's classes and methods
   directly; there is no older version's shape behind a lookup. A class or method that moves
   in a new build fails the patch instead of matching a stale shape.
-- **Stockfish analysis needs internet while patching.** The patch downloads the official
-  Stockfish 19 Android arm64 build (about 80 MB) from Stockfish's GitHub, verifies the
-  archive and engine SHA-256, and places it at `lib/arm64-v8a/libstockfish.so`. It is
-  arm64-only, and only runs on a device that supports it. The download is cached in the
-  system temp directory between runs.
-- **Patching Chess.com needs a lot of memory.** The APKM is 236 MB and its 36 modules are
-  merged before patching, and every class a patch makes mutable is compiled into a new DEX
-  file. Scanning the app through `mutableClassDefBy` once made all 87,519 classes mutable:
-  patching every default patch at once peaked at 4.7 GB and failed with a 1.5 GB heap (see
+- **Stockfish analysis needs internet while patching**, and an engine for the ABI the app
+  installs with — see [Stockfish analysis](#stockfish-analysis) for where each ABI's engine
+  comes from, the two options, and what a failed download means.
+- **Patching Chess.com needs a lot of memory.** The APKM is 256 MB and its 12 modules (four
+  ABIs, seven densities) are merged before patching, and every class a patch makes mutable is
+  compiled into a new DEX file. Scanning the app through `mutableClassDefBy` once made all
+  91,400 classes mutable: patching every default patch at once peaked at 4.7 GB and failed
+  with a 1.5 GB heap (see
   [issue #7](https://github.com/hyzor/hyzor-morphe-patches/issues/7)). The scans now read the
-  immutable classes and make only the ~70 hooked classes mutable, so the same set completes
-  with a 256 MB heap (about 2.2 GB peak without a heap limit, and 740 MB peak with a 256 MB
-  cap), most of which is the merge and loading the app's eight DEX files (78 MB of dex, 87k
+  immutable classes and make only the hooked classes mutable (75 of 91,400 on 4.10.33), so
+  the same set completes with a 256 MB heap (about 2.2 GB peak without a heap limit, and
+  740 MB peak with a 256 MB
+  cap), most of which is the merge and loading the app's eight DEX files (82 MB of dex, 91k
   classes). An arm64-only bundle is about half that input (the other three ABI splits are
   ~120 MB), so it is worth using on a small device. Morphe's *Strip libs* option
   (`--striplibs`) does not help here: it runs after the bundle is merged, so patching peaks at
   the same 2.4 GB, and only the output gets smaller (347 MB → 227 MB keeping `arm64-v8a`).
-- **Clone Chess.com changes the package name** to `com.chess.noam` and renames the app's
+- **Clone Chess.com changes the package name** to `com.chess.hyzor` and renames the app's
   own permissions and provider authorities so both installs can coexist. It is off by
   default; leaving it off keeps the normal `com.chess` package that updates in place.
 - **Lichess puzzles are local.** Puzzles are scored with Lichess's Glicko rating on the
@@ -143,10 +143,189 @@ overrides the board while one of its own colours is selected.
   tier check to the top tier, so every client-side gate opens; the chess.com backend still
   decides what the account may play or download.
 
+## Stockfish analysis
+
+The extension runs Stockfish as a child process, so the engine has to be inside the APK:
+Android extracts a native library from `lib/<abi>/` into the app's native library folder, and
+that is the only folder an app may run a program from. The patch writes
+`lib/<abi>/libstockfish.so` while it runs, one engine per ABI the app carries:
+
+| ABI | Where its engine comes from |
+|---|---|
+| `arm64-v8a` | upstream's `stockfish-android-arm64-universal.tar.gz` from the Stockfish 19 release |
+| `x86_64` | this project's `chess-engines` release asset, `stockfish-19-android-x86_64.tar.gz` |
+
+`Engines.kt` carries the SHA-256 of each archive and of the engine inside it, and both are
+checked before the APK is written; a verified copy is reused from the system temp directory
+between runs.
+
+### Why x86_64 has an engine of its own
+
+Upstream publishes Android builds for `arm64-v8a` and `armeabi-v7a` only, and the ARM one does
+not run on an x86_64 device. Both dead ends were measured on the API 36
+`sdk_gphone64_x86_64` emulator instead of assumed:
+
+- With a four-ABI build, Android sets `primaryCpuAbi=x86_64` and extracts only `lib/x86_64`, so
+  an arm64-only engine is not there at all:
+  `MorpheChessCom: Stockfish is not in /data/app/…/lib/x86_64: no engine was patched for this
+  device's ABI`. The feature then does nothing after its "could not start" toast.
+- Installing an arm64-only build so Android picks `arm64-v8a` and the ARM translator makes the
+  engine's process die at once: `ndk_translation_program_runner_binfmt_misc_arm64` is the
+  command line, the signal is `SIGSEGV` with `fault addr 0x0`. Translated ARM is not a way to
+  run Stockfish on x86_64.
+
+So the engine has to be a real x86_64 Android binary.
+
+"x86" in a report usually names the family, not the 32-bit ABI. Windows Subsystem for Android —
+including the [WSABuilds](https://github.com/MustardChef/WSABuilds) repacks — is an x86_64 guest
+on Intel/AMD PCs (its arm64 image is the Windows-on-ARM one), and the four-ABI APKM carries
+`split_config.x86_64.apk`, so a WSA install is `primaryCpuAbi=x86_64` and takes the engine below.
+The two ABIs do not substitute for each other: an `x86` app process is 32-bit, Android extracts
+its libraries from `lib/x86/`, and an ELF64 binary cannot be run there. A genuine 32-bit `x86`
+install (`lib/x86/` only) gets no engine and fails the patch with the ABI list; nothing here
+builds for it.
+
+This is the whole recipe for the asset:
+
+```bash
+NDK=$PWD/.tmp/_shared/ndk/android-ndk-r27c   # Stockfish's Makefile wants r27c or later
+cd stockfish/src                             # src/ from the sf_19 linux tarball
+PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH" \
+  make -j16 build ARCH=x86-64-sse41-popcnt COMP=ndk
+llvm-strip stockfish                          # 99,918,384 bytes
+mkdir -p pkg/stockfish && cp stockfish pkg/stockfish/stockfish-android-x86_64
+tar czf stockfish-19-android-x86_64.tar.gz -C pkg stockfish   # 79,526,878 bytes
+```
+
+- `ARCH=x86-64-sse41-popcnt` is the Android x86_64 ABI's own floor (SSE4.1 + POPCNT), so the
+  binary runs on every x86_64 Android device, emulator and Windows Subsystem for Android
+  included. The result is `ELF 64-bit … interpreter /system/bin/linker64, for Android 29,
+  built by NDK r27c`, needing only `libm.so`, `libdl.so` and `libc.so`, with the NNUE net
+  embedded like upstream's.
+- `ARCH=x86-64-universal`, which upstream uses for its Linux builds, does not cross-build with
+  the NDK: `universal/entry_x86.cpp` asks for `__builtin_cpu_supports("vaes")` and
+  `("avxvnni")`, which NDK r27c's clang rejects. A universal (multi-slice) build would pick an
+  AVX2 slice on hardware that has one; the ABI floor build is the faster thing to ship.
+- The asset lives under this repository's non-semver `chess-engines` release tag, outside the
+  release stream the semantic-release job publishes, so a rebuild replaces it there. Bump the
+  archive and engine SHA-256 in `Engines.kt` with any rebuild, and publish the new asset before
+  the bundle that points at it.
+- A release tag created that way becomes GitHub's *Latest* release and takes `releases/latest`
+  away from the newest bundle release. Move the flag back afterwards:
+  `gh api -X PATCH repos/<owner>/<repo>/releases/<newest bundle release id> -F make_latest=true`.
+
+### Options
+
+- **Engine build**: `Every native ABI in the app` (default) writes an engine for each supported
+  ABI the APK carries, so a four-ABI APKM works whichever build the device installs. `arm64-v8a`
+  or `x86_64` writes only that one, halving the download of a universal-APKM patch on a phone.
+- **Downloaded Stockfish archive**: an archive fetched by hand, used instead of the download. It
+  is matched by SHA-256, so it serves the ABI whose build it holds; anything else still
+  downloads. This is the way in when the patcher itself cannot make HTTPS work.
+
+32-bit ABIs (`armeabi-v7a`, `x86`) get no engine: a build that carries only those folders fails
+the patch with them named in the message, rather than installing a feature that cannot start.
+
+A download failure whose cause chain holds
+`InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty` is the
+patcher's own certificate store being empty, not a blocked network — see
+[A patcher with an empty certificate store](#a-patcher-with-an-empty-certificate-store). Anything
+else keeps the older advice about VPNs, DNS and ad blockers.
+
+### A patcher with an empty certificate store
+
+Morphe Manager on some ROMs patches with a JVM whose trust store holds no anchors, so no HTTPS
+connection can be authenticated at all and every download fails with
+`InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty`. It is not the
+network — reports come from a Samsung SM-A305F on Android 11, a Pixel 10 Pro XL on Android 17 and
+a WSA install — so turning DNS or a VPN off cannot fix it.
+[Noam's issue #47](https://github.com/ImNoammm/Noams-Morphe-Patches/issues/47) and
+[our #115](https://github.com/hyzor/hyzor-morphe-patches/issues/115) are this, and before 1.16.2
+the engine could never be fetched on such a device.
+
+`Engines.kt` now retries that one download without the certificate check and logs a warning saying
+so. That is sound because the payload is pinned: the archive and the engine inside it are compared
+with the SHA-256 in the table, and anything else aborts the patch, so an unauthenticated
+connection can only ever deliver the published bytes. The guard was checked by building with a
+deliberately wrong engine hash: `Stockfish 19 for x86_64 from the archive does not match its
+SHA-256 (6c57c1e5… instead of 0000…)`, patch failed.
+
+Reproduce the environment on a desktop by pointing the JVM at an empty key store:
+
+```bash
+keytool -genkeypair -alias dummy -keystore empty-trust.jks -storepass changeit -keypass changeit \
+  -dname CN=dummy -keyalg RSA -validity 1
+keytool -delete -alias dummy -keystore empty-trust.jks -storepass changeit   # 0 entries
+export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=$PWD/empty-trust.jks \
+  -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=JKS"
+```
+
+The exception only fires when that file exists and holds no certificates; a path that does not
+exist makes the JVM fall back to `cacerts` silently, which looks like a broken reproduction rather
+than a working one.
+
+### What the SHA-256 pin covers
+
+Relaxing the certificate check is only sound because of the pin, and the pin is worth stating
+precisely:
+
+- **A MITM cannot substitute the engine.** The archive and the engine inside it are compared with
+  the table's digests, so any other bytes abort the patch. A mangled archive is also refused before
+  it is unpacked: the reader parses before the digest is known, so it rejects a member over 128 MiB
+  or a file name over 4 KiB as malformed — the two places it allocates or writes. Both bounds were
+  exercised with hand-built tars (`… declares stockfish/stockfish-android-x86_64 as 524288000
+  bytes`, `… declares a 102400-byte file name`), not left as claims.
+- What a MITM can still do is block or slow the download, or see it: the archive is public, and a
+  failed fetch is a failed patch either way.
+- **It does not defend a compromised bundle.** The digests live in the bundle, which is the code
+  doing the patching: whoever can rewrite that table can also rewrite the patch and inject into the
+  app directly, so the pin adds nothing against a hostile release. The trust root is the bundle
+  artifact itself — a GitHub release, with `actions/attest-build-provenance` attesting the `.mpp` in
+  CI — and the pin is what ties the separately uploaded `chess-engines` asset to that attested
+  bundle: replacing the asset alone fails the comparison.
+- A cached engine is re-hashed on every run, so a poisoned copy under the system temp directory is
+  re-downloaded rather than used. The same matching applies to an archive handed over with the
+  *Downloaded Stockfish archive* option.
+
+Measured 2026-12-06 on the four-ABI APKM: the shipped `1.16.2-dev.1` bundle failed three times
+with the reported exception and `Failed: Stockfish analysis`; the same command against this change
+logged the warning once per engine and applied the patch, leaving cached engines that hash to the
+pinned `ffd8fc20…` (arm64-v8a) and `6c57c1e5…` (x86_64). Without the empty store nothing changes
+and no warning is logged.
+
+### Verified on x86_64
+
+2026-12-06, API 36 `sdk_gphone64_x86_64` emulator, Morphe Desktop 2.6.3, bundle
+`1.16.1-dev.1`: the four-ABI APKM patched with the default set plus *Stockfish analysis*
+(`--striplibs x86_64`) installed as `primaryCpuAbi=x86_64`; **More → Explorer** drew the
+patch's eval bar (`+0.3`) and its two engine arrows for e4 and d4, and `ps -A` listed
+`libstockfish.so` as the app's child process (298 MB RSS). That run took the engine from the
+published asset, with an empty temp cache: the patch fetched
+`…/releases/download/chess-engines/stockfish-19-android-x86_64.tar.gz`, and the same URL
+fetched by `curl` hashes to the pinned `629d0152…`. The same build with only the Stockfish
+patch applied started the engine as well, but drew nothing: the arrows and the bar live behind
+**Arrows in games**' board hooks.
+
+Re-checked on 4.10.33, 2026-12-06, API 36 `sdk_gphone64_x86_64`, Morphe Desktop 2.6.3, the
+default patch set: the aborted bot game's **Analysis** screen drew the eval bar (`+0.32`) and
+two engine lines (`+0.32`, `+0.29`) with their move lists, and `ps -A` listed
+`libstockfish.so` as the app's child process (298 MB RSS). The engine came from the pinned
+`…/chess-engines/stockfish-19-android-x86_64.tar.gz` asset, written into `lib/x86_64` at
+patch time.
+
+Not exercised on x86_64: arrows drawn by hand in a game, the Lichess/Game Review path with the
+engine, a signed-in account, and the `Engine build` option's `arm64-v8a` value (the x86_64
+value was used for the install above). The 32-bit-only error path was run against a copy of
+the merged APK with its 64-bit `lib/` folders removed: both messages (no engine for the app's
+ABIs, and the forced `x86_64` mismatch) came out as written.
+
 ## Lichess puzzles in the puzzle screen
 
-*Puzzles from Lichess* opens chess.com's `RatedPuzzlesGameActivity` in guest mode, and the
-session runs it as `PathPuzzlesMode.REGULAR` so the Classic layout and the rating stats load.
+*Puzzles from Lichess* opens chess.com's `RatedPuzzlesGameActivity` in guest mode. The
+extension does **not** rewrite the mode in the navigation extras: since 4.10.33 that value is
+mapped straight to `ProblemSource` (ordinal 2 = `RATED_GUEST`, the queue the extension seeds),
+so forcing `REGULAR` leaves the screen with no puzzle to show. The mode is only overridden in
+the *settings* state (`rated/s$m0`), which is what the rating stats and the in-game filter read.
 
 - Before the first batch is seeded, the extension empties chess.com's `RATED_GUEST` queue.
   The delete is a suspend DAO method, so the same table is cleared with
@@ -166,25 +345,102 @@ session runs it as `PathPuzzlesMode.REGULAR` so the Classic layout and the ratin
   inside the short Next hand-off window: the decision waits for the window to close instead of
   being skipped.
 
-Port-tested on 4.10.27 with a clone install (`com.chess.noam`, guest account): cold start
-without a crash, Noam's Patches lists every applied patch, the bottom bar honours a saved tab
-set after a restart, *Puzzles from Lichess* downloads the offline set and opens chess.com's
-Classic puzzle screen with the Lichess rating box and graph, and the Arrows chip appears in a
-bot game. Not exercised: a signed-in free account (so the sale banner and Upgrade row side of
-*Hide Premium-only content*), the custom time slider (the guest game-setup flow does not expose
-it), and Stockfish (not selected in the test build).
+Port-tested on 4.10.33 (guest account, `com.chess` in place): *Puzzles from Lichess* downloads
+the offline set, seeds chess.com's guest queue ("cleared chess.com guest puzzles (source=4)",
+"storing 5 near 1500"), and opens chess.com's Classic puzzle screen with the Lichess rating
+box, its graph axis and a wrong move scored locally (1500 → 1187, −313, coach "That loses a
+rook instantly."). The Puzzles tab's big button reads *Puzzles from Lichess* once the hub has
+been composed with the extension's state, and the extension's settings page shows
+"20,000 puzzles on this phone".
 
-The two oddities seen during the first ad-hoc session (a puzzle shown *Unrated* after a move,
-and the Puzzles big button falling back to *Solve Puzzles*) were checked with an A/B run:
-4.10.23 with the previous bundle and 4.10.27 with this one, same clone install and the same
-guest flow. Both builds behave identically — a wrong move stays on the puzzle and updates the
-Lichess rating (1183/−317 on 4.10.23, 1217/−283 on 4.10.27), *Next* opens the following puzzle
-with the rating box intact, and Back to the hub keeps *Puzzles from Lichess* in place. They
-look like transient states of that session, not version differences.
+Two oddities from earlier rounds are worth knowing when a session looks broken:
+
+- A puzzle screen opened immediately after a cold start can show chess.com's guest shell (no
+  coach, *Unrated*, a *Move* button) for the first second or two before the Classic layout
+  and the rating box replace it. Waiting, or leaving and reopening the tab, settles it.
+- The big button's label is read when the hub menu is built. If the app was cold-started and
+  the tab opened in the same instant, it can still read *Solve Puzzles*; the click is
+  intercepted either way, which is how the difference between "the label is stale" and "the
+  feature is off" is told apart on a device.
+
+The 4.10.27 record kept for comparison: same flow, a wrong move stayed on the puzzle and
+updated the Lichess rating (1183/−317 on 4.10.23, 1217/−283 on 4.10.27), *Next* opened the
+following puzzle with the rating box intact, and Back to the hub kept *Puzzles from Lichess*
+in place.
+
+## Port notes
+
+4.10.27 → 4.10.33 (versionCode 280120 → 280151) moved a lot of obfuscated names. What changed
+and how each anchor was re-resolved:
+
+| Anchor | 4.10.27 | 4.10.33 |
+|---|---|---|
+| `SessionStore` premium-tier getter | `K()` | `F()` (matched by return type, not the letter) |
+| Game Review repository entry | `a(config, side, coach, skills, depth, engine, Z)` | `b(..., Z, Z, Z)`: two more booleans, matched by the parameter types |
+| Time-control compose file | `gamesetup/compose/i` | `gamesetup/compose/f` (`i` is now a different composable) |
+| Home toolbar state | `shouldShowDiamond` | `shouldShowPaywallIcon` (the diamond became the paywall icon); the flag is found as the boolean before the `gopremium/icon/` parameter |
+| Home sale banner parameter | `com/chess/internal/paywall/a$b` | `com/chess/gopremium/banner/a$a` |
+| More's "Try Premium" banner | a composable (`com/chess/home/premium/c`) | a More list item printing `TryPremium`, filtered by `Premium.moreItems` with the Membership row |
+| Router navigation | `navigate(FragmentActivity, NavigationDirections)` | `f(FragmentActivity, navigationinterface/d)`: both kinds of directions go through one call |
+| Board theme / background | `viewlayers/ChessBoardTheme`, `DarkAndLightSquares` | `chessboard/v2/s` and `chessboard/v2/h$a` (both matched by their `toString`, so no code change) |
+| Puzzles path background | class in `features/path/ui` with `0xFF2B4E2B` | `features/path/ui/n2` (same scan) |
+| Puzzle events | `rated/t$l0` (settings), `t$q0` (stats) | `rated/s$m0`, `rated/s$r0` |
+| Stats event | `<init>` 3 params, stats at index 1 | `<init>` 4 params, stats at index 1 |
+| Classic puzzle state / graph / point | `l0$a`, `p`, `q` | `n0$a`, `q`, `r` (the models shifted one letter) |
+| Puzzles hub state | `home/ui/i0` (13 params, path 4, user 5) | `home/ui/f0` (17 params, path 6, user 7), path `j0`, user `i0` |
+| Score containers | `(PuzzlePathResult, Rating, ApiException)` built in the scoring method | `base/e` built with the path result *wrapped* for the path API (`net/v1/path/a$a`), and the result `base/n` is generic, so its second parameter is erased to `Object` |
+| Puzzles menu button model | `(icon type, int, Function0)` | `(icon type, int, Function0, Z)`: the extension copies every parameter except the text and the click from a button the app built, instead of constructing a `g` from a fixed shape |
+
+Five lessons that cost time and are worth keeping:
+
+- **A moved class is not a broken feature.** `ChessBoardTheme`, `DarkAndLightSquares`, the
+  palette and the path theme are all found by `toString` strings or wide literals, so they
+  survived the rename untouched; only the anchors that name a class or a method by letter
+  needed re-resolving.
+- **`PathPuzzlesGameExtras` decides the data source, not just the layout.** 4.10.33 reads
+  `PathPuzzlesMode` from the navigation extras and maps it to `ProblemSource` (ordinal 2 =
+  `RATED_GUEST`, i.e. the queue the extension seeds). Forcing `REGULAR` there — which looks
+  like the obvious way to get the Classic layout — switches the screen to the path/offline
+  source and leaves an empty board. The mode has to stay `GUEST`; the extension keeps the
+  score, the rating box and the graph, and the layout follows chess.com's own decision.
+- **The scoring body stayed in the scoring method.** A wrong first guess (that 4.10.33 had
+  moved it into a suspend lambda) produced a patch that failed with "The puzzle scoring body
+  was not found" while `dexdump` showed the `new-instance base/n` two instructions from the
+  `"Scoring puzzle "` literal. Read the disassembly before restructuring a lookup.
+- **A reflection-built UI model fails silently.** The extension builds the *Solve Puzzles*
+  entry by reflection, and the 4.10.33 menu button has one parameter more than 4.10.27's. The
+  old three-parameter match found nothing, `buttons()` returned the list unchanged, and the
+  entry simply did not appear — no exception, no log line. When a hook builds an app model,
+  match on the *roles* (the int that is the text, the `Function0` that is the click), copy the
+  rest from an instance the app made, and check the surface on a device.
+- **An obfuscated implementation is reached through its own lambda.** `PathProgressRepositoryImpl`'s
+  class name has been renamed since 4.10.27 and only its lambdas keep it, so the constant that
+  named the class never resolved; the shape scan behind it matched the first `features/path/data/`
+  class with three fields, which was a lambda, and the "don't refresh the hub's path" hook
+  patched that lambda instead (a different one in each build). Take the `this$0` field of a
+  lambda whose name still carries the original class name, and assert the class has the
+  methods the hook expects.
+
+### A smali insert can lose its own guard
+
+`if-ne`/`if-eq` are format 22t: four-bit register fields, `v0`–`v15`. A `p` register above
+`v15` in the frame cannot be encoded, and the smali assembler's response is a warning plus
+*nothing emitted*:
+
+```text
+[8,20] The maximum allowed register in this context is list of registers is v15
+```
+
+The statements around the dropped guard then run unconditionally. The time-control patch
+carried exactly that: `const/16 v11, 120` and `if-ne p2, v11, :min` before
+`TimeControls.sliderMin()`, where `p2` resolves to `v49`. Compare the output against the stock
+method before trusting a line like this — the patched `gamesetup/compose/f->i` held the dead
+`const/16` and the unconditional call, and the guard was gone. Never treat `[8,20]` as noise,
+and never write a guard whose skip path would leave the replaced value undefined.
 
 ## Feature groups
 
-The settings screen groups the features as follows (names as shown in *Noam's Patches*):
+The settings screen groups the features as follows (names as shown in *hyzor's Patches*):
 
 - **Board:** Arcade animations, Board colors, Arrows in games.
 - **Look:** AMOLED black, Accent color, Home screen, Bottom bar.
@@ -192,14 +448,172 @@ The settings screen groups the features as follows (names as shown in *Noam's Pa
   bots, Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
 - **Less clutter:** Limits as toasts, Hide Premium-only content, No ads, No rating prompts.
 
-Two further patches are not feature toggles: **Noam's Patches settings** adds the screen
+Two further patches are not feature toggles: **hyzor's Patches settings** adds the screen
 itself, and **Clone Chess.com** changes the package name.
 
 ## First-run onboarding
 
-Not recorded for `4.10.27`.
+Recorded 2026-12-06 on a clean `4.10.33-googleplay` install (API 36 x86_64 emulator, the
+default patch set, Stockfish included):
 
-FILL: walk a clean install and write down, in order, the first screen, each button or row
-tapped (sign-in can be skipped for the board/ads checks; note the exact "skip"/"not now" label
-if there is one), and the screen the flow ends on. Also note the cloned `com.chess.noam` build,
-which installs as a second app and needs its own first run.
+1. **Sign-in screen** — "Play. Learn. Have Fun!", Phone Number / Continue with Email / Continue
+   with Google, and **Play as Guest** in a pill at the bottom. Tap **Play as Guest**; there is
+   no other way past this screen.
+2. **"Allow Chess to send you notifications?"** — the dialog arrives in the same second as the
+   guest tap on 4.10.33; tap **Don't allow**. The guest session sometimes does not start on the
+   first tap and the sign-in screen returns: tap **Play as Guest** again.
+3. **Welcome card**, one page per applied feature group (the extension's own). Page 1 "Thanks for
+   patching!" → **Next**; page 2 "Game reviews" ("Local Stockfish depth" Fast / Standard / Deep /
+   Maximum, "Analyze with Lichess": Lichess's servers or Analysis board) → **Next**; page 3
+   "Lichess puzzles" (Download 20k / 50k / 100k / 500k / All puzzles, Delete puzzles, or
+   nothing) → **Done**. With a smaller patch set only page 1 is shown and its button reads
+   **Done**.
+4. The flow ends on **Home** with the bottom bar Home · Puzzles · Learn · Watch · More.
+
+No permission grant and no sign-in are needed for the patched surfaces: **More → Analysis**
+(New Analysis / Set Up Position / Paste PGN or FEN / Previous Analysis), **More → Explorer**, and
+the **hyzor's Patches** row at the top of More, which opens the extension's settings. The
+cloned `com.chess.hyzor` build installs as a second app and walks the same screens on its own
+first run.
+
+## Verification
+
+2026-12-06, `4.10.33-googleplay` (versionCode 280151), API 36 `sdk_gphone64_x86_64` emulator,
+Morphe Desktop 2.6.3, locally built bundle (`1.16.2-dev.2` tree, patcher 2.6.0), the project
+signing key (`07c15a63…`).
+
+Build and apply:
+
+- `./gradlew :patches:buildAndroid` — clean, `checkAndroidApi` included.
+- `morphe patch --validate --continue-on-error` on the four-ABI APKM: **19 of 19 patches
+  applied, 0 failed**. Every fingerprint resolved exactly once, which is what `--validate`
+  adds over a normal run.
+- `tools/verify_fingerprints.py` on the stock APKM: the 12 named anchors in `TARGETS` resolve
+  (the app was added to `MARKERS`/`TARGETS` with this port; the `custom`-predicate
+  fingerprints are still only covered by a `--validate` apply).
+- Output signer: `CN=Morphe`, SHA-256 `07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a`.
+
+On the device, as a guest (`com.chess`, clean install at the end of the round):
+
+- Cold start without a fatal exception; **Play as Guest** reaches Home with the bottom bar
+  Home · Puzzles · Learn · Watch · More.
+- **More** shows the **hyzor's Patches** row at the top, and no Membership row and no
+  *Try Premium* banner (the two things *Hide Premium-only content* filters out of the More
+  list). The settings screen lists every applied feature.
+- **AMOLED black** is on out of the box: the More screen and the dialogs are pure black.
+- **Puzzles → Puzzles from Lichess**: the settings page reports 20,000 puzzles on the phone;
+  the big button opens chess.com's Classic puzzle screen with the Lichess rating box (1500),
+  its graph axis (1540/1500/1460), the coach and Hint/Back/Forward; a wrong move is scored
+  locally (1500 → 1187, −313) with chess.com's own "Incorrect" commentary; the log carries
+  `MorpheChessCom: Lichess puzzles: cleared chess.com guest puzzles (source=4)` and
+  `storing 5 near 1500`, and no extension error.
+- **Arrows in games**: a bot game (`BotGameActivityV2`) shows the **Arrows / Clear** chip over
+  the board.
+- **Stockfish analysis**: the aborted bot game's **Analysis** screen drew `+0.32` on the bar
+  and two engine lines, with `libstockfish.so` running as the app's child process.
+- The rest of the default set applied and the screens it touches opened without a crash:
+  Board colors, Accent color, Arcade animations, Customize Home screen, Customize bottom bar,
+  Limits as toasts, No ads, No rating prompts, Time controls under a minute, Unlimited Game
+  Review, Unlimited Play Coach, Unlock Premium content, Unlock all bots.
+
+Signed in (the operator's account on the same emulator), which is where the Puzzles hub looks
+different from the guest one:
+
+- The hub shows both entries: **Solve Puzzles** (the menu button the extension adds, with
+  chess.com's own puzzle icon) above **Puzzles from Lichess** (the big button). Tapping
+  *Solve Puzzles* opens chess.com's rated puzzle screen — coach commentary, the account's
+  puzzle rating and the puzzle's rating (2,224 / 1,318), no Lichess seeding in the log.
+  Tapping *Puzzles from Lichess* still starts a Lichess session (`cleared chess.com guest
+  puzzles (source=4)`, `storing 5 near 1306`, rating box at the Lichess rating).
+- The first round of this port shipped with the *Solve Puzzles* entry **missing**, for guests
+  and signed-in accounts alike: the menu's button model changed from `(icon, int, Function0)`
+  to `(icon, int, Function0, Z)` in 4.10.33, the extension built the entry from a
+  three-parameter constructor, and it silently returned no button. `button()` now copies every
+  parameter except the text and the click from a button the app itself built, so a shape
+  change in that model no longer drops the entry.
+
+Static-only in this round:
+
+- **Time controls under a minute**: the guest game-setup flow does not expose the custom
+  slider, so the hooks were verified in the patched DEX instead (`minutesForPosition` at the
+  `Math.max` it replaces, `sliderMin` in place of the slider's minimum constant,
+  `sliderLabel` + `sliderPosition` in the minutes row, `compactLabel`). The floor is the
+  extension's minimum, applied to every build of the stepper: the method is the minutes
+  control, and an earlier revision's `if-ne p2, v11` guard never assembled at all — see
+  [A smali insert can lose its own guard](#a-smali-insert-can-lose-its-own-guard).
+- **Unlimited Game Review**: the chooser and the permission hooks are in the DEX; no finished
+  game is available on a guest account to open a review with.
+- **Unlock Premium content / Unlock all bots / No ads**: client-side gates are patched, and
+  the corresponding rows/bots render, but the effects that need a signed-in account or an ad
+  slot (sale banner, Upgrade row, member-only bot list, interstitial) were not exercised.
+- **Arcade animations** needs a move in a live game; the board hooks are in the DEX
+  (`ChessBoardView`, `PieceView`, the two painters) and the bot game at least renders.
+
+Not exercised at all: the clone build (`com.chess.hyzor`) on 4.10.33, Lichess Game Review with a
+Lichess account, and the signed-in sides of *Hide Premium-only content* and *No ads* — the
+signed-in account that was tested is the operator's, and its tier (so whether a sale banner,
+an Upgrade row or an ad slot would have shown unpatched) was not established.
+
+### Review round
+
+Rebuilt and re-applied after a review of the port; same emulator, same signed-in account, the
+project signing key.
+
+- `./gradlew :patches:buildAndroid` clean, `checkAndroidApi` included. `morphe patch
+  --validate` on the same APKM: **19 of 19 applied, 0 failed**, `Changed 75 of 91400 classes
+  to mutable`, and the `[8,20]` line is gone — the guard that produced it is gone with it.
+- **The path refresh is now actually suppressed.** `PATH_REPOSITORY` named a class that is not
+  in the DEX on either target, so the shape scan behind it hooked a suspend lambda instead (a
+  different one per build, see the port-note lesson). The repository is now reached through
+  its own lambda's `this$0`, and the output DEX shows `onPuzzleScreen` at offset 0 of `d()`
+  and `g()` in `com/chess/features/path/data/f` — the two no-argument suspend refreshes.
+- On the device: cold start, hub with **Solve Puzzles** and **Puzzles from Lichess**, a
+  Lichess session that seeds (`storing 5 near 1306`), a wrong move scored locally (1306 →
+  1177, coach **Incorrect**, `storing 1 near 1177`), Back to the hub with the level map and
+  the 2,224 rating unchanged. No fatal exception.
+- `tools/verify_fingerprints.py` compares the return type now as well as the parameters; it
+  passes on the stock APK of every app the bundle supports, and fails on the Chess.com
+  `SessionStore.F` anchor when the expected return type is wrong.
+
+Not re-exercised this round: everything the first round lists as static-only, and the
+signed-in *Solve Puzzles* and Stockfish paths.
+
+### Branding round: hyzor's Patches
+
+2026-12-06, same emulator (API 36 `sdk_gphone64_x86_64`), Morphe Desktop 2.6.3, project
+signing key (`07c15a63…`), bundle built from this tree (`patches-1.16.2-dev.3.mpp`).
+
+The in-app name went from *Noam's Patches* to **hyzor's Patches**; nothing else about the set
+changed. Renamed with it: the patch name **hyzor's Patches settings**, the `MoreMenuItemKey`
+enum constant (`HYZOR_PATCHES`), that key's label string (`hyzor_patches`), the clone package
+suffix (`com.chess.hyzor`) and the Local-Stockfish review worker's thread name
+(`hyzor-stockfish-review`). Kept on purpose: the `morphe_chesscom` SharedPreferences file, so
+existing toggles survive the update; the puzzle-download URL, which is the upstream project's
+release asset; and the upstream attribution in the file headers, `NOTICE` and README credits.
+
+- `./gradlew :patches:buildAndroid` clean, `checkAndroidApi` included. `morphe patch
+  --validate` on the four-ABI APKM with the default set: **19 of 19 applied, 0 failed**,
+  `Changed 75 of 91400 classes to mutable`. A second run adding `-e "Clone Chess.com"`:
+  **20 of 20**.
+- `adb install -r` over the previous build (same key, app data kept). **More** shows the
+  **hyzor's Patches** row at the top (`screenshots/33-branding-more.png`), and it opens the
+  settings screen titled **hyzor's Patches** (`screenshots/34-branding-settings.png`) with the
+  same four groups and every applied feature listed.
+- Emitted DEX (`classes10.dex` of the patched APK): the row title, the welcome copy
+  ("hyzor's Patches is ready. Everything it adds is in More → hyzor's Patches, …") and both
+  "More → hyzor's Patches" captions carry the new name. The only `Noam` literals left in the
+  APK are the upstream Lichess-puzzle release URL and chess.com's own
+  `bots_avatars/Noam-….png` bot asset.
+- Clone: the built manifest is `package="com.chess.hyzor"`, with the app's permissions
+  (`com.chess.hyzor.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), providers
+  (`com.chess.hyzor.fileprovider`, `…firebaseinitprovider`, `…IntercomFileProvider`) and
+  authorities renamed the same way.
+
+Not exercised this round: the welcome screens on the device — this install had already been
+through them, and resetting `welcome_shown` needs a fresh install or `pm clear` — so that copy
+is verified in the emitted DEX only; and the clone at runtime, because `adb install` of it
+returned `INSTALL_FAILED_INSUFFICIENT_STORAGE` with 1.4 GB free on `/data`, and making room
+means uninstalling the installed build or wiping its data. Static only.
+
+`patches-list.json` and `PATCHES.md` still carry the old name in the tree: they are generated
+from the bundle by the release CI, which regenerates both on the next release.

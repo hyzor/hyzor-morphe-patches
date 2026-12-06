@@ -52,13 +52,13 @@ import dev.hyzor.extension.chesscom.theme.Accent;
 import dev.hyzor.extension.chesscom.theme.Amoled;
 
 /**
- * The Noam's Patches screens, built in code in chess.com's dark settings style. Features with
+ * The hyzor's Patches screens, built in code in chess.com's dark settings style. Features with
  * options open their own page (Intent extra {@link #EXTRA_PAGE}).
  */
 public final class MorpheSettingsActivity extends Activity {
     public static final String EXTRA_PAGE = "morphe_page";
 
-    private static final String TITLE = "Noam's Patches · hyzor";
+    private static final String TITLE = "hyzor's Patches";
     private static final int TEXT = 0xFFFFFFFF;
     private static final int TEXT_SECONDARY = 0xFFB4B2B0;
     /** Features that take effect when the app starts. */
@@ -675,7 +675,7 @@ public final class MorpheSettingsActivity extends Activity {
                 // No icon to show.
             }
             list.addView(headline("Thanks for patching!"));
-            list.addView(lead("Noam's Patches is ready. Everything it adds is in More → Noam's Patches, "
+            list.addView(lead("hyzor's Patches is ready. Everything it adds is in More → hyzor's Patches, "
                 + "where each part can be turned on or off and set up."));
             if (steps.size() > 1) list.addView(lead("First, a couple of quick choices."));
         } else if (WELCOME_REVIEWS.equals(step)) {
@@ -691,14 +691,14 @@ public final class MorpheSettingsActivity extends Activity {
                     + "reviews show in chess.com's own screen."));
             }
             lichessMethodChoice();
-            list.addView(caption("You can change these any time in More → Noam's Patches → Game Review."));
+            list.addView(caption("You can change these any time in More → hyzor's Patches → Game Review."));
         } else {
             list.addView(headline("Lichess puzzles"));
             list.addView(lead("Puzzles from Lichess are solved offline in chess.com's own puzzle screen, with "
                 + "a rating worked out on this phone. Download some now? You can also skip this."));
             list.addView(header("Offline puzzles"));
             list.addView(offlinePuzzles(), cardParams());
-            list.addView(caption("You can download more or delete them any time in More → Noam's "
+            list.addView(caption("You can download more or delete them any time in More → hyzor's "
                 + "Patches → Lichess Puzzles."));
         }
         boolean last = welcomeStep == steps.size() - 1;
