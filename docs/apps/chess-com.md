@@ -262,6 +262,29 @@ The exception only fires when that file exists and holds no certificates; a path
 exist makes the JVM fall back to `cacerts` silently, which looks like a broken reproduction rather
 than a working one.
 
+### What the SHA-256 pin covers
+
+Relaxing the certificate check is only sound because of the pin, and the pin is worth stating
+precisely:
+
+- **A MITM cannot substitute the engine.** The archive and the engine inside it are compared with
+  the table's digests, so any other bytes abort the patch. A mangled archive is also refused before
+  it is unpacked: the reader parses before the digest is known, so it rejects a member over 128 MiB
+  or a file name over 4 KiB as malformed — the two places it allocates or writes. Both bounds were
+  exercised with hand-built tars (`… declares stockfish/stockfish-android-x86_64 as 524288000
+  bytes`, `… declares a 102400-byte file name`), not left as claims.
+- What a MITM can still do is block or slow the download, or see it: the archive is public, and a
+  failed fetch is a failed patch either way.
+- **It does not defend a compromised bundle.** The digests live in the bundle, which is the code
+  doing the patching: whoever can rewrite that table can also rewrite the patch and inject into the
+  app directly, so the pin adds nothing against a hostile release. The trust root is the bundle
+  artifact itself — a GitHub release, with `actions/attest-build-provenance` attesting the `.mpp` in
+  CI — and the pin is what ties the separately uploaded `chess-engines` asset to that attested
+  bundle: replacing the asset alone fails the comparison.
+- A cached engine is re-hashed on every run, so a poisoned copy under the system temp directory is
+  re-downloaded rather than used. The same matching applies to an archive handed over with the
+  *Downloaded Stockfish archive* option.
+
 Measured 2026-12-06 on the four-ABI APKM: the shipped `1.16.2-dev.1` bundle failed three times
 with the reported exception and `Failed: Stockfish analysis`; the same command against this change
 logged the warning once per engine and applied the patch, leaving cached engines that hash to the

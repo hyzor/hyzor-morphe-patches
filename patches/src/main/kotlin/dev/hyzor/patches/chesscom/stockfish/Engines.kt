@@ -309,7 +309,9 @@ internal object Engines {
 
     private fun drain(input: InputStream) {
         val buffer = ByteArray(BUFFER)
-        while (input.read(buffer) >= 0) Unit
+        while (input.read(buffer) >= 0) {
+            // Read to the end so the digest covers every byte; the bytes themselves are not used.
+        }
     }
 
     private fun sha256(file: File): String {
@@ -350,12 +352,17 @@ internal object Engines {
                 longName = null
                 when {
                     type == 'L' -> {
+                        // The archive is read before its SHA-256 is known, so the two places the
+                        // reader allocates or writes are bounded: a connection that cannot be
+                        // authenticated (see downloadOnce) must not be able to exhaust the patcher.
+                        if (size > MAX_LONG_NAME) malformed("a $size-byte file name")
                         val bytes = ByteArray(size.toInt())
                         if (!readFully(bytes)) return false
                         longName = String(bytes, Charsets.UTF_8).trimEnd('\u0000')
                         skip(padding(size))
                     }
                     (type == '0' || type == '\u0000') && entry == name -> {
+                        if (size > MAX_MEMBER) malformed("$name as $size bytes")
                         val member = Bounded(input, size)
                         write(member)
                         skip(member.left + padding(size))
@@ -366,6 +373,11 @@ internal object Engines {
             }
             return false
         }
+
+        private fun malformed(what: String): Nothing = throw PatchException(
+            "The Stockfish 19 archive is malformed: it declares $what. Patch again, and if it keeps " +
+                "happening, something between this device and GitHub is changing the download.",
+        )
 
         private fun name(): String {
             val name = text(0, 100)
@@ -433,6 +445,10 @@ internal object Engines {
 
         private companion object {
             const val BLOCK = 512
+
+            /** A tar name longer than this is not an entry; the engine itself is 100,695,968 bytes. */
+            const val MAX_LONG_NAME = 4 * 1024L
+            const val MAX_MEMBER = 128L * 1024 * 1024
         }
     }
 }
