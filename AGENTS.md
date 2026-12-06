@@ -811,6 +811,27 @@ force-stop the app so the next test starts cold.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
 
+**A release that failed after its tag was pushed.** The `Release` job has semantic-release push its
+notes ref *before* it publishes, so a rejected notes push —
+`! [remote rejected] refs/notes/semantic-release-v<version> … (failed)`, which arrives with no
+server-side reason, and did once on 2026-12-06 — leaves the version bump and the tag on `dev` but
+no GitHub release, no `.mpp` asset, no attestation and no `patches-bundle.json` commit. A plain
+re-run does not heal it: with that tag now reachable from the branch, the next run finds no
+release-worthy commits and skips. Drop the unpublished tag and re-run, which recomputes the same
+version from the same commits:
+
+```bash
+gh release view v1.16.2-dev.2                        # 404: nothing was ever published
+git rev-parse v1.16.2-dev.2                          # note the commit; it stays on the branch
+git push origin :refs/tags/v1.16.2-dev.2 && git tag -d v1.16.2-dev.2
+gh workflow run release.yml --ref dev
+```
+
+Then check that the release exists with its `.mpp`, that the `Attest` step succeeded, and that the
+`chore: Publish v<version> in patches-bundle.json` commit landed. Expect two
+`chore: Release v<version>` commits on `dev` afterwards: the re-run re-applies the files the first
+attempt had already committed. Leave them; don't force-push `dev` to tidy history.
+
 ## Things that bite
 
 - **Missing GitHub token:** the build fails while resolving `app.morphe.patches`, even
