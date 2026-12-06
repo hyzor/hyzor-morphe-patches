@@ -1,3 +1,9 @@
+## [1.17.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.2-dev.3...v1.17.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+
+* **chesscom:** rebrand the in-app patch set as hyzor's Patches ([c12a0e7](https://github.com/hyzor/hyzor-morphe-patches/commit/c12a0e7cdb753388aaefed425c19ff19e20e07d4))
+
 ## [1.16.2-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.2-dev.2...v1.16.2-dev.3) (2026-12-06)
 
 ### 🐛 Bug Fixes
