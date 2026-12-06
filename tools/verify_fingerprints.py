@@ -822,7 +822,9 @@ def signature_matches(signature, expected):
     """Whether a scanned signature matches an expected parameter list.
 
     Parameter types are compared with `startswith`, mirroring Morphe's prefix matching, so a
-    short entry such as "L" pins any reference type without pinning the obfuscated class.
+    short entry such as "L" pins any reference type without pinning the obfuscated class. The
+    return type is compared exactly, by the caller, because a fingerprint that names a method
+    by its return type has nothing else to go on.
     """
     _dexname, _ret, params = signature
     return len(params) == len(expected) and all(
@@ -855,8 +857,11 @@ def main(path):
                 (dexname, ret, list(params)) for (ret, params), dexname in entries.items()
             ]
             expected = REQUIRED_PARAMS.get(app, {}).get(key)
-            matches = expected is None or required_signatures_present(signatures, expected)
-            status = "OK  " if signatures and matches else ("MISS" if required else "skip")
+            same_return = [signature for signature in signatures if signature[1] == ret]
+            matches = bool(same_return) and (
+                expected is None or required_signatures_present(same_return, expected)
+            )
+            status = "OK  " if matches else ("MISS" if required else "skip")
             dexname = signatures[0][0] if signatures else "-"
             sig = "; ".join(
                 f"({''.join(params)}){fret}" for _dexname, fret, params in signatures
