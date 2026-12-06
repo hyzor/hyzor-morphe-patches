@@ -799,10 +799,12 @@ force-stop the app so the next test starts cold.
   README bundle index and `PATCHES.md`, commits them with `[skip ci]`, publishes the bundle
   and attests it, then commits `patches-bundle.json` in a second commit once the release
   asset exists (so the download URL it advertises is live), and backmerges `main` into `dev`.
-  Both git pushes go through `.github/scripts/git_push_retry.sh`, which retries a git-service
-  failure and treats a push whose ref landed as a success; the second push cannot abort the
-  job, so a metadata hiccup never costs the attestation — its own `Verify patches-bundle.json`
-  step fails the run afterwards instead.
+  The `patches-bundle.json` push goes through `.github/scripts/git_push_retry.sh`, which
+  retries a git-service failure and treats a push whose ref landed as a success, and it cannot
+  abort the job: a metadata hiccup never costs the attestation, because the run's own `Verify
+  patches-bundle.json` step fails afterwards instead. The release commit that
+  `@semantic-release/git` makes is a push of its own; if that one fails, nothing is published
+  yet and the tag/notes recovery below applies.
   `downloadUrlTemplate` uses `${host}`, which the pinned `@MorpheApp/changelog` substitutes
   (host support, `bd1d5aa`), so the domain follows the repository instead of being hard-coded.
   The release *path* is still GitHub's; on a move to GitLab, change it to
