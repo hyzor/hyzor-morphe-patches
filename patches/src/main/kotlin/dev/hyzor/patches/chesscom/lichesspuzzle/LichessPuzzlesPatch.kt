@@ -56,7 +56,6 @@ private const val PATH_STATS = "Lcom/chess/features/path/ui/t2;"
 private const val RATING_STATS = "Lcom/chess/features/puzzles/db/model/n;"
 private const val STATS_LOADED = "Lcom/chess/features/puzzles/rated/s\$r0;"
 private const val VIEW_MODEL = "Lcom/chess/features/puzzles/rated/RatedPuzzlesGameViewModel;"
-private const val PATH_REPOSITORY = "Lcom/chess/features/path/data/PathProgressRepositoryImpl;"
 private const val PUZZLE_SERVICE = "Lcom/chess/features/puzzles/api/h;"
 private const val HUB_STATE = "Lcom/chess/features/puzzles/home/ui/f0;"
 private const val HUB_PATH = "Lcom/chess/features/puzzles/home/ui/j0;"
@@ -304,20 +303,30 @@ val lichessPuzzlesPatch = patch(
                 ?.forEach { it.skipIf("session") }
         }
         // The Lichess screen must not refresh the hub's path; the hub does that on resume.
-        val pathRepository = mutableClassDefByOrNull(PATH_REPOSITORY) ?: mutableClassDefBy(
-            classDefByOrNull { classDef ->
-                classDef.type.startsWith("Lcom/chess/features/path/data/") &&
-                    classDef.fields.count() >= 3 &&
-                    classDef.methods.any { it.parameterTypes.size == 1 && it.returnType == "Ljava/lang/Object;" }
-            } ?: throw PatchException("The path repository was not found")
-        )
-        pathRepository.methods.filter {
+        // The implementation's own class name has been obfuscated since 4.10.27 — only its
+        // lambdas keep `PathProgressRepositoryImpl$...` — so the class to freeze is the one
+        // such a lambda closes over as `this$0`. A lambda's own `this$0` can point at another
+        // lambda of the same name, which is why the type has to lack the prefix as well.
+        val pathRepositoryType = classDefByOrNull { classDef ->
+            classDef.type.startsWith("Lcom/chess/features/path/data/PathProgressRepositoryImpl\$") &&
+                classDef.fields.any {
+                    it.name == "this\$0" && !it.type.contains("PathProgressRepositoryImpl\$")
+                }
+        }?.fields?.first { it.name == "this\$0" }?.type
+            ?: throw PatchException("The path repository was not found")
+        // One parameter is the Continuation: these are the no-argument suspend functions, and
+        // they are what refresh the hub while the screen is up.
+        val pathRefreshes = mutableClassDefBy(pathRepositoryType).methods.filter {
             it.parameterTypes.size == 1 && it.returnType == "Ljava/lang/Object;"
-        }.forEach { it.skipIf("onPuzzleScreen") }
+        }
+        if (pathRefreshes.isEmpty()) {
+            throw PatchException("The path repository has no suspend refresh: $pathRepositoryType")
+        }
+        pathRefreshes.forEach { it.skipIf("onPuzzleScreen") }
 
         // Keep the hub's map and XP on the pre-session values while Lichess closes: the guest
         // path and user data would otherwise jump the map to puzzle 1. The state carries
-        // (…, path, user, …) at positions 5 and 6.
+        // (…, path, user, …) at positions 6 and 7.
         fun hookHubState(
             stateType: String,
             pathType: String,

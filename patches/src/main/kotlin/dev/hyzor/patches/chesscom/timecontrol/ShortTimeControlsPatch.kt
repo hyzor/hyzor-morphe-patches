@@ -125,23 +125,22 @@ val shortTimeControlsPatch = patch(
             }
             if (toFloatMin < 0 || toFloatMax < 0) throw PatchException("The time slider bounds were not found")
             val minInt = getInstruction<TwoRegisterInstruction>(toFloatMin).registerB
-            val maxInt = getInstruction<TwoRegisterInstruction>(toFloatMax).registerB
             val minConst = indexOfLast(toFloatMin) {
                 it.opcode in CONSTANTS && (it as OneRegisterInstruction).registerA == minInt
             }
             if (minConst < 0) throw PatchException("The time slider minimum was not found")
-            // v11 is free until the slider call below.
-            val spare = 11
-            val target = getInstruction(toFloatMin)
-            replaceInstruction(minConst, "const/16 v$spare, 120")
-            addInstructionsWithLabels(
-                minConst + 1,
+            // The floor replaces the slider's minimum constant outright, with no guard: the
+            // `if-ne p2, vNN` this hook used to carry cannot assemble. if-ne is 22t (four-bit
+            // registers) and this method's p2 sits above v15, so smali prints
+            // "[8,20] ... v15" and emits nothing — and honouring the guard would have been
+            // wrong anyway, because the instruction it was meant to skip is the minimum.
+            removeInstructions(minConst, 1)
+            addInstructions(
+                minConst,
                 """
-                    if-ne p2, v$spare, :morphe_time_min
                     invoke-static { }, $TIME_CONTROLS->sliderMin()I
                     move-result v$minInt
                 """,
-                ExternalLabel("morphe_time_min", target),
             )
         }
 

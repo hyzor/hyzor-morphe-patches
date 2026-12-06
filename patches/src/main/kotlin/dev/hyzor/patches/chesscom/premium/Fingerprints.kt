@@ -31,7 +31,7 @@ internal object HomeToolbarStateToStringFingerprint : Fingerprint(
 )
 
 /**
- * SessionStore.K(): the account's PremiumStatus tier, read from the session's premium_status
+ * SessionStore.F(): the account's PremiumStatus tier, read from the session's premium_status
  * field. Every tier check in the app (c() = "has any premium tier", x() = isAtLeastGold, and
  * any screen that reads the tier directly) goes through this one default method, which
  * SharedPreferencesSessionStore does not override.

@@ -177,28 +177,32 @@ val hidePremiumPatch = patch(
         // requests, connection, shouldShowPaywallIcon, paywallIcon, ...)) and no sale banner in
         // its content. The flag sits just before the icon the toolbar draws from it, so the
         // icon's type finds the flag however many booleans precede it.
-        mutableClassDefBy(HomeToolbarStateToStringFingerprint.originalClassDef).methods
-            .filter { it.name == "<init>" }.maxByOrNull { it.parameterTypes.size }!!.apply {
-                val icon = parameterTypes.map { type -> type.toString() }
-                    .indexOfFirst { type -> type.startsWith("Lcom/chess/gopremium/icon/") }
-                val paywall = (icon - 1).takeIf { it >= 0 && parameterTypes[it].toString() == "Z" }
-                    ?: throw PatchException("Unexpected Home toolbar state: $parameterTypes")
-                addInstructions(
-                    0,
-                    """
-                        invoke-static/range { p${paywall + 1} .. p${paywall + 1} }, $PREMIUM->showDiamond(Z)Z
-                        move-result p${paywall + 1}
-                    """,
-                )
-            }
-        mutableClassDefBy(HomeContentToStringFingerprint.originalClassDef).methods
-            .filter { it.name == "<init>" }.maxByOrNull { it.parameterTypes.size }!!.apply {
-                // 4.10.33 replaced the paywall Offer parameter with the banner state model.
-                val banner = parameterTypes.map { type -> type.toString() }
-                    .indexOfFirst { type -> type.startsWith("Lcom/chess/gopremium/banner/") }
-                if (banner < 0) throw PatchException("The Home sale banner was not found")
-                nullOffer(0, "p${banner + 1}", parameterTypes[banner].toString())
-            }
+        val toolbarState = mutableClassDefBy(HomeToolbarStateToStringFingerprint.originalClassDef).methods
+            .filter { it.name == "<init>" }.maxByOrNull { it.parameterTypes.size }
+            ?: throw PatchException("The Home toolbar state has no constructor")
+        toolbarState.apply {
+            val icon = parameterTypes.map { type -> type.toString() }
+                .indexOfFirst { type -> type.startsWith("Lcom/chess/gopremium/icon/") }
+            val paywall = (icon - 1).takeIf { it >= 0 && parameterTypes[it].toString() == "Z" }
+                ?: throw PatchException("Unexpected Home toolbar state: $parameterTypes")
+            addInstructions(
+                0,
+                """
+                    invoke-static/range { p${paywall + 1} .. p${paywall + 1} }, $PREMIUM->showDiamond(Z)Z
+                    move-result p${paywall + 1}
+                """,
+            )
+        }
+        val contentState = mutableClassDefBy(HomeContentToStringFingerprint.originalClassDef).methods
+            .filter { it.name == "<init>" }.maxByOrNull { it.parameterTypes.size }
+            ?: throw PatchException("The Home content state has no constructor")
+        contentState.apply {
+            // 4.10.33 replaced the paywall Offer parameter with the banner state model.
+            val banner = parameterTypes.map { type -> type.toString() }
+                .indexOfFirst { type -> type.startsWith("Lcom/chess/gopremium/banner/") }
+            if (banner < 0) throw PatchException("The Home sale banner was not found")
+            nullOffer(0, "p${banner + 1}", parameterTypes[banner].toString())
+        }
 
         // More: no Membership row.
         mutableClassDefBy(MoreMenuStateToStringFingerprint.originalClassDef).methods.single {

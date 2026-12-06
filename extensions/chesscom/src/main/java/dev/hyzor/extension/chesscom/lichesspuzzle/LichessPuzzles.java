@@ -446,16 +446,19 @@ public final class LichessPuzzles {
         return text == 0 ? solvePuzzles : text;
     }
 
-    /** The big button: chess.com's own, or a Solve Puzzles one when the app has none. */
-    public static Object secondary(int solvePuzzles, Object bigButton, List<Object> buttons) {
-        if (bigButton != null || !enabled()) return bigButton;
+    /**
+     * The spot above the big button: Solve Puzzles, unless the app's own entry (Next Lesson)
+     * already has it. The big button itself is text, not this object.
+     */
+    public static Object secondary(int solvePuzzles, Object above, List<Object> buttons) {
+        if (above != null || !enabled()) return above;
         return button(buttons.isEmpty() ? null : buttons.get(0), solvePuzzles);
     }
 
-    /** The menu's buttons: Solve Puzzles first, next to the big button (Puzzles from Lichess). */
-    public static List<Object> buttons(int solvePuzzles, Object bigButton, List<Object> buttons) {
-        if (bigButton == null || !enabled()) return buttons;
-        Object button = button(bigButton, solvePuzzles);
+    /** The menu's buttons: Solve Puzzles goes first when the spot above the big button is taken. */
+    public static List<Object> buttons(int solvePuzzles, Object above, List<Object> buttons) {
+        if (above == null || !enabled()) return buttons;
+        Object button = button(above, solvePuzzles);
         if (button == null) return buttons;
         List<Object> list = new ArrayList<>(buttons.size() + 1);
         list.add(button);

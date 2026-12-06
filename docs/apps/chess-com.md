@@ -119,13 +119,15 @@ overrides the board while one of its own colours is selected.
 - **Stockfish analysis needs internet while patching**, and an engine for the ABI the app
   installs with — see [Stockfish analysis](#stockfish-analysis) for where each ABI's engine
   comes from, the two options, and what a failed download means.
-- **Patching Chess.com needs a lot of memory.** The APKM is 256 MB and its 36 modules are
-  merged before patching, and every class a patch makes mutable is compiled into a new DEX
-  file. Scanning the app through `mutableClassDefBy` once made all 91,400 classes mutable:
-  patching every default patch at once peaked at 4.7 GB and failed with a 1.5 GB heap (see
+- **Patching Chess.com needs a lot of memory.** The APKM is 256 MB and its 12 modules (four
+  ABIs, seven densities) are merged before patching, and every class a patch makes mutable is
+  compiled into a new DEX file. Scanning the app through `mutableClassDefBy` once made all
+  91,400 classes mutable: patching every default patch at once peaked at 4.7 GB and failed
+  with a 1.5 GB heap (see
   [issue #7](https://github.com/hyzor/hyzor-morphe-patches/issues/7)). The scans now read the
-  immutable classes and make only the hooked classes mutable (64 of 91,400 on 4.10.33), so the same set completes
-  with a 256 MB heap (about 2.2 GB peak without a heap limit, and 740 MB peak with a 256 MB
+  immutable classes and make only the hooked classes mutable (75 of 91,400 on 4.10.33), so
+  the same set completes with a 256 MB heap (about 2.2 GB peak without a heap limit, and
+  740 MB peak with a 256 MB
   cap), most of which is the merge and loading the app's eight DEX files (82 MB of dex, 91k
   classes). An arm64-only bundle is about half that input (the other three ABI splits are
   ~120 MB), so it is worth using on a small device. Morphe's *Strip libs* option
@@ -389,7 +391,7 @@ and how each anchor was re-resolved:
 | Score containers | `(PuzzlePathResult, Rating, ApiException)` built in the scoring method | `base/e` built with the path result *wrapped* for the path API (`net/v1/path/a$a`), and the result `base/n` is generic, so its second parameter is erased to `Object` |
 | Puzzles menu button model | `(icon type, int, Function0)` | `(icon type, int, Function0, Z)`: the extension copies every parameter except the text and the click from a button the app built, instead of constructing a `g` from a fixed shape |
 
-Three lessons that cost time and are worth keeping:
+Five lessons that cost time and are worth keeping:
 
 - **A moved class is not a broken feature.** `ChessBoardTheme`, `DarkAndLightSquares`, the
   palette and the path theme are all found by `toString` strings or wide literals, so they
@@ -411,6 +413,30 @@ Three lessons that cost time and are worth keeping:
   entry simply did not appear — no exception, no log line. When a hook builds an app model,
   match on the *roles* (the int that is the text, the `Function0` that is the click), copy the
   rest from an instance the app made, and check the surface on a device.
+- **An obfuscated implementation is reached through its own lambda.** `PathProgressRepositoryImpl`'s
+  class name has been renamed since 4.10.27 and only its lambdas keep it, so the constant that
+  named the class never resolved; the shape scan behind it matched the first `features/path/data/`
+  class with three fields, which was a lambda, and the "don't refresh the hub's path" hook
+  patched that lambda instead (a different one in each build). Take the `this$0` field of a
+  lambda whose name still carries the original class name, and assert the class has the
+  methods the hook expects.
+
+### A smali insert can lose its own guard
+
+`if-ne`/`if-eq` are format 22t: four-bit register fields, `v0`–`v15`. A `p` register above
+`v15` in the frame cannot be encoded, and the smali assembler's response is a warning plus
+*nothing emitted*:
+
+```text
+[8,20] The maximum allowed register in this context is list of registers is v15
+```
+
+The statements around the dropped guard then run unconditionally. The time-control patch
+carried exactly that: `const/16 v11, 120` and `if-ne p2, v11, :min` before
+`TimeControls.sliderMin()`, where `p2` resolves to `v49`. Compare the output against the stock
+method before trusting a line like this — the patched `gamesetup/compose/f->i` held the dead
+`const/16` and the unconditional call, and the guard was gone. Never treat `[8,20]` as noise,
+and never write a guard whose skip path would leave the replaced value undefined.
 
 ## Feature groups
 
@@ -509,13 +535,12 @@ different from the guest one:
 Static-only in this round:
 
 - **Time controls under a minute**: the guest game-setup flow does not expose the custom
-  slider, so the four hooks were verified in the patched DEX instead
-  (`minutesForPosition` at the `Math.max` it replaces, `sliderMin`, `sliderLabel` +
-  `sliderPosition` in the minutes row, `compactLabel`), all with legal registers. The apply
-  logs a `[8,20] The maximum allowed register in this context is list of registers is v15`
-  line while assembling this patch; the four call sites in the output DEX are intact and
-  assemble with `v4`–`v11`, so the line is noise from the assembler, not a dropped
-  instruction.
+  slider, so the hooks were verified in the patched DEX instead (`minutesForPosition` at the
+  `Math.max` it replaces, `sliderMin` in place of the slider's minimum constant,
+  `sliderLabel` + `sliderPosition` in the minutes row, `compactLabel`). The floor is the
+  extension's minimum, applied to every build of the stepper: the method is the minutes
+  control, and an earlier revision's `if-ne p2, v11` guard never assembled at all — see
+  [A smali insert can lose its own guard](#a-smali-insert-can-lose-its-own-guard).
 - **Unlimited Game Review**: the chooser and the permission hooks are in the DEX; no finished
   game is available on a guest account to open a review with.
 - **Unlock Premium content / Unlock all bots / No ads**: client-side gates are patched, and
@@ -528,3 +553,27 @@ Not exercised at all: the clone build (`com.chess.noam`) on 4.10.33, Lichess Gam
 Lichess account, and the signed-in sides of *Hide Premium-only content* and *No ads* — the
 signed-in account that was tested is the operator's, and its tier (so whether a sale banner,
 an Upgrade row or an ad slot would have shown unpatched) was not established.
+
+### Review round
+
+Rebuilt and re-applied after a review of the port; same emulator, same signed-in account, the
+project signing key.
+
+- `./gradlew :patches:buildAndroid` clean, `checkAndroidApi` included. `morphe patch
+  --validate` on the same APKM: **19 of 19 applied, 0 failed**, `Changed 75 of 91400 classes
+  to mutable`, and the `[8,20]` line is gone — the guard that produced it is gone with it.
+- **The path refresh is now actually suppressed.** `PATH_REPOSITORY` named a class that is not
+  in the DEX on either target, so the shape scan behind it hooked a suspend lambda instead (a
+  different one per build, see the port-note lesson). The repository is now reached through
+  its own lambda's `this$0`, and the output DEX shows `onPuzzleScreen` at offset 0 of `d()`
+  and `g()` in `com/chess/features/path/data/f` — the two no-argument suspend refreshes.
+- On the device: cold start, hub with **Solve Puzzles** and **Puzzles from Lichess**, a
+  Lichess session that seeds (`storing 5 near 1306`), a wrong move scored locally (1306 →
+  1177, coach **Incorrect**, `storing 1 near 1177`), Back to the hub with the level map and
+  the 2,224 rating unchanged. No fatal exception.
+- `tools/verify_fingerprints.py` compares the return type now as well as the parameters; it
+  passes on the stock APK of every app the bundle supports, and fails on the Chess.com
+  `SessionStore.F` anchor when the expected return type is wrong.
+
+Not re-exercised this round: everything the first round lists as static-only, and the
+signed-in *Solve Puzzles* and Stockfish paths.
