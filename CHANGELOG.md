@@ -1,3 +1,10 @@
+## [1.18.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.17.0...v1.18.0) (2026-12-06)
+
+### ✨ New Features
+
+* **chesscom:** disable the stock board tiles while Board colors is on ([88660d8](https://github.com/hyzor/hyzor-morphe-patches/commit/88660d8c03c7e698ced418f76ea57e579fb1daa2))
+* **chesscom:** one switch for Board colors ([cefe346](https://github.com/hyzor/hyzor-morphe-patches/commit/cefe34695df741569c034b5ac3693a9f2974f7bb))
+
 ## [1.18.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.17.0...v1.18.0-dev.1) (2026-12-06)
 
 ### ✨ New Features
