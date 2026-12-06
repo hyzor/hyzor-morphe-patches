@@ -28,6 +28,11 @@ whose payload is not installed: stock 3.6.6 lists all eight, the patched build f
 "Enable Pro" alone reproduces it. The public BholeyKaBhakt patch set has the same regression.
 Re-derive the icon-pack and billing behaviour before adding 3.6.6.
 
+The evidence for that comparison is `.tmp/solid_explorer/3.6.6/`: the stock APKM plus six
+screenshots (patched and stock icon-set lists side by side). That directory is a decision
+record, not a retained target, so it sits outside the three-directory retention cap in
+`AGENTS.md` — it is the only place the regression is documented frame by frame.
+
 ## How the app decides you are Pro
 
 Solid Explorer keeps the license decision in one immutable record,

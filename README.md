@@ -250,7 +250,7 @@ attribution:
 - **Nova Launcher:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) and
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (both GPLv3),
-  re-resolved for 9.0.2. The privacy patches are ported back from
+  re-resolved for 9.0.5. The privacy patches are ported back from
   [springfurst/morphe-patches](https://github.com/springfurst/morphe-patches) (GPLv3), whose
   Enable Prime patch derives from this repository.
 - **FolderSync:** port of

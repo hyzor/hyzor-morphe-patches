@@ -61,7 +61,7 @@ PATCHES.md                            generated patch catalog — do not edit
 docs/apps/                            per-app handbooks: architecture, decisions, issues,
                                       verification, port notes
 .tmp/<app>/<version>/                 working dir for one app version (gitignored)
-.tmp/_shared/                         shared caches: Morphe data, Gradle, jadx (gitignored)
+.tmp/_shared/                         shared state: Morphe CLI data, tooling (gitignored)
 ```
 
 `.tmp/` is the working directory for everything temporary: stock APKs, APKMs and XAPKs,
@@ -80,9 +80,9 @@ in one directory, and never put a new version's files in the previous version's 
       in/            stock APK/APKM/XAPK, original filename
       out/           patched APK(s), apply log, result JSON
       decompiled/    jadx/apktool output
-      harness/       scripts, pulled files, dumps, one-off tooling
+      harness/       scripts, pulled evidence, notes, one-off tooling
       screenshots/   verification captures (01-…, 02-…)
-  _shared/           non-versioned caches: morphe-data/, gradle/, jadx/, tooling/
+  _shared/           non-versioned state: morphe-data/, tooling/
 ```
 
 Create it with:
