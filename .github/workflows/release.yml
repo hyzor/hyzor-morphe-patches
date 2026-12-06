@@ -49,6 +49,25 @@ jobs:
           subject-name: 'Hyzor Patches ${{ steps.release.outputs.new_release_git_tag }}'
           subject-path: patches/build/libs/patches-*.mpp
 
+      # The second commit — patches-bundle.json — is pushed from semantic-release's success
+      # command (see .releaserc), where a failure used to abort the job after the release was
+      # already public and skip the attestation above. It is allowed to fail there; this step
+      # is what makes a missing patches-bundle.json red, and it names the repair.
+      - name: Verify patches-bundle.json
+        if: steps.release.outputs.new_release_published == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.new_release_version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git fetch --quiet origin "${BRANCH}"
+          published="$(git show "FETCH_HEAD:patches-bundle.json" 2>/dev/null | jq -r '.version // "none"')"
+          if [ "$published" = "$VERSION" ]; then
+            echo "patches-bundle.json on ${BRANCH} is ${VERSION}"
+            exit 0
+          fi
+          echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${VERSION}'; run the Repair release workflow for v${VERSION}"
+          exit 1
+
       # Always verify compilation when semantic-release did not publish a release.
       # This covers non-main/dev branches, chore commits, docs commits, etc.
       - name: Verify project compiles

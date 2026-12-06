@@ -1,0 +1,104 @@
+name: Repair release
+
+# Finishes a release that was published but not completed: attests the asset when the run died
+# before the Attest step, and publishes patches-bundle.json when the metadata push did not
+# reach the branch. Safe to run on a release that is already whole — it attests only a digest
+# with no attestation and commits only a file that differs.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v1.16.2-dev.3'
+        required: true
+      branch:
+        description: 'Branch that carries patches-bundle.json'
+        required: false
+        default: dev
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  repair:
+    name: Repair
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The scripts come from the ref this was dispatched on, which may not be the branch the
+      # bundle JSON is published to; keep them out of the working tree before switching.
+      - name: Stage the scripts
+        run: cp -r .github/scripts "$RUNNER_TEMP/scripts"
+
+      - name: Download the release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.mpp' --dir dist
+          ls -l dist
+
+      - name: Check for an attestation
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          count="$(ls dist/*.mpp | wc -l)"
+          if [ "$count" -ne 1 ]; then
+            echo "::error::expected one .mpp asset on ${TAG}, found ${count}"
+            exit 1
+          fi
+          digest="$(sha256sum dist/*.mpp | cut -d' ' -f1)"
+          echo "digest=${digest}" >> "$GITHUB_ENV"
+          if curl -fsS -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/attestations/sha256:${digest}" > /dev/null; then
+            echo "already attested: sha256:${digest}"
+            echo "needs_attestation=false" >> "$GITHUB_ENV"
+          else
+            echo "no attestation for sha256:${digest}"
+            echo "needs_attestation=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Attest
+        if: env.needs_attestation == 'true'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: 'Hyzor Patches ${{ inputs.tag }}'
+          subject-path: 'dist/patches-*.mpp'
+
+      - name: Publish patches-bundle.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          version="${TAG#v}"
+          git config user.name "semantic-release-bot"
+          git config user.email "semantic-release-bot@martynus.net"
+          git switch -c "repair-${version}" "origin/${BRANCH}"
+          if ! jq -e --arg version "$version" '.version == $version' patches-bundle.json > /dev/null 2>&1; then
+            # The branch does not carry this release yet: rebuild the file from the release,
+            # in the shape @MorpheApp/changelog writes.
+            gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" > release.json
+            jq --arg version "$version" '{
+              created_at: (.created_at | sub("Z$"; "")),
+              description: (.body // ""),
+              download_url: ([.assets[] | select(.name | endswith(".mpp")) | .browser_download_url] | first),
+              signature_download_url: "",
+              version: $version
+            }' release.json > patches-bundle.json
+            rm release.json
+          fi
+          bash "$RUNNER_TEMP/scripts/publish_bundle_json.sh" "$BRANCH" "$version"
+          git fetch --quiet origin "${BRANCH}"
+          published="$(git show "FETCH_HEAD:patches-bundle.json" | jq -r '.version // "none"')"
+          if [ "$published" != "$version" ]; then
+            echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${version}'"
+            exit 1
+          fi
+          echo "patches-bundle.json on ${BRANCH} is ${version}"
