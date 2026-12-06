@@ -867,6 +867,32 @@ digest="$(gh api repos/hyzor/hyzor-morphe-patches/releases/tags/v1.16.2-dev.3 \
 gh api "repos/hyzor/hyzor-morphe-patches/attestations/${digest}" --jq '.attestations | length'
 ```
 
+**A release that failed before anything was published.** A third shape: the job dies in
+`verifyConditions` of `gradle-semantic-release-plugin` — the first Gradle invocation — with
+
+```
+Plugin [id: 'app.morphe.patches', version: '2.1.2'] was not found in any of the following sources:
+  … GitHubPackages(https://maven.pkg.github.com/MorpheApp/registry)
+```
+
+meaning the settings-level plugin resolution from MorpheApp's registry was refused or unavailable,
+so semantic-release never got as far as the version. Nothing was published: no tag, no release, no
+asset, no metadata commit. Do not drop a tag or reach for the repair lane; re-run the failed job,
+which recomputes the same version from the same commits:
+
+```bash
+gh run rerun <run-id> --failed
+```
+
+The run id keeps its number and turns green. Reproduced on 2026-12-06 with `v1.18.0-dev.1`: the
+same workflow, token and commit resolved the registry fine ten minutes earlier and again on the
+re-run (16 s to fail at 21:07 UTC against ~46 s of dependency resolution when it works), and the
+workflow has no repository secrets — that read uses the runner's automatic `GITHUB_TOKEN`, so a
+`read:packages` failure here is the registry, not a missing credential. Only if a re-run fails the
+same way is it credentials: check that `GITHUB_ACTOR` is set for the step, because Gradle drops
+both halves of a half-empty credential pair and goes unauthenticated (the registry answers 401
+without a token and 302 with one).
+
 ## Things that bite
 
 - **Missing GitHub token:** the build fails while resolving `app.morphe.patches`, even
