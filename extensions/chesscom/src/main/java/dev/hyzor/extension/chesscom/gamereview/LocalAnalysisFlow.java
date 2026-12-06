@@ -2,7 +2,7 @@
  * Copyright 2026 PrathxmOp
  * https://github.com/PrathxmOp/Prathxm-Patches
  *
- * Ported into Noam's chess.com patches (GPL-3.0).
+ * Ported into hyzor's chess.com patches (GPL-3.0).
  */
 
 package dev.hyzor.extension.chesscom.gamereview;
@@ -56,7 +56,7 @@ final class LocalAnalysisFlow {
                             // collect(collector, continuation) is a suspend function: run the
                             // review on a worker thread, suspend the caller and resume it when
                             // the review has finished (see FlowBridge).
-                            return FlowBridge.collect(types, args[0], args[1], "noam-stockfish-review",
+                            return FlowBridge.collect(types, args[0], args[1], "hyzor-stockfish-review",
                                 emitter -> runCollect(types, pgn, emitter));
                         }
                         if (method.getName().equals("toString")) {
@@ -106,7 +106,7 @@ final class LocalAnalysisFlow {
 
         if (Utils.context() == null) return;
 
-        // How hard to look: the depth picked on the welcome screens or in Noam's Patches.
+        // How hard to look: the depth picked on the welcome screens or in hyzor's Patches.
         String depth = GameReview.reviewDepth();
         long searchNodes = nodesFor(depth);
         GameReview.Mode reviewer = GameReview.mode();

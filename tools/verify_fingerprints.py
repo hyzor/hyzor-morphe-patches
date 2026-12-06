@@ -403,7 +403,7 @@ TARGETS = {
     #   Names that R8 has mangled are the current target's, not stable across builds.
     "Chess.com": {
         ("Lcom/chess/MainApplication;", "onCreate"):
-            ("V", True, "Noam's Patches settings", "extension hook: Application context and lifecycle"),
+            ("V", True, "hyzor's Patches settings", "extension hook: Application context and lifecycle"),
         ("Lcom/chess/net/v1/users/SessionStore;", "F"):
             ("Lcom/chess/entities/PremiumStatus;", True, "Unlock Premium content",
              "account tier getter; every tier check reads it"),
