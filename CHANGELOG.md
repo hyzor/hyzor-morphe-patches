@@ -1,3 +1,9 @@
+## [1.16.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.0...v1.16.1) (2026-12-06)
+
+### 🚀 Updated App Support
+
+* **nova:** support 9.0.5 ([93ebc91](https://github.com/hyzor/hyzor-morphe-patches/commit/93ebc9128dfe8ff6fcf25bc9b64d71e2c5880c6f))
+
 ## [1.16.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.0...v1.16.1-dev.1) (2026-12-06)
 
 ### 🚀 Updated App Support
