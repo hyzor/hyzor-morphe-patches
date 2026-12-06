@@ -1,3 +1,14 @@
+## [1.16.2-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.2-dev.2...v1.16.2-dev.3) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** keep chess.com's Solve Puzzles entry on 4.10.33 ([bcd3ba7](https://github.com/hyzor/hyzor-morphe-patches/commit/bcd3ba74b40564deea164315a38dc8fe2ec21b64))
+* **chesscom:** pin the path hook and drop the dead slider guard ([c684f51](https://github.com/hyzor/hyzor-morphe-patches/commit/c684f51fe6b03aa66081c0cf404517b1ed0484c3))
+
+### 🚀 Updated App Support
+
+* **chesscom:** support 4.10.33-googleplay ([31abb88](https://github.com/hyzor/hyzor-morphe-patches/commit/31abb8860c3f4a140fe4f8ff2c7c3627669aecf6))
+
 ## [1.16.2-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.2-dev.1...v1.16.2-dev.2) (2026-12-06)
 
 ### 🐛 Bug Fixes

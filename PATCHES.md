@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.16.2-dev.2** (`dev`) · **49 patches** across **13 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.16.2-dev.3** (`dev`) · **49 patches** across **13 apps** · back to [README](README.md)
 
 ---
 
@@ -20,7 +20,7 @@
 
 <img src="https://publicmetadata.co.uk/com.chess" width="48" height="48" alt="">
 
-**Supported versions:** `4.10.27-googleplay`
+**Supported versions:** `4.10.33-googleplay`
 
 | Patch | Details |
 |---|---|
