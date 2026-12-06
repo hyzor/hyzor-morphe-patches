@@ -45,11 +45,16 @@ internal object GameAnalysisPermissionsGetCanViewCoachCommentaryFingerprint : Fi
     returnType = "Z",
 )
 
-/** GameAnalysisRepositoryImpl's entry point: (config, side, coach, skills, depth, engine, Z) -> Flow. */
+/**
+ * GameAnalysisRepositoryImpl's entry point: (config, side, coach, skills, depth, engine, Z, Z, Z)
+ * -> Flow. 4.10.33 added two more booleans after the ones 4.10.27 had, and the method moved from
+ * `a` to `b`; the parameters, not the name, identify it.
+ */
 internal object GameAnalysisRepositoryGetGameAnalysisFingerprint : Fingerprint(
     custom = { method, classDef ->
         classDef.type == "Lcom/chess/gamereview/repository/GameAnalysisRepositoryImpl;" &&
-            method.parameterTypes.size == 7 &&
+            method.parameterTypes.size == 9 &&
+            method.parameterTypes[0] == "Lcom/chess/entities/ComputerAnalysisConfiguration;" &&
             method.parameterTypes.contains("Lcom/chess/entities/AnalysisDepth;") &&
             method.parameterTypes.contains("Lcom/chess/entities/AnalysisEngine;")
     },

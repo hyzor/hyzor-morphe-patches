@@ -16,6 +16,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -168,6 +169,7 @@ public final class LichessPuzzles {
                 freezeActive = false;
                 frozenPath = null;
                 frozenUser = null;
+                active = false;
                 Utils.toast("Couldn't open Lichess puzzles");
             }
         }
@@ -649,15 +651,19 @@ public final class LichessPuzzles {
                 }
             }
             // The score carries an optional ApiException; null fits either way, and the parameter
-            // types are matched by assignability so a rename does not break scoring.
+            // types are matched by assignability so a rename does not break scoring. 4.10.33
+            // hands it the path wrapped for the path API rather than the result itself, so the
+            // wrapper is built around the result when the first parameter is not the result type.
             Object score = null;
             for (Constructor<?> constructor : Class.forName(scoreClass()).getConstructors()) {
                 Class<?>[] types = constructor.getParameterTypes();
-                if (types.length == 3 && types[0].isAssignableFrom(pathResultClass)
-                        && types[1].isAssignableFrom(ratingClass)) {
-                    score = constructor.newInstance(pathResult, rating, null);
-                    break;
-                }
+                if (types.length != 3 || !types[1].isAssignableFrom(ratingClass)) continue;
+                Object path = types[0].isAssignableFrom(pathResultClass)
+                        ? pathResult
+                        : wrapPath(types[0], pathResult, pathResultClass);
+                if (path == null) continue;
+                score = constructor.newInstance(path, rating, null);
+                break;
             }
             if (score == null) throw new IllegalStateException("The puzzle score constructor was not found");
             Class<?> result = Class.forName(resultClass());
@@ -681,6 +687,28 @@ public final class LichessPuzzles {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    /**
+     * The path result in the wrapper the score's first parameter wants, when it wants one: the
+     * wrapper is a sealed type whose variant holds the result it was built from (4.10.33).
+     */
+    private static Object wrapPath(Class<?> type, Object pathResult, Class<?> pathResultClass) {
+        List<Class<?>> candidates = new ArrayList<>();
+        candidates.add(type);
+        candidates.addAll(Arrays.asList(type.getDeclaredClasses()));
+        for (Class<?> candidate : candidates) {
+            for (Constructor<?> constructor : candidate.getConstructors()) {
+                Class<?>[] parameters = constructor.getParameterTypes();
+                if (parameters.length != 1 || !parameters[0].isAssignableFrom(pathResultClass)) continue;
+                try {
+                    return constructor.newInstance(pathResult);
+                } catch (Throwable ignored) {
+                    // Another variant may take it; keep looking.
+                }
+            }
+        }
+        return null;
     }
 
     /** Hands Lichess puzzles near the rating to chess.com's puzzle database as guest puzzles. */

@@ -18,12 +18,16 @@ internal object BotGroupToStringFingerprint : Fingerprint(
     strings = listOf("BotGroup(uuid="),
 )
 
-/** toString() of the redesigned Home's toolbar state for a signed-in player. */
+/**
+ * toString() of the redesigned Home's toolbar state for a signed-in player. 4.10.33 renamed the
+ * diamond flag to the paywall icon (`shouldShowPaywallIcon`); the second string is the one that
+ * tells the logged-in variant from the guest one.
+ */
 internal object HomeToolbarStateToStringFingerprint : Fingerprint(
     name = "toString",
     returnType = "Ljava/lang/String;",
     parameters = listOf(),
-    strings = listOf("LoggedIn(userAvatarUrl=", ", shouldShowDiamond="),
+    strings = listOf("LoggedIn(userAvatarUrl=", ", shouldShowPaywallIcon="),
 )
 
 /**

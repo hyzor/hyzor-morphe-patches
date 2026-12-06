@@ -1,6 +1,6 @@
 # Chess.com
 
-Package `com.chess`, supported target `4.10.27-googleplay` (versionCode 280120). The patches
+Package `com.chess`, supported target `4.10.33-googleplay` (versionCode 280151). The patches
 are written for that build only: no older version's shapes are kept as fallbacks.
 Sources: [`patches/.../chesscom/`](../../patches/src/main/kotlin/dev/hyzor/patches/chesscom/) and
 [`extensions/chesscom/`](../../extensions/chesscom/).
@@ -119,14 +119,14 @@ overrides the board while one of its own colours is selected.
 - **Stockfish analysis needs internet while patching**, and an engine for the ABI the app
   installs with — see [Stockfish analysis](#stockfish-analysis) for where each ABI's engine
   comes from, the two options, and what a failed download means.
-- **Patching Chess.com needs a lot of memory.** The APKM is 236 MB and its 36 modules are
+- **Patching Chess.com needs a lot of memory.** The APKM is 256 MB and its 36 modules are
   merged before patching, and every class a patch makes mutable is compiled into a new DEX
-  file. Scanning the app through `mutableClassDefBy` once made all 87,519 classes mutable:
+  file. Scanning the app through `mutableClassDefBy` once made all 91,400 classes mutable:
   patching every default patch at once peaked at 4.7 GB and failed with a 1.5 GB heap (see
   [issue #7](https://github.com/hyzor/hyzor-morphe-patches/issues/7)). The scans now read the
-  immutable classes and make only the ~70 hooked classes mutable, so the same set completes
+  immutable classes and make only the hooked classes mutable (64 of 91,400 on 4.10.33), so the same set completes
   with a 256 MB heap (about 2.2 GB peak without a heap limit, and 740 MB peak with a 256 MB
-  cap), most of which is the merge and loading the app's eight DEX files (78 MB of dex, 87k
+  cap), most of which is the merge and loading the app's eight DEX files (82 MB of dex, 91k
   classes). An arm64-only bundle is about half that input (the other three ABI splits are
   ~120 MB), so it is worth using on a small device. Morphe's *Strip libs* option
   (`--striplibs`) does not help here: it runs after the bundle is merged, so patching peaks at
@@ -304,16 +304,26 @@ fetched by `curl` hashes to the pinned `629d0152…`. The same build with only t
 patch applied started the engine as well, but drew nothing: the arrows and the bar live behind
 **Arrows in games**' board hooks.
 
-Not exercised on x86_64: arrows in a game or a bot game, the Lichess/Game Review path, a
-signed-in account, and the `Engine build` option's `arm64-v8a` value (the x86_64 value was used
-for the install above). The 32-bit-only error path was run against a copy of the merged APK
-with its 64-bit `lib/` folders removed: both messages (no engine for the app's ABIs, and the
-forced `x86_64` mismatch) came out as written.
+Re-checked on 4.10.33, 2026-12-06, API 36 `sdk_gphone64_x86_64`, Morphe Desktop 2.6.3, the
+default patch set: the aborted bot game's **Analysis** screen drew the eval bar (`+0.32`) and
+two engine lines (`+0.32`, `+0.29`) with their move lists, and `ps -A` listed
+`libstockfish.so` as the app's child process (298 MB RSS). The engine came from the pinned
+`…/chess-engines/stockfish-19-android-x86_64.tar.gz` asset, written into `lib/x86_64` at
+patch time.
+
+Not exercised on x86_64: arrows drawn by hand in a game, the Lichess/Game Review path with the
+engine, a signed-in account, and the `Engine build` option's `arm64-v8a` value (the x86_64
+value was used for the install above). The 32-bit-only error path was run against a copy of
+the merged APK with its 64-bit `lib/` folders removed: both messages (no engine for the app's
+ABIs, and the forced `x86_64` mismatch) came out as written.
 
 ## Lichess puzzles in the puzzle screen
 
-*Puzzles from Lichess* opens chess.com's `RatedPuzzlesGameActivity` in guest mode, and the
-session runs it as `PathPuzzlesMode.REGULAR` so the Classic layout and the rating stats load.
+*Puzzles from Lichess* opens chess.com's `RatedPuzzlesGameActivity` in guest mode. The
+extension does **not** rewrite the mode in the navigation extras: since 4.10.33 that value is
+mapped straight to `ProblemSource` (ordinal 2 = `RATED_GUEST`, the queue the extension seeds),
+so forcing `REGULAR` leaves the screen with no puzzle to show. The mode is only overridden in
+the *settings* state (`rated/s$m0`), which is what the rating stats and the in-game filter read.
 
 - Before the first batch is seeded, the extension empties chess.com's `RATED_GUEST` queue.
   The delete is a suspend DAO method, so the same table is cleared with
@@ -333,21 +343,67 @@ session runs it as `PathPuzzlesMode.REGULAR` so the Classic layout and the ratin
   inside the short Next hand-off window: the decision waits for the window to close instead of
   being skipped.
 
-Port-tested on 4.10.27 with a clone install (`com.chess.noam`, guest account): cold start
-without a crash, Noam's Patches lists every applied patch, the bottom bar honours a saved tab
-set after a restart, *Puzzles from Lichess* downloads the offline set and opens chess.com's
-Classic puzzle screen with the Lichess rating box and graph, and the Arrows chip appears in a
-bot game. Not exercised: a signed-in free account (so the sale banner and Upgrade row side of
-*Hide Premium-only content*), the custom time slider (the guest game-setup flow does not expose
-it), and Stockfish (not selected in the test build).
+Port-tested on 4.10.33 (guest account, `com.chess` in place): *Puzzles from Lichess* downloads
+the offline set, seeds chess.com's guest queue ("cleared chess.com guest puzzles (source=4)",
+"storing 5 near 1500"), and opens chess.com's Classic puzzle screen with the Lichess rating
+box, its graph axis and a wrong move scored locally (1500 → 1187, −313, coach "That loses a
+rook instantly."). The Puzzles tab's big button reads *Puzzles from Lichess* once the hub has
+been composed with the extension's state, and the extension's settings page shows
+"20,000 puzzles on this phone".
 
-The two oddities seen during the first ad-hoc session (a puzzle shown *Unrated* after a move,
-and the Puzzles big button falling back to *Solve Puzzles*) were checked with an A/B run:
-4.10.23 with the previous bundle and 4.10.27 with this one, same clone install and the same
-guest flow. Both builds behave identically — a wrong move stays on the puzzle and updates the
-Lichess rating (1183/−317 on 4.10.23, 1217/−283 on 4.10.27), *Next* opens the following puzzle
-with the rating box intact, and Back to the hub keeps *Puzzles from Lichess* in place. They
-look like transient states of that session, not version differences.
+Two oddities from earlier rounds are worth knowing when a session looks broken:
+
+- A puzzle screen opened immediately after a cold start can show chess.com's guest shell (no
+  coach, *Unrated*, a *Move* button) for the first second or two before the Classic layout
+  and the rating box replace it. Waiting, or leaving and reopening the tab, settles it.
+- The big button's label is read when the hub menu is built. If the app was cold-started and
+  the tab opened in the same instant, it can still read *Solve Puzzles*; the click is
+  intercepted either way, which is how the difference between "the label is stale" and "the
+  feature is off" is told apart on a device.
+
+The 4.10.27 record kept for comparison: same flow, a wrong move stayed on the puzzle and
+updated the Lichess rating (1183/−317 on 4.10.23, 1217/−283 on 4.10.27), *Next* opened the
+following puzzle with the rating box intact, and Back to the hub kept *Puzzles from Lichess*
+in place.
+
+## Port notes
+
+4.10.27 → 4.10.33 (versionCode 280120 → 280151) moved a lot of obfuscated names. What changed
+and how each anchor was re-resolved:
+
+| Anchor | 4.10.27 | 4.10.33 |
+|---|---|---|
+| `SessionStore` premium-tier getter | `K()` | `F()` (matched by return type, not the letter) |
+| Game Review repository entry | `a(config, side, coach, skills, depth, engine, Z)` | `b(..., Z, Z, Z)`: two more booleans, matched by the parameter types |
+| Time-control compose file | `gamesetup/compose/i` | `gamesetup/compose/f` (`i` is now a different composable) |
+| Home toolbar state | `shouldShowDiamond` | `shouldShowPaywallIcon` (the diamond became the paywall icon); the flag is found as the boolean before the `gopremium/icon/` parameter |
+| Home sale banner parameter | `com/chess/internal/paywall/a$b` | `com/chess/gopremium/banner/a$a` |
+| More's "Try Premium" banner | a composable (`com/chess/home/premium/c`) | a More list item printing `TryPremium`, filtered by `Premium.moreItems` with the Membership row |
+| Router navigation | `navigate(FragmentActivity, NavigationDirections)` | `f(FragmentActivity, navigationinterface/d)`: both kinds of directions go through one call |
+| Board theme / background | `viewlayers/ChessBoardTheme`, `DarkAndLightSquares` | `chessboard/v2/s` and `chessboard/v2/h$a` (both matched by their `toString`, so no code change) |
+| Puzzles path background | class in `features/path/ui` with `0xFF2B4E2B` | `features/path/ui/n2` (same scan) |
+| Puzzle events | `rated/t$l0` (settings), `t$q0` (stats) | `rated/s$m0`, `rated/s$r0` |
+| Stats event | `<init>` 3 params, stats at index 1 | `<init>` 4 params, stats at index 1 |
+| Classic puzzle state / graph / point | `l0$a`, `p`, `q` | `n0$a`, `q`, `r` (the models shifted one letter) |
+| Puzzles hub state | `home/ui/i0` (13 params, path 4, user 5) | `home/ui/f0` (17 params, path 6, user 7), path `j0`, user `i0` |
+| Score containers | `(PuzzlePathResult, Rating, ApiException)` built in the scoring method | `base/e` built with the path result *wrapped* for the path API (`net/v1/path/a$a`), and the result `base/n` is generic, so its second parameter is erased to `Object` |
+
+Three lessons that cost time and are worth keeping:
+
+- **A moved class is not a broken feature.** `ChessBoardTheme`, `DarkAndLightSquares`, the
+  palette and the path theme are all found by `toString` strings or wide literals, so they
+  survived the rename untouched; only the anchors that name a class or a method by letter
+  needed re-resolving.
+- **`PathPuzzlesGameExtras` decides the data source, not just the layout.** 4.10.33 reads
+  `PathPuzzlesMode` from the navigation extras and maps it to `ProblemSource` (ordinal 2 =
+  `RATED_GUEST`, i.e. the queue the extension seeds). Forcing `REGULAR` there — which looks
+  like the obvious way to get the Classic layout — switches the screen to the path/offline
+  source and leaves an empty board. The mode has to stay `GUEST`; the extension keeps the
+  score, the rating box and the graph, and the layout follows chess.com's own decision.
+- **The scoring body stayed in the scoring method.** A wrong first guess (that 4.10.33 had
+  moved it into a suspend lambda) produced a patch that failed with "The puzzle scoring body
+  was not found" while `dexdump` showed the `new-instance base/n` two instructions from the
+  `"Scoring puzzle "` literal. Read the disassembly before restructuring a lookup.
 
 ## Feature groups
 
@@ -364,20 +420,21 @@ itself, and **Clone Chess.com** changes the package name.
 
 ## First-run onboarding
 
-Recorded 2026-12-06 on a clean `4.10.27-googleplay` install (API 36 x86_64 emulator, the
-default patch set plus Stockfish):
+Recorded 2026-12-06 on a clean `4.10.33-googleplay` install (API 36 x86_64 emulator, the
+default patch set, Stockfish included):
 
 1. **Sign-in screen** — "Play. Learn. Have Fun!", Phone Number / Continue with Email / Continue
    with Google, and **Play as Guest** in a pill at the bottom. Tap **Play as Guest**; there is
    no other way past this screen.
-2. **"Allow Chess to send you notifications?"** — tap **Don't allow**. The guest session
-   sometimes does not start on the first tap and the sign-in screen returns: tap **Play as
-   Guest** again.
+2. **"Allow Chess to send you notifications?"** — the dialog arrives in the same second as the
+   guest tap on 4.10.33; tap **Don't allow**. The guest session sometimes does not start on the
+   first tap and the sign-in screen returns: tap **Play as Guest** again.
 3. **Welcome card**, one page per applied feature group (the extension's own). Page 1 "Thanks for
-   patching!" → **Next**; page 2 "First, a couple of quick choices." (Game Review: Local
-   Stockfish depth Fast / Standard / Deep / Maximum, Analyze with Lichess) → **Next**; page 3
-   "Lichess puzzles" (Download 20k / 50k / 100k / 500k / All puzzles, or nothing) → **Done**.
-   With a smaller patch set there is only page 1 and its button reads **Done**.
+   patching!" → **Next**; page 2 "Game reviews" ("Local Stockfish depth" Fast / Standard / Deep /
+   Maximum, "Analyze with Lichess": Lichess's servers or Analysis board) → **Next**; page 3
+   "Lichess puzzles" (Download 20k / 50k / 100k / 500k / All puzzles, Delete puzzles, or
+   nothing) → **Done**. With a smaller patch set only page 1 is shown and its button reads
+   **Done**.
 4. The flow ends on **Home** with the bottom bar Home · Puzzles · Learn · Watch · More.
 
 No permission grant and no sign-in are needed for the patched surfaces: **More → Analysis**
@@ -385,3 +442,64 @@ No permission grant and no sign-in are needed for the patched surfaces: **More �
 the **Noam's Patches · hyzor** row at the top of More, which opens the extension's settings. The
 cloned `com.chess.noam` build installs as a second app and walks the same screens on its own
 first run.
+
+## Verification
+
+2026-12-06, `4.10.33-googleplay` (versionCode 280151), API 36 `sdk_gphone64_x86_64` emulator,
+Morphe Desktop 2.6.3, locally built bundle (`1.16.2-dev.2` tree, patcher 2.6.0), the project
+signing key (`07c15a63…`).
+
+Build and apply:
+
+- `./gradlew :patches:buildAndroid` — clean, `checkAndroidApi` included.
+- `morphe patch --validate --continue-on-error` on the four-ABI APKM: **19 of 19 patches
+  applied, 0 failed**. Every fingerprint resolved exactly once, which is what `--validate`
+  adds over a normal run.
+- `tools/verify_fingerprints.py` on the stock APKM: the 12 named anchors in `TARGETS` resolve
+  (the app was added to `MARKERS`/`TARGETS` with this port; the `custom`-predicate
+  fingerprints are still only covered by a `--validate` apply).
+- Output signer: `CN=Morphe`, SHA-256 `07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a`.
+
+On the device, as a guest (`com.chess`, clean install at the end of the round):
+
+- Cold start without a fatal exception; **Play as Guest** reaches Home with the bottom bar
+  Home · Puzzles · Learn · Watch · More.
+- **More** shows the **Noam's Patches · hyzor** row at the top, and no Membership row and no
+  *Try Premium* banner (the two things *Hide Premium-only content* filters out of the More
+  list). The settings screen lists every applied feature.
+- **AMOLED black** is on out of the box: the More screen and the dialogs are pure black.
+- **Puzzles → Puzzles from Lichess**: the settings page reports 20,000 puzzles on the phone;
+  the big button opens chess.com's Classic puzzle screen with the Lichess rating box (1500),
+  its graph axis (1540/1500/1460), the coach and Hint/Back/Forward; a wrong move is scored
+  locally (1500 → 1187, −313) with chess.com's own "Incorrect" commentary; the log carries
+  `MorpheChessCom: Lichess puzzles: cleared chess.com guest puzzles (source=4)` and
+  `storing 5 near 1500`, and no extension error.
+- **Arrows in games**: a bot game (`BotGameActivityV2`) shows the **Arrows / Clear** chip over
+  the board.
+- **Stockfish analysis**: the aborted bot game's **Analysis** screen drew `+0.32` on the bar
+  and two engine lines, with `libstockfish.so` running as the app's child process.
+- The rest of the default set applied and the screens it touches opened without a crash:
+  Board colors, Accent color, Arcade animations, Customize Home screen, Customize bottom bar,
+  Limits as toasts, No ads, No rating prompts, Time controls under a minute, Unlimited Game
+  Review, Unlimited Play Coach, Unlock Premium content, Unlock all bots.
+
+Static-only in this round:
+
+- **Time controls under a minute**: the guest game-setup flow does not expose the custom
+  slider, so the four hooks were verified in the patched DEX instead
+  (`minutesForPosition` at the `Math.max` it replaces, `sliderMin`, `sliderLabel` +
+  `sliderPosition` in the minutes row, `compactLabel`), all with legal registers. The apply
+  logs a `[8,20] The maximum allowed register in this context is list of registers is v15`
+  line while assembling this patch; the four call sites in the output DEX are intact and
+  assemble with `v4`–`v11`, so the line is noise from the assembler, not a dropped
+  instruction.
+- **Unlimited Game Review**: the chooser and the permission hooks are in the DEX; no finished
+  game is available on a guest account to open a review with.
+- **Unlock Premium content / Unlock all bots / No ads**: client-side gates are patched, and
+  the corresponding rows/bots render, but the effects that need a signed-in account or an ad
+  slot (sale banner, Upgrade row, member-only bot list, interstitial) were not exercised.
+- **Arcade animations** needs a move in a live game; the board hooks are in the DEX
+  (`ChessBoardView`, `PieceView`, the two painters) and the bot game at least renders.
+
+Not exercised at all: the clone build (`com.chess.noam`) on 4.10.33, Lichess Game Review with a
+Lichess account, and a signed-in free account.

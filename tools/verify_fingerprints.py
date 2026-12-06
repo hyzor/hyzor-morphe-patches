@@ -36,6 +36,7 @@ MARKERS = {
     "nzb360": "Lcom/kevinforeman/nzb360/",
     "Trakt": "Ltv/trakt/trakt/",
     "Sparkle TV": "Lse/hedekonsult/sparkle/",
+    "Chess.com": "Lcom/chess/",
 }
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
@@ -394,6 +395,38 @@ TARGETS = {
         # literal, so this one entry is only valid for the current target.
         ("Li9/d0;", "a"):
             ("Z", True, "Disable tracking", "Crashlytics collection gate, forced false"),
+    },
+    # Chess.com 4.10.33:
+    #   Only the anchors the patches name by class and method are listed; the rest are `custom`
+    #   predicates (class shape, parameter types, string literals) that this script cannot
+    #   evaluate, so the authoritative check for this app stays a `--validate` apply.
+    #   Names that R8 has mangled are the current target's, not stable across builds.
+    "Chess.com": {
+        ("Lcom/chess/MainApplication;", "onCreate"):
+            ("V", True, "Noam's Patches settings", "extension hook: Application context and lifecycle"),
+        ("Lcom/chess/net/v1/users/SessionStore;", "F"):
+            ("Lcom/chess/entities/PremiumStatus;", True, "Unlock Premium content",
+             "account tier getter; every tier check reads it"),
+        ("Lcom/chess/net/model/LoginData;", "getShow_ads"):
+            ("Z", True, "No ads", "account show-ads flag"),
+        ("Lcom/chess/entities/GameAnalysisPermissions;", "getCanCreate"):
+            ("Z", True, "Unlimited Game Review", "can-review gate"),
+        ("Lcom/chess/entities/GameAnalysisPermissions;", "getCanMoveFeedback"):
+            ("Z", True, "Unlimited Game Review", "move feedback"),
+        ("Lcom/chess/entities/GameAnalysisPermissions;", "getCanMoveStrength"):
+            ("Z", True, "Unlimited Game Review", "move strength"),
+        ("Lcom/chess/entities/GameAnalysisPermissions;", "getCanViewAccuracyAndMoves"):
+            ("Z", True, "Unlimited Game Review", "accuracy and moves"),
+        ("Lcom/chess/entities/GameAnalysisPermissions;", "getCanViewCoachCommentary"):
+            ("Z", True, "Unlimited Game Review", "coach commentary"),
+        ("Lcom/chess/entities/GameTimeKt;", "toCompactLabel"):
+            ("Ljava/lang/String;", True, "Time controls under a minute", "0:30+1 label"),
+        ("Lchesscom/bots/v1/BotPersonality;", "getCan_play"):
+            ("Ljava/lang/Boolean;", True, "Unlock all bots", "bot playable flag"),
+        ("Lchesscom/bots/v1/BotPersonality;", "getEnabled"):
+            ("Z", True, "Unlock all bots", "bot enabled flag"),
+        ("Lchesscom/bots/v1/BotPersonality;", "getPremium"):
+            ("Ljava/lang/Boolean;", True, "Unlock all bots", "bot premium flag"),
     },
 }
 
