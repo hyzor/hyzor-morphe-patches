@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T19:21:11",
-  "description": "## [1.16.2-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.2-dev.2...v1.16.2-dev.3) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* **chesscom:** keep chess.com's Solve Puzzles entry on 4.10.33 ([bcd3ba7](https://github.com/hyzor/hyzor-morphe-patches/commit/bcd3ba74b40564deea164315a38dc8fe2ec21b64))\n* **chesscom:** pin the path hook and drop the dead slider guard ([c684f51](https://github.com/hyzor/hyzor-morphe-patches/commit/c684f51fe6b03aa66081c0cf404517b1ed0484c3))\n\n### 🚀 Updated App Support\n\n* **chesscom:** support 4.10.33-googleplay ([31abb88](https://github.com/hyzor/hyzor-morphe-patches/commit/31abb8860c3f4a140fe4f8ff2c7c3627669aecf6))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.16.2-dev.3/patches-1.16.2-dev.3.mpp",
+  "created_at": "2026-12-06T20:08:24",
+  "description": "## [1.17.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.2-dev.3...v1.17.0-dev.1) (2026-12-06)\n\n### ✨ New Features\n\n* **chesscom:** rebrand the in-app patch set as hyzor's Patches ([c12a0e7](https://github.com/hyzor/hyzor-morphe-patches/commit/c12a0e7cdb753388aaefed425c19ff19e20e07d4))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.17.0-dev.1/patches-1.17.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.16.2-dev.3"
+  "version": "1.17.0-dev.1"
 }
