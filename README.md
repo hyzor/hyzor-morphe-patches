@@ -57,10 +57,10 @@ arm64 APKM.
 
 ### Chess.com
 
-Twenty patches on the bundle's Java extension: the **Noam's Patches** row switches features
+Twenty patches on the bundle's Java extension: the **hyzor's Patches** row switches features
 on and off, Stockfish downloads its engine while patching (arm64-v8a from upstream, x86_64
 built from the same source for emulators and Windows Subsystem for Android), and Clone
-installs alongside the stock app as `com.chess.noam`. Only the current target is supported.
+installs alongside the stock app as `com.chess.hyzor`. Only the current target is supported.
 
 [Patch groups, caveats and credits →](docs/apps/chess-com.md)
 

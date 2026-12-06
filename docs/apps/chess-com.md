@@ -15,10 +15,10 @@ The set is a port of [Noam's Morphe Patches](https://github.com/ImNoammm/Noams-M
 [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0); the
 file header keeps that attribution.
 
-## Noam's Patches settings
+## hyzor's Patches settings
 
-Applying **Noam's Patches settings** adds a row at the top of the More tab (titled
-*Noam's Patches · hyzor*). That screen is
+Applying **hyzor's Patches settings** adds a row at the top of the More tab (titled
+*hyzor's Patches*). That screen is
 part of the extension (`MorpheSettingsActivity`, registered in the manifest by a resource
 patch) and groups the options into *Board*, *Look*, *Games* and *Less clutter*. Settings are
 stored in the `morphe_chesscom` SharedPreferences file.
@@ -133,7 +133,7 @@ overrides the board while one of its own colours is selected.
   ~120 MB), so it is worth using on a small device. Morphe's *Strip libs* option
   (`--striplibs`) does not help here: it runs after the bundle is merged, so patching peaks at
   the same 2.4 GB, and only the output gets smaller (347 MB → 227 MB keeping `arm64-v8a`).
-- **Clone Chess.com changes the package name** to `com.chess.noam` and renames the app's
+- **Clone Chess.com changes the package name** to `com.chess.hyzor` and renames the app's
   own permissions and provider authorities so both installs can coexist. It is off by
   default; leaving it off keeps the normal `com.chess` package that updates in place.
 - **Lichess puzzles are local.** Puzzles are scored with Lichess's Glicko rating on the
@@ -440,7 +440,7 @@ and never write a guard whose skip path would leave the replaced value undefined
 
 ## Feature groups
 
-The settings screen groups the features as follows (names as shown in *Noam's Patches*):
+The settings screen groups the features as follows (names as shown in *hyzor's Patches*):
 
 - **Board:** Arcade animations, Board colors, Arrows in games.
 - **Look:** AMOLED black, Accent color, Home screen, Bottom bar.
@@ -448,7 +448,7 @@ The settings screen groups the features as follows (names as shown in *Noam's Pa
   bots, Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
 - **Less clutter:** Limits as toasts, Hide Premium-only content, No ads, No rating prompts.
 
-Two further patches are not feature toggles: **Noam's Patches settings** adds the screen
+Two further patches are not feature toggles: **hyzor's Patches settings** adds the screen
 itself, and **Clone Chess.com** changes the package name.
 
 ## First-run onboarding
@@ -472,8 +472,8 @@ default patch set, Stockfish included):
 
 No permission grant and no sign-in are needed for the patched surfaces: **More → Analysis**
 (New Analysis / Set Up Position / Paste PGN or FEN / Previous Analysis), **More → Explorer**, and
-the **Noam's Patches · hyzor** row at the top of More, which opens the extension's settings. The
-cloned `com.chess.noam` build installs as a second app and walks the same screens on its own
+the **hyzor's Patches** row at the top of More, which opens the extension's settings. The
+cloned `com.chess.hyzor` build installs as a second app and walks the same screens on its own
 first run.
 
 ## Verification
@@ -497,7 +497,7 @@ On the device, as a guest (`com.chess`, clean install at the end of the round):
 
 - Cold start without a fatal exception; **Play as Guest** reaches Home with the bottom bar
   Home · Puzzles · Learn · Watch · More.
-- **More** shows the **Noam's Patches · hyzor** row at the top, and no Membership row and no
+- **More** shows the **hyzor's Patches** row at the top, and no Membership row and no
   *Try Premium* banner (the two things *Hide Premium-only content* filters out of the More
   list). The settings screen lists every applied feature.
 - **AMOLED black** is on out of the box: the More screen and the dialogs are pure black.
@@ -549,7 +549,7 @@ Static-only in this round:
 - **Arcade animations** needs a move in a live game; the board hooks are in the DEX
   (`ChessBoardView`, `PieceView`, the two painters) and the bot game at least renders.
 
-Not exercised at all: the clone build (`com.chess.noam`) on 4.10.33, Lichess Game Review with a
+Not exercised at all: the clone build (`com.chess.hyzor`) on 4.10.33, Lichess Game Review with a
 Lichess account, and the signed-in sides of *Hide Premium-only content* and *No ads* — the
 signed-in account that was tested is the operator's, and its tier (so whether a sale banner,
 an Upgrade row or an ad slot would have shown unpatched) was not established.
@@ -577,3 +577,43 @@ project signing key.
 
 Not re-exercised this round: everything the first round lists as static-only, and the
 signed-in *Solve Puzzles* and Stockfish paths.
+
+### Branding round: hyzor's Patches
+
+2026-12-06, same emulator (API 36 `sdk_gphone64_x86_64`), Morphe Desktop 2.6.3, project
+signing key (`07c15a63…`), bundle built from this tree (`patches-1.16.2-dev.3.mpp`).
+
+The in-app name went from *Noam's Patches* to **hyzor's Patches**; nothing else about the set
+changed. Renamed with it: the patch name **hyzor's Patches settings**, the `MoreMenuItemKey`
+enum constant (`HYZOR_PATCHES`), that key's label string (`hyzor_patches`), the clone package
+suffix (`com.chess.hyzor`) and the Local-Stockfish review worker's thread name
+(`hyzor-stockfish-review`). Kept on purpose: the `morphe_chesscom` SharedPreferences file, so
+existing toggles survive the update; the puzzle-download URL, which is the upstream project's
+release asset; and the upstream attribution in the file headers, `NOTICE` and README credits.
+
+- `./gradlew :patches:buildAndroid` clean, `checkAndroidApi` included. `morphe patch
+  --validate` on the four-ABI APKM with the default set: **19 of 19 applied, 0 failed**,
+  `Changed 75 of 91400 classes to mutable`. A second run adding `-e "Clone Chess.com"`:
+  **20 of 20**.
+- `adb install -r` over the previous build (same key, app data kept). **More** shows the
+  **hyzor's Patches** row at the top (`screenshots/33-branding-more.png`), and it opens the
+  settings screen titled **hyzor's Patches** (`screenshots/34-branding-settings.png`) with the
+  same four groups and every applied feature listed.
+- Emitted DEX (`classes10.dex` of the patched APK): the row title, the welcome copy
+  ("hyzor's Patches is ready. Everything it adds is in More → hyzor's Patches, …") and both
+  "More → hyzor's Patches" captions carry the new name. The only `Noam` literals left in the
+  APK are the upstream Lichess-puzzle release URL and chess.com's own
+  `bots_avatars/Noam-….png` bot asset.
+- Clone: the built manifest is `package="com.chess.hyzor"`, with the app's permissions
+  (`com.chess.hyzor.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), providers
+  (`com.chess.hyzor.fileprovider`, `…firebaseinitprovider`, `…IntercomFileProvider`) and
+  authorities renamed the same way.
+
+Not exercised this round: the welcome screens on the device — this install had already been
+through them, and resetting `welcome_shown` needs a fresh install or `pm clear` — so that copy
+is verified in the emitted DEX only; and the clone at runtime, because `adb install` of it
+returned `INSTALL_FAILED_INSUFFICIENT_STORAGE` with 1.4 GB free on `/data`, and making room
+means uninstalling the installed build or wiping its data. Static only.
+
+`patches-list.json` and `PATCHES.md` still carry the old name in the tree: they are generated
+from the bundle by the release CI, which regenerates both on the next release.

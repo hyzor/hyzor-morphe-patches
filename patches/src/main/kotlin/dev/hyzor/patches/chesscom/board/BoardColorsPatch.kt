@@ -33,7 +33,7 @@ internal object DarkAndLightSquaresToStringFingerprint : Fingerprint(
 val boardColorsPatch = patch(
     name = "Board colors",
     description = "Choose the board's square colours: your own, or one of chess.com's colour " +
-        "themes, on every board of the app. In Noam's Patches → Board colors.",
+        "themes, on every board of the app. In hyzor's Patches → Board colors.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
 
