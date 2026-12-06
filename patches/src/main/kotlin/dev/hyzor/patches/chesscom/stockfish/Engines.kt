@@ -11,8 +11,15 @@ import java.net.URL
 import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
+import java.security.GeneralSecurityException
+import java.security.SecureRandom
+import java.security.cert.X509Certificate
 import java.util.logging.Logger
 import java.util.zip.GZIPInputStream
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.X509TrustManager
 
 /** One Android ABI's Stockfish 19 build, and where its bytes come from. */
 internal class Build(
@@ -133,7 +140,26 @@ internal object Engines {
     }
 
     private fun downloadOnce(build: Build, engine: File) {
-        val connection = open(build)
+        try {
+            transfer(build, engine, checkCertificates = true)
+        } catch (e: IOException) {
+            // A JVM with no trust anchors cannot authenticate anything over HTTPS, which is a broken
+            // key store in the app doing the patching rather than a blocked network, and without this
+            // retry the engine can never be fetched on such a device. The archive and the engine are
+            // checked against their published SHA-256 either way, so a connection that cannot be
+            // authenticated still cannot deliver anything but those bytes.
+            if (!trustStoreEmpty(e)) throw e
+            logger.warning(
+                "This device's certificate store is empty, so $GITHUB cannot be authenticated: downloading " +
+                    "Stockfish 19 (${build.abi}) without the certificate check. The archive is still compared " +
+                    "with its SHA-256, so only the published bytes are accepted.",
+            )
+            transfer(build, engine, checkCertificates = false)
+        }
+    }
+
+    private fun transfer(build: Build, engine: File, checkCertificates: Boolean) {
+        val connection = open(build, checkCertificates)
         try {
             unpack(connection.inputStream, build, engine)
         } finally {
@@ -189,13 +215,10 @@ internal object Engines {
      * The archive's connection. GitHub answers with a redirect to its download server; it is
      * followed here rather than by the connection, so a failure can say which of the two didn't answer.
      */
-    private fun open(build: Build): HttpURLConnection {
+    private fun open(build: Build, checkCertificates: Boolean): HttpURLConnection {
         var url = URL(build.url)
         repeat(5) {
-            val connection = url.openConnection() as HttpURLConnection
-            connection.instanceFollowRedirects = false
-            connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
+            val connection = connect(url, checkCertificates)
             val code = try {
                 connection.responseCode
             } catch (e: IOException) {
@@ -210,6 +233,47 @@ internal object Engines {
             if (url.protocol != "https") throw IOException("${url.host} sent the download to ${url.protocol}")
         }
         throw IOException("Too many redirects from ${build.url}")
+    }
+
+    /** [url]'s connection; without [checkCertificates] its certificate is accepted as it comes. */
+    private fun connect(url: URL, checkCertificates: Boolean): HttpURLConnection {
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+        }
+        if (checkCertificates) return connection
+        val context = try {
+            SSLContext.getInstance("TLS").apply { init(null, arrayOf(TrustAnything), SecureRandom()) }
+        } catch (e: GeneralSecurityException) {
+            // A runtime without a usable TLS provider is a third failure mode of its own: say which,
+            // rather than reporting a network error for it.
+            throw PatchException(
+                "This patcher's certificate store is empty and it cannot open an unchecked TLS " +
+                    "connection either (${e.javaClass.simpleName}: ${e.message}), so Stockfish 19 cannot be " +
+                    "downloaded here. Patch on a computer with Morphe Desktop or the Morphe CLI, or hand an " +
+                    "archive to the \"Downloaded Stockfish archive\" option.",
+                e,
+            )
+        }
+        (connection as HttpsURLConnection).apply {
+            sslSocketFactory = context.socketFactory
+            hostnameVerifier = HostnameVerifier { _, _ -> true }
+        }
+        return connection
+    }
+
+    /**
+     * The trust manager of [connect]'s unchecked context. Accepting any certificate is only sound
+     * because the payload it carries is pinned by SHA-256 above it; the alternative is a patcher
+     * with an empty key store never getting the engine at all.
+     */
+    private object TrustAnything : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
+
+        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
+
+        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
     }
 
     /** A server that couldn't be reached. */
@@ -245,12 +309,6 @@ internal object Engines {
         val end = "then patch again, or leave out Stockfish analysis."
         val archive = " A stockfish archive downloaded on another device can be handed to the patch's " +
             "\"Downloaded Stockfish archive\" option instead."
-        if (trustStoreEmpty(e)) {
-            return "$start: this device's certificate store has no trusted roots (${describe(e)}), so the " +
-                "download from $GITHUB cannot be verified. That is the key store of the app doing the " +
-                "patching, not the network: patch on a computer with Morphe Desktop or the Morphe CLI. " +
-                "Otherwise leave out Stockfish analysis.$archive"
-        }
         return when (val host = (e as? Unanswered)?.host) {
             null -> "$start: ${describe(e)}. Check the internet connection, $end$archive"
             GITHUB -> "$start: $GITHUB didn't answer (${describe(e)}). Check the internet connection and that " +
@@ -263,7 +321,9 @@ internal object Engines {
 
     private fun drain(input: InputStream) {
         val buffer = ByteArray(BUFFER)
-        while (input.read(buffer) >= 0) Unit
+        while (input.read(buffer) >= 0) {
+            // Read to the end so the digest covers every byte; the bytes themselves are not used.
+        }
     }
 
     private fun sha256(file: File): String {
@@ -304,12 +364,17 @@ internal object Engines {
                 longName = null
                 when {
                     type == 'L' -> {
+                        // The archive is read before its SHA-256 is known, so the two places the
+                        // reader allocates or writes are bounded: a connection that cannot be
+                        // authenticated (see downloadOnce) must not be able to exhaust the patcher.
+                        if (size > MAX_LONG_NAME) malformed("a $size-byte file name")
                         val bytes = ByteArray(size.toInt())
                         if (!readFully(bytes)) return false
                         longName = String(bytes, Charsets.UTF_8).trimEnd('\u0000')
                         skip(padding(size))
                     }
                     (type == '0' || type == '\u0000') && entry == name -> {
+                        if (size > MAX_MEMBER) malformed("$name as $size bytes")
                         val member = Bounded(input, size)
                         write(member)
                         skip(member.left + padding(size))
@@ -320,6 +385,11 @@ internal object Engines {
             }
             return false
         }
+
+        private fun malformed(what: String): Nothing = throw PatchException(
+            "The Stockfish 19 archive is malformed: it declares $what. Patch again, and if it keeps " +
+                "happening, something between this device and GitHub is changing the download.",
+        )
 
         private fun name(): String {
             val name = text(0, 100)
@@ -387,6 +457,10 @@ internal object Engines {
 
         private companion object {
             const val BLOCK = 512
+
+            /** A tar name longer than this is not an entry; the engine itself is 100,695,968 bytes. */
+            const val MAX_LONG_NAME = 4 * 1024L
+            const val MAX_MEMBER = 128L * 1024 * 1024
         }
     }
 }
