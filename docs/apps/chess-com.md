@@ -172,7 +172,18 @@ not run on an x86_64 device. Both dead ends were measured on the API 36
   command line, the signal is `SIGSEGV` with `fault addr 0x0`. Translated ARM is not a way to
   run Stockfish on x86_64.
 
-So the engine has to be a real x86_64 Android binary. This is the whole recipe for the asset:
+So the engine has to be a real x86_64 Android binary.
+
+"x86" in a report usually names the family, not the 32-bit ABI. Windows Subsystem for Android —
+including the [WSABuilds](https://github.com/MustardChef/WSABuilds) repacks — is an x86_64 guest
+on Intel/AMD PCs (its arm64 image is the Windows-on-ARM one), and the four-ABI APKM carries
+`split_config.x86_64.apk`, so a WSA install is `primaryCpuAbi=x86_64` and takes the engine below.
+The two ABIs do not substitute for each other: an `x86` app process is 32-bit, Android extracts
+its libraries from `lib/x86/`, and an ELF64 binary cannot be run there. A genuine 32-bit `x86`
+install (`lib/x86/` only) gets no engine and fails the patch with the ABI list; nothing here
+builds for it.
+
+This is the whole recipe for the asset:
 
 ```bash
 NDK=$PWD/.tmp/_shared/ndk/android-ndk-r27c   # Stockfish's Makefile wants r27c or later
