@@ -12,7 +12,7 @@ internal object Constants {
     val COMPATIBILITY = Compatibility(
         packageName = CHESSCOM_PACKAGE,
         name = "Chess.com",
-        targets = listOf(AppTarget(version = CHESSCOM_VERSION)),
+        targets = listOf(AppTarget(version = CHESSCOM_VERSION, minSdk = 28)),
     )
 
 
