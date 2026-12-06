@@ -85,9 +85,9 @@ install-referrer permissions, and skips Google's ad-consent form and ad requests
 ### Nova Launcher
 
 Returns `true` from the static Prime gate and the subscription-on-record check, and seeds the
-app's own direct-license state; the newer Plus tier stays gated. Telemetry off stops the
-consent gate, Amplitude and the ad fetch; the internet patch removes `INTERNET` outright and
-is off by default.
+app's own direct-license state; the newer Plus tier stays gated. Telemetry off forces the
+app's own "consent not granted" state and stops Amplitude and the ad fetch; the internet patch
+removes `INTERNET` outright and is off by default.
 
 [Port notes, hook map and on-device verification →](docs/apps/nova-launcher.md)
 

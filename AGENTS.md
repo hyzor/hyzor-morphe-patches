@@ -30,7 +30,7 @@ conventions the repository follows.
 | NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.27` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.104.5` | `patches/.../duolingo/` |
-| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.2` | `patches/.../nova/` |
+| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.5` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
 | Projectivy Launcher | `com.spocky.projengmenu` | `4.74` | `patches/.../projectivy/` |
 | Solid Explorer | `pl.solidexplorer2` | `3.6.5` | `patches/.../solidexplorer/` |
@@ -126,13 +126,14 @@ its `.tmp/<app>/<version>/` directory and prune only what can be rebuilt:
 - drop decompiled trees, dex dumps, extracted splits, Morphe jars/keystores and caches — they
   are regenerable from the stock APK.
 
-Keep the current supported target plus **up to three retained older versions** per app — four
+Keep the current supported target plus **up to two retained older versions** per app — three
 version directories at most. When adding a version would exceed that, delete the oldest retained
-version's whole directory: the backups cover the last few releases, they are not an archive.
+version's whole directory: the backups cover the last couple of releases, they are not an
+archive.
 
-For example, Nova Launcher on 9.0.2 keeps `9.0.1`, `8.9.7` and `8.9.5`, and a future 9.0.3 would
-drop `8.9.5` when it is added. Count a directory as retained even if it only holds `in/` (a stock
-APK kept purely as a rollback source, e.g. 8.9.5).
+For example, Nova Launcher on 9.0.5 keeps `9.0.2` and `9.0.1`, and a future 9.0.6 would drop
+`9.0.1` when it is added. Count a directory as retained even if it only holds `in/` (a stock APK
+kept purely as a rollback source).
 
 **Migrating a legacy app folder.** When an app still has files at the top of `.tmp/<app>/`,
 migrate it before adding new work:
@@ -159,7 +160,7 @@ migrate it before adding new work:
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
 | Android virtual device | default runtime testing | `tools/check-device.sh` reports the attached emulator; if none is attached, ask the user to start one. |
-| Morphe CLI | applying and testing the bundle | Installed globally via Homebrew as `morphe` (Morphe Desktop **2.5.0**, `/home/linuxbrew/.linuxbrew/bin/morphe`). Older outputs may show 1.x/2.4.0; use 2.5.0 for new work. See [Morphe CLI and signing](#morphe-cli-and-signing). |
+| Morphe CLI | applying and testing the bundle | Installed globally via Homebrew as `morphe` (`/home/linuxbrew/.linuxbrew/bin/morphe`). It reports **2.6.3** as of 2026-12-06; older outputs in `.tmp/` were made with 1.19.0, 2.1.1, 2.4.0 and 2.5.0, and 2.6.3 was used for the 9.0.5 Nova port. See [Morphe CLI and signing](#morphe-cli-and-signing). |
 | Python 3 | `tools/verify_fingerprints.py`, README generator | Standard library only. |
 | jadx / apktool | re-resolving fingerprints | Optional, but you will need one to read a new APK version. |
 | Node.js + npm | release tooling only | semantic-release runs in CI; local builds don't need it. |
@@ -239,12 +240,13 @@ reported to `patches/build/reports/animalsniffer/` (nothing is written when the 
 The CLI is installed globally with Homebrew and is the standard way to apply the bundle:
 
 ```bash
-morphe --version       # Morphe Desktop v2.5.0
+morphe --version       # Morphe Desktop v2.6.3 (was 2.5.0 when this repo's pins were set)
 command -v morphe      # /home/linuxbrew/.linuxbrew/bin/morphe
 ```
 
-Morphe **2.5.0** is what new work uses. Older outputs in `.tmp/` were made with 1.19.0,
-2.1.1 and 2.4.0; their `patched-apps.json` records the version. The `patch` flags used here
+Morphe **2.6.3** is what the CLI on this machine reports (2.5.0 was current when this repo's
+pins were set). Older outputs in `.tmp/` were made with 1.19.0, 2.1.1 and 2.4.0; their
+`patched-apps.json` records the version. The `patch` flags used here
 (`--patches`, `--exclusive`, `-e`, `--validate`, `--keystore*`, `-o`, `--result-file`) are the
 same, but record the version in the apply log/PR. In `list-patches`, `--patches` is the
 long form and `-p` means `--with-packages`, which is easy to mix up.
@@ -284,7 +286,7 @@ repo or `.tmp/`; `.gitignore` also blocks `*.keystore`, `*.jks`, `*.p12`, `*.pfx
 ```bash
 source "$HOME/Projects/hyzor/.signing/env"          # MORPHE_KEYSTORE, _ALIAS, _PASSWORD
 export MORPHE_DATA_DIR="$PWD/.tmp/_shared/morphe-data"
-BUNDLE="$(ls -1 patches/build/libs/patches-*.mpp | sort -V | tail -1)"
+BUNDLE="$(ls -t patches/build/libs/patches-*.mpp | head -1)"   # newest by mtime, not sort -V
 
 morphe patch \
   --patches "$BUNDLE" \
@@ -563,7 +565,7 @@ jumping to a beta or alpha build, where keeping the last stable target gives use
 
 Dropping a target is a `Compatibility` change only. The previous version's
 `.tmp/<app>/<old-version>/` directory is retained as a rollback backup — the current target plus
-up to three older versions (see the `.tmp` rules above) — so it is still there when a new release
+up to two older versions (see the `.tmp` rules above) — so it is still there when a new release
 turns out to be buggy, and the oldest one is deleted when the cap is exceeded.
 
 #### Getting the stock APK (human handoff)
@@ -678,7 +680,7 @@ claim in the PR.
 | NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled`, has no `AppsFlyer`/`Datadog` lines, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
 | Chess.com | Noam's Patches row appears; only selected patches are listed; ads gone; Arrows draws on the board; Stockfish analyses offline (after the patch-time download); optionally clone installs as `com.chess.noam` alongside the stock app. |
 | Duolingo | Fresh install + email login works; Super Dashboard and profile badge; debug options open; one launcher icon; RampUp timer only if the account has a challenge. |
-| Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. With *Disable telemetry*: cold start leaves no `Amplitude` SDK lines in `logcat` (the stock build has them) and no `rawDataLog`/mediation traffic; Firebase's own manifest provider still initialises `FirebaseApp`, so Firebase Installations/Remote Config still call Google — that silence comes from *Remove internet…*, not from the consent hook. With *Remove internet…*: `adb shell dumpsys package com.teslacoilsw.launcher \| grep INTERNET` shows no permission, sockets fail with `android_getaddrinfo failed: EPERM`, and home, drawer, gestures and local search still work while weather and Nova Now stay empty. |
+| Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. With *Disable telemetry*: cold start leaves no `Amplitude` SDK lines in `logcat` (the stock build has them) and no `rawDataLog`/mediation traffic; Firebase's own manifest provider still initialises `FirebaseApp`, so Firebase Installations/Remote Config still call Google, and Crashlytics still logs `Initializing` — that silence comes from *Remove internet…*, not from the consent hook. With *Remove internet…*: `adb shell dumpsys package com.teslacoilsw.launcher \| grep INTERNET` shows no permission, sockets fail with `android_getaddrinfo failed: EPERM`/`EAI_NODATA`, and home, drawer, gestures and local search still work while weather and Nova Now stay empty. |
 | FolderSync | About / settings report the Premium version; no ads on the dashboard; the folder-pair webhook and Automation options are unlocked; more than two accounts and folder pairs can be created. With *Disable tracking*: no Google consent dialog on first start, Settings → Privacy shows **Crash reporting** and **Usage Analytics** off, and the package declares no `AD_ID` permission. |
 | Projectivy Launcher | Both the universal APK and the arm64 APKM install and cold-start, and the Premium page and the premium-only editors (Display Profiles, theme/background import, parental control) open instead of redirecting to `PremiumActivity`. With *Disable tracking*: the app cold-starts normally and the emitted DEX has `PTUtils.e`, the Firebase Performance setter and the advertising-ID lookup returning at offset 0, with the Installations/Crashlytics URL builders loading `localhost` (tracking suppression itself is static-only; the app's own privacy setting already disables GA4 measurement). |
 | Solid Explorer | The drawer header shows the **Pro** badge, Settings → Icon set → **Paper** applies instead of opening the Pro paywall, and no ads appear. The colour schemes are Play-Billing-owned and cannot be checked on the emulator (see below). |
@@ -788,7 +790,7 @@ force-stop the app so the next test starts cold.
 - **Version string mismatch:** Morphe matches the target's `versionName`. Sleep as Android
   has no build suffix; Chess.com includes `-googleplay`. A typo makes Morphe show the target
   while every fingerprint fails.
-- **Morphe 2.5.0 checks `minSdk`:** a target whose `minSdk` is below the APK's (or missing,
+- **Morphe checks `minSdk`:** a target whose `minSdk` is below the APK's (or missing,
   which is treated as below) makes the apply print an `ERROR` line and offers the bundle to
   devices that cannot install the app. Declare `minSdk` in `AppTarget` for every target whose
   APK sets one (NYT Games 6.51.0 needs `minSdk = 29`).
@@ -826,6 +828,12 @@ force-stop the app so the next test starts cold.
 - **Morphe data root:** Homebrew's `MORPHE_DATA_DIR` points at a non-writable Cellar path and
   silently falls back to `~/morphe`. Export
   `MORPHE_DATA_DIR="$PWD/.tmp/_shared/morphe-data"` before patching.
+- **Stale bundle picked by `sort -V`:** `patches/build/libs/` accumulates every past release,
+  and a stale `patches-1.16.0-dev.1.mpp` sorts after the fresh `patches-1.16.0.mpp` (`1.16.0-dev.1`
+  beats `1.16.0` under version sort). Picking with `sort -V | tail -1` silently applies the old
+  bundle — Morphe then reports the target as incompatible with zero patches changed. Select the
+  newest by mtime
+  (`ls -t ... | head -1`) and check for `Changed N of M classes to mutable` in the log.
 
 ## Further reading
 
