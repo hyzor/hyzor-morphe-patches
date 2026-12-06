@@ -1,3 +1,10 @@
+## [1.16.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.1...v1.16.2-dev.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** declare minSdk 28 for the 4.10.27 target ([66d1b6f](https://github.com/hyzor/hyzor-morphe-patches/commit/66d1b6f40387ebbb5f100a1e1edb32bd92c6ce0b))
+* **chesscom:** run Stockfish on x86_64 with an engine per ABI ([b122da9](https://github.com/hyzor/hyzor-morphe-patches/commit/b122da95911d9739b51d4dce762c5fd141097509))
+
 ## [1.16.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.0...v1.16.1) (2026-12-06)
 
 ### 🚀 Updated App Support
