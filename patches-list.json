@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.17.0",
+  "version": "1.18.0-dev.1",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -144,7 +144,7 @@
     },
     {
       "name": "Board colors",
-      "description": "Choose the board's square colours: your own, or one of chess.com's colour themes, on every board of the app. In hyzor's Patches → Board colors.",
+      "description": "Choose the board's square colours: your own, or one of chess.com's colour themes, on every board of the app. Switch it off to use the app's own boards (More → Theme → Board). In hyzor's Patches → Board colors.",
       "default": true,
       "category": null,
       "compatiblePackages": [
