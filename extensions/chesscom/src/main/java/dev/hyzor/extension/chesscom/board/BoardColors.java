@@ -2,6 +2,7 @@ package dev.hyzor.extension.chesscom.board;
 
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.SystemClock;
 import android.widget.Toast;
 
 import dev.hyzor.extension.chesscom.Features;
@@ -39,9 +40,17 @@ public final class BoardColors {
     private static final String DARK = "board_dark";
     private static final String LIGHT = "board_light";
 
+    /** A toast shows two lines of it, and the tiles have to say both what is off and where the switch is. */
+    private static final String STOCK_THEMES_NOTICE =
+        "These boards are disabled. Turn Board colors off in hyzor's Patches.";
+
+    /** A tap this soon after the screen's own notice would repeat a toast the user just read. */
+    private static final long NOTICE_QUIET_MS = 5000L;
+
     private static Object background;
     private static int backgroundDark, backgroundLight;
     private static boolean noticed;
+    private static long noticedAt;
 
     private BoardColors() {}
 
@@ -50,15 +59,28 @@ public final class BoardColors {
     }
 
     /**
-     * The app's own theme screen, which has no way of showing that its boards are replaced: while
-     * the feature is on, every board there draws our colours, so say so. Once per app run, so the
-     * screen stays usable for the other tabs. A toast fits two lines, hence the short wording.
+     * The app's own theme screen, opened: its board tiles do nothing while this feature draws every
+     * board, and Compose cannot grey them out, so say it once per app run instead of on every visit.
      */
     public static void noticeStockThemes() {
         if (!enabled() || noticed) return;
+        notice();
+    }
+
+    /**
+     * A board tile on the app's own theme screen was tapped. True means the app must ignore it: the
+     * tile would otherwise select that board and save it, and the board would not change.
+     */
+    public static boolean blockStockBoardSelection(Object board) {
+        if (!enabled()) return false;
+        if (SystemClock.elapsedRealtime() - noticedAt > NOTICE_QUIET_MS) notice();
+        return true;
+    }
+
+    private static void notice() {
         noticed = true;
-        Utils.toast("Board colors replaces these boards. Switch it off in hyzor's Patches.",
-            Toast.LENGTH_LONG);
+        noticedAt = SystemClock.elapsedRealtime();
+        Utils.toast(STOCK_THEMES_NOTICE, Toast.LENGTH_LONG);
     }
 
     public static int dark() {

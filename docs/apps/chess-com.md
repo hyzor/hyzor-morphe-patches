@@ -114,10 +114,22 @@ choice is never touched by either state, so turning the feature off restores the
 already selected there.
 
 The stock theme screen has no way of showing that its boards are replaced: while the feature is
-on, its previews draw our colours too, so tapping board after board changes nothing visible.
-`BoardColors.noticeStockThemes` is hooked into `ThemeSettingsActivity.onCreate` and toasts the
-explanation and the way back — once per app run, so repeat visits stay quiet — and only while
-the feature is on.
+on, its previews draw our colours too, so a tile can be tapped without the board changing. The
+Board tab is therefore made inert while the feature is on:
+
+- `BoardColors.noticeStockThemes` is hooked into `ThemeSettingsActivity.onCreate` and says it
+  when the screen opens, once per app run so repeat visits stay quiet.
+- Each board tile goes through one callback — `ThemeSettingsScreenKt$ThemeSettingsScreen$5$1.q`
+  (`(Lcom/chess/themes/c;)V`, the only method in the app that takes a board and returns nothing),
+  which stores the choice in the screen's state and then saves it. `BoardColors.blockStockBoardSelection`
+  is hooked in front of it: while the feature is on it returns true, so the choice is neither
+  stored nor saved and the tile does nothing; every such tap toasts *"These boards are disabled.
+  Turn Board colors off in hyzor's Patches."*, except within five seconds of the screen's own
+  notice, which the user just read.
+
+Compose cannot grey the tiles out from a patch, so an inert tile plus the toast is what "disabled"
+looks like here. The other tabs (*Pieces*, *Background*, *Sounds*) and the *Theme* presets keep
+working — only the board is replaced, so only its tiles are blocked.
 
 ## Caveats
 
@@ -638,21 +650,28 @@ hooks read `enabled()` alone — so the patch-level toggle is the one place that
 these colours and chess.com's own board.
 
 - Build clean, `checkAndroidApi` included; `--validate` resolved every fingerprint once,
-  `Changed 8 of 91398 classes to mutable`.
-- Emitted DEX, `ThemeSettingsActivity.onCreate` (the `More → Theme` screen): instruction 0 is
-  `invoke-static … BoardColors.noticeStockThemes()`, ahead of the app's own `setContent`.
+  `Changed 9 of 91398 classes to mutable` (the theme activity and the tile callback on top of
+  the seven the patch already touched).
+- Emitted DEX: instruction 0 of `ThemeSettingsActivity.onCreate` is
+  `invoke-static … BoardColors.noticeStockThemes()`, ahead of the app's own `setContent`; in
+  `ThemeSettingsScreenKt$ThemeSettingsScreen$5$1.q` the guard is
+  `blockStockBoardSelection(p1)`, `move-result v0`, `if-eqz v0` to the untouched body,
+  `return-void`.
 - On the device, feature **on**: the page shows the preview, the 20 presets and the custom
   rows, no switch, and the caption ends "…turning Board colors off on the main page brings
   them back". `More → Theme → Board` draws the patch's colours in its big preview while the
-  list still shows *Walnut* selected, and a two-line toast says "Board colors replaces these
-  boards. Switch it off in hyzor's Patches." — once per app run, so a second visit to the
-  screen in the same session is silent.
-- Feature **off** (switch on the settings list): the same screen draws the app's patterned
-  *Walnut* board, no toast, and the feature page says it is off and keeps the colours for when
-  it is switched back on.
-- `screenshots/02-board-colors-page.png`, `03-…-caption.png`, `09-theme-toast-on.png`,
-  `10-theme-second-visit.png`, `08-theme-off.png`, `11-page-on-caption.png`,
-  `12-page-off-caption.png`.
+  list still shows *Walnut* selected; the screen toasts "These boards are disabled. Turn Board
+  colors off in hyzor's Patches." when it opens and again on a board tap, and **the tap changes
+  nothing** — *Walnut* stays selected, checked in the UI dump (`text=Walnut` above the grid)
+  and on the screen.
+- Feature **off** (switch on the settings list): the same tap now selects — the label above the
+  grid went *Walnut → Green* and the big preview went to the green board; the feature page says
+  it is off and keeps the colours for when it is switched back on.
+- `screenshots/02-board-colors-page.png`, `03-…-caption.png`, `17-theme-disabled-toast.png`,
+  `18-tile-tap-blocked.png`, `19-tile-works-when-off.png`, `08-theme-off.png`,
+  `11-page-on-caption.png`, `12-page-off-caption.png`.
 
 Not exercised: a game board with the feature switched off after being on (the theme screen's
-own preview was the check, and the hooks are the same two methods that produced it).
+own preview was the check, and it is the same two hooks that draw the board), and the *Theme*
+tab, whose presets still set a board underneath our colours — only the Board tab's tiles are
+blocked.
