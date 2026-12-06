@@ -173,11 +173,39 @@ that is the only folder an app may run a program from. The patch writes
 | ABI | Where its engine comes from |
 |---|---|
 | `arm64-v8a` | upstream's `stockfish-android-arm64-universal.tar.gz` from the Stockfish 19 release |
+| `armeabi-v7a` | upstream's `stockfish-android-armv7-neon.tar.gz` from the same release |
 | `x86_64` | this project's `chess-engines` release asset, `stockfish-19-android-x86_64.tar.gz` |
 
 `Engines.kt` carries the SHA-256 of each archive and of the engine inside it, and both are
 checked before the APK is written; a verified copy is reused from the system temp directory
 between runs.
+
+### The two ARM engines
+
+Both are upstream's own binaries, used as published:
+
+| | `arm64-v8a` | `armeabi-v7a` |
+|---|---|---|
+| archive | `stockfish-android-arm64-universal.tar.gz`, 80,233,187 bytes, `ebb24051…` | `stockfish-android-armv7-neon.tar.gz`, 80,008,700 bytes, `47c34963…` |
+| engine in it | `stockfish/stockfish-android-arm64-universal`, `ffd8fc20…` | `stockfish/stockfish-android-armv7-neon`, `993a3e8b…` |
+| ELF | 64-bit AArch64, static | 32-bit ARM, EABI5, static, `0x5000200` |
+
+The 32-bit engine is `ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically
+linked, for Android 29, built by NDK r27c (12479018), stripped`, 99,697,096 bytes — the same
+NDK and build program as the arm64 one, at
+`ARCH=armv7-neon` with the NNUE net embedded. Two consequences, both worth knowing before
+reading a bug report:
+
+- **NEON is assumed.** `armv7-neon` is the only 32-bit ARM build upstream publishes; there is no
+  baseline-armv7 asset to fall back to. A 32-bit ARM device without NEON would die on the first
+  NEON instruction, and nothing in the patch can detect or prevent that. NEON is optional in
+  ARMv7-A, but every SoC that ships an Android 9 (API 28, the app's `minSdkVersion`) build has
+  it, and the patch has no device to test the exception on.
+- **The binary's `.note.android.ident` says API 29, while the app's `minSdkVersion` is 28.**
+  Upstream's arm64 engine carries the same note — both were built for Android 29 by NDK r27c —
+  and no run-time check reads it: nothing links or gates a statically linked executable on that
+  note. An API 28 armeabi-v7a device is still untested here, which is a gap in the arm64 build
+  too; see [Verified for armeabi-v7a](#verified-for-armeabi-v7a).
 
 ### Why x86_64 has an engine of its own
 
@@ -237,14 +265,16 @@ tar czf stockfish-19-android-x86_64.tar.gz -C pkg stockfish   # 79,526,878 bytes
 ### Options
 
 - **Engine build**: `Every native ABI in the app` (default) writes an engine for each supported
-  ABI the APK carries, so a four-ABI APKM works whichever build the device installs. `arm64-v8a`
-  or `x86_64` writes only that one, halving the download of a universal-APKM patch on a phone.
+  ABI the APK carries, so a four-ABI APKM works whichever build the device installs. `arm64-v8a`,
+  `armeabi-v7a` or `x86_64` writes only that one: a phone needs one engine, not three, and each
+  is an ~80 MB download.
 - **Downloaded Stockfish archive**: an archive fetched by hand, used instead of the download. It
   is matched by SHA-256, so it serves the ABI whose build it holds; anything else still
   downloads. This is the way in when the patcher itself cannot make HTTPS work.
 
-32-bit ABIs (`armeabi-v7a`, `x86`) get no engine: a build that carries only those folders fails
-the patch with them named in the message, rather than installing a feature that cannot start.
+32-bit `x86` still gets no engine — nothing here builds for it, and the APKM's `split_config.x86.apk`
+is the only install type that lands there. A build that carries only `lib/x86` fails the patch with
+the supported ABI list in the message, rather than installing a feature that cannot start.
 
 A download failure whose cause chain holds
 `InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty` is the
@@ -338,6 +368,35 @@ engine, a signed-in account, and the `Engine build` option's `arm64-v8a` value (
 value was used for the install above). The 32-bit-only error path was run against a copy of
 the merged APK with its 64-bit `lib/` folders removed: both messages (no engine for the app's
 ABIs, and the forced `x86_64` mismatch) came out as written.
+
+### Verified for armeabi-v7a
+
+Static verification, 2026-12-06, Morphe CLI 2.6.3, bundle `patches-1.18.0.mpp` built from this
+change, four-ABI APKM `4.10.33-googleplay` (versionCode 280151). No 32-bit ARM device was
+attached — the two AVDs on this machine (`Pixel_9`, `Television_4K`) are x86_64 — so nothing below
+says the engine *runs* on an ARMv7 phone.
+
+- The release asset is the pinned one: `gh api …/releases/tags/sf_19` reports
+  `stockfish-android-armv7-neon.tar.gz` at 80,008,700 bytes with digest `47c34963…`, and the
+  downloaded file hashes to the same value. Its member `stockfish/stockfish-android-armv7-neon`
+  hashes to `993a3e8b…`, the digest in `Engines.kt`, and is the ELF32 ARM binary described above.
+  The same round re-checked the arm64 pins, which still hold: archive 80,233,187 bytes and
+  `ebb24051…`, engine `ffd8fc20…`, and the same API-29/NDK-r27c note in its `.note.android.ident`.
+- Default `Engine build` (`every`, no `--striplibs`) wrote all three engines in one run —
+  `Stockfish 19 (arm64-v8a|armeabi-v7a|x86_64) written to lib/<abi>/libstockfish.so` — and the three
+  `libstockfish.so` entries in the patched APK hash to `ffd8fc20…`, `993a3e8b…` and `6c57c1e5…`.
+  Before this change the same command wrote two.
+- `--striplibs armeabi-v7a` (the merge drops the other ABI splits, so the patch sees one ABI)
+  produced a 233,491,413-byte APK whose `lib/armeabi-v7a/libstockfish.so` hashes to `993a3e8b…`.
+- `-O stockfishEngine=armeabi-v7a` on the unstripped four-ABI APKM wrote only `lib/armeabi-v7a`;
+  the two other engines were not downloaded or written.
+
+Not exercised: engine start and the UCI handshake on ARMv7, arrows/eval bar from the 32-bit
+engine, the NEON-less case (no such build exists upstream, and no device here to try), an
+Android 9 (API 28) armeabi-v7a device against the binary's API-29 note, and the "no build for
+the app's ABIs" message after the ABI list grew — `--striplibs x86` cannot fake an x86-only
+merge, because the merge keeps the `x86_64` split alongside it and the patch then writes the
+x86_64 engine.
 
 ## Lichess puzzles in the puzzle screen
 
