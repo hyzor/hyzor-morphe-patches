@@ -164,7 +164,7 @@ migrate it before adding new work:
 | Python 3 | `tools/verify_fingerprints.py`, README generator | Standard library only. |
 | jadx / apktool | re-resolving fingerprints | Optional, but you will need one to read a new APK version. |
 | Node.js + npm | release tooling only | semantic-release runs in CI; local builds don't need it. |
-| An arm64 Android phone (optional) | checks an emulator cannot do | Chess.com's Stockfish is arm64-only; confirm with the user before switching from the emulator. |
+| An arm64 Android phone (optional) | checks an emulator cannot do | Chess.com's Stockfish runs from an engine per ABI, so an x86_64 emulator covers the x86_64 asset and only a phone runs the arm64-v8a one; confirm with the user before switching from the emulator. |
 
 Libraries (pinned in `gradle/libs.versions.toml`):
 
@@ -633,7 +633,7 @@ If it reports a virtual device, continue. If it reports none, ask the user to st
 (Android Studio's Device Manager, or `emulator -avd <name>`) and wait; then rerun the check.
 For an attended wait, `tools/check-device.sh --wait 300` polls for five minutes. Do not
 silently switch to a physical phone: ask first, and use one only for checks the emulator
-cannot do — for example Chess.com's arm64-only Stockfish.
+cannot do — for example an arm64-v8a Stockfish engine, which needs the ARM build of the app.
 
 ### 2. Build and apply
 
@@ -712,7 +712,7 @@ claim in the PR.
 | Sleep as Android | Premium surfaces unlocked; no unknown-signature warning; Cloud Premium patch only when selected. With *Disable tracking*: `logcat` shows `App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled` even after agreeing to the analytics consent, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
 | SnoreLab | Grant microphone first (`adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`); start and stop a session; Trends has no upgrade banner; *Settings → Profile → Your Subscription* reports “You're managing your snoring with SnoreLab Premium”; Playback Options accepts the premium-only **Full** night mode. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest`, `Event not sent since app measurement is disabled` and the Crashlytics “automatic data collection DISABLED by … manifest flag” line, has no AppsFlyer output, `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission, and Settings → Profile → Privacy shows **Third Party Tracking** off. |
 | NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled`, has no `AppsFlyer`/`Datadog` lines, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
-| Chess.com | Noam's Patches row appears; only selected patches are listed; ads gone; Arrows draws on the board; Stockfish analyses offline (after the patch-time download); optionally clone installs as `com.chess.noam` alongside the stock app. |
+| Chess.com | Noam's Patches row appears; only selected patches are listed; ads gone; Arrows draws on the board; Stockfish analyses offline (after the patch-time download, on an ABI the app has an engine for — arm64-v8a on a phone, x86_64 on an x86_64 emulator or WSA); optionally clone installs as `com.chess.noam` alongside the stock app. |
 | Duolingo | Fresh install + email login works; Super Dashboard and profile badge; debug options open; one launcher icon; RampUp timer only if the account has a challenge. |
 | Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. With *Disable telemetry*: cold start leaves no `Amplitude` SDK lines in `logcat` (the stock build has them) and no `rawDataLog`/mediation traffic; Firebase's own manifest provider still initialises `FirebaseApp`, so Firebase Installations/Remote Config still call Google, and Crashlytics still logs `Initializing` — that silence comes from *Remove internet…*, not from the consent hook. With *Remove internet…*: `adb shell dumpsys package com.teslacoilsw.launcher \| grep INTERNET` shows no permission, sockets fail with `android_getaddrinfo failed: EPERM`/`EAI_NODATA`, and home, drawer, gestures and local search still work while weather and Nova Now stay empty. |
 | FolderSync | About / settings report the Premium version; no ads on the dashboard; the folder-pair webhook and Automation options are unlocked; more than two accounts and folder pairs can be created. With *Disable tracking*: no Google consent dialog on first start, Settings → Privacy shows **Crash reporting** and **Usage Analytics** off, and the package declares no `AD_ID` permission. |
@@ -803,6 +803,11 @@ force-stop the app so the next test starts cold.
   (host support, `bd1d5aa`), so the domain follows the repository instead of being hard-coded.
   The release *path* is still GitHub's; on a move to GitLab, change it to
   `https://${host}/${owner}/${repo}/-/releases/v${version}/downloads/patches-${version}.mpp`.
+- Chess.com's x86_64 Stockfish is published as a non-semver `chess-engines` release asset
+  (see [docs/apps/chess-com.md](docs/apps/chess-com.md#stockfish-analysis)). Creating such a
+  release makes GitHub mark it *Latest* and takes `releases/latest` from the newest bundle
+  release; afterwards move the flag back with
+  `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -F make_latest=true`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
 
@@ -838,10 +843,22 @@ force-stop the app so the next test starts cold.
   the `L…;` descriptor fails at patch time (or worse, at runtime).
 - **WebViews are out of reach:** NYT Games' puzzles are web content; no resource or bytecode
   patch reaches them. Don't promise colour changes there.
-- **Stockfish patch:** needs internet, is arm64-only, downloads ~80 MB, and caches the
-  verified engine in the system temp directory.
+- **Stockfish patch:** needs internet, downloads ~80 MB per ABI, and caches the verified
+  engine in the system temp directory. Android extracts a native library only from the one
+  ABI folder it picked for the app, so an engine in any other `lib/<abi>/` is invisible
+  (the app logs `no engine was patched for this device's ABI`). The patch writes one for
+  every supported ABI the APK carries, or for the ABI chosen with its *Engine build*
+  option. Upstream publishes arm64-v8a and armeabi-v7a Android builds only: the x86_64
+  engine is cross-built here with NDK r27c (`ARCH=x86-64-sse41-popcnt`) and published as
+  this repo's `chess-engines` release asset, and 32-bit ABIs get no engine at all.
 - **Clone Chess.com:** changes the package to `com.chess.noam`; test it as a separate app,
   not as an update.
+- **A patcher with no trusted roots can't download anything:**
+  `InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty` inside a
+  patch's download failure is the patching app's own certificate store (Morphe Manager on
+  some ROMs and Windows Subsystem for Android), not the network or a firewall. Patch on a
+  desktop, or hand the patch a downloaded archive where it offers an option for one
+  (Chess.com's *Downloaded Stockfish archive*).
 - **Permissions reset on reinstall** (SnoreLab's microphone is the common one).
 - **Server-side limits stay:** every patch here changes the client only; never describe one
   as unlocking a server entitlement.
