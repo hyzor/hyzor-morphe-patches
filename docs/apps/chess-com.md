@@ -116,11 +116,9 @@ overrides the board while one of its own colours is selected.
 - **One target, no fallbacks.** The patches name the supported build's classes and methods
   directly; there is no older version's shape behind a lookup. A class or method that moves
   in a new build fails the patch instead of matching a stale shape.
-- **Stockfish analysis needs internet while patching.** The patch downloads the official
-  Stockfish 19 Android arm64 build (about 80 MB) from Stockfish's GitHub, verifies the
-  archive and engine SHA-256, and places it at `lib/arm64-v8a/libstockfish.so`. It is
-  arm64-only, and only runs on a device that supports it. The download is cached in the
-  system temp directory between runs.
+- **Stockfish analysis needs internet while patching**, and an engine for the ABI the app
+  installs with — see [Stockfish analysis](#stockfish-analysis) for where each ABI's engine
+  comes from, the two options, and what a failed download means.
 - **Patching Chess.com needs a lot of memory.** The APKM is 236 MB and its 36 modules are
   merged before patching, and every class a patch makes mutable is compiled into a new DEX
   file. Scanning the app through `mutableClassDefBy` once made all 87,519 classes mutable:
@@ -142,6 +140,103 @@ overrides the board while one of its own colours is selected.
 - **Nothing premium is unlocked on the server.** *Unlock Premium content* forces the app's
   tier check to the top tier, so every client-side gate opens; the chess.com backend still
   decides what the account may play or download.
+
+## Stockfish analysis
+
+The extension runs Stockfish as a child process, so the engine has to be inside the APK:
+Android extracts a native library from `lib/<abi>/` into the app's native library folder, and
+that is the only folder an app may run a program from. The patch writes
+`lib/<abi>/libstockfish.so` while it runs, one engine per ABI the app carries:
+
+| ABI | Where its engine comes from |
+|---|---|
+| `arm64-v8a` | upstream's `stockfish-android-arm64-universal.tar.gz` from the Stockfish 19 release |
+| `x86_64` | this project's `chess-engines` release asset, `stockfish-19-android-x86_64.tar.gz` |
+
+`Engines.kt` carries the SHA-256 of each archive and of the engine inside it, and both are
+checked before the APK is written; a verified copy is reused from the system temp directory
+between runs.
+
+### Why x86_64 has an engine of its own
+
+Upstream publishes Android builds for `arm64-v8a` and `armeabi-v7a` only, and the ARM one does
+not run on an x86_64 device. Both dead ends were measured on the API 36
+`sdk_gphone64_x86_64` emulator instead of assumed:
+
+- With a four-ABI build, Android sets `primaryCpuAbi=x86_64` and extracts only `lib/x86_64`, so
+  an arm64-only engine is not there at all:
+  `MorpheChessCom: Stockfish is not in /data/app/…/lib/x86_64: no engine was patched for this
+  device's ABI`. The feature then does nothing after its "could not start" toast.
+- Installing an arm64-only build so Android picks `arm64-v8a` and the ARM translator makes the
+  engine's process die at once: `ndk_translation_program_runner_binfmt_misc_arm64` is the
+  command line, the signal is `SIGSEGV` with `fault addr 0x0`. Translated ARM is not a way to
+  run Stockfish on x86_64.
+
+So the engine has to be a real x86_64 Android binary. This is the whole recipe for the asset:
+
+```bash
+NDK=$PWD/.tmp/_shared/ndk/android-ndk-r27c   # Stockfish's Makefile wants r27c or later
+cd stockfish/src                             # src/ from the sf_19 linux tarball
+PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH" \
+  make -j16 build ARCH=x86-64-sse41-popcnt COMP=ndk
+llvm-strip stockfish                          # 99,918,384 bytes
+mkdir -p pkg/stockfish && cp stockfish pkg/stockfish/stockfish-android-x86_64
+tar czf stockfish-19-android-x86_64.tar.gz -C pkg stockfish   # 79,526,878 bytes
+```
+
+- `ARCH=x86-64-sse41-popcnt` is the Android x86_64 ABI's own floor (SSE4.1 + POPCNT), so the
+  binary runs on every x86_64 Android device, emulator and Windows Subsystem for Android
+  included. The result is `ELF 64-bit … interpreter /system/bin/linker64, for Android 29,
+  built by NDK r27c`, needing only `libm.so`, `libdl.so` and `libc.so`, with the NNUE net
+  embedded like upstream's.
+- `ARCH=x86-64-universal`, which upstream uses for its Linux builds, does not cross-build with
+  the NDK: `universal/entry_x86.cpp` asks for `__builtin_cpu_supports("vaes")` and
+  `("avxvnni")`, which NDK r27c's clang rejects. A universal (multi-slice) build would pick an
+  AVX2 slice on hardware that has one; the ABI floor build is the faster thing to ship.
+- The asset lives under this repository's non-semver `chess-engines` release tag, outside the
+  release stream the semantic-release job publishes, so a rebuild replaces it there. Bump the
+  archive and engine SHA-256 in `Engines.kt` with any rebuild, and publish the new asset before
+  the bundle that points at it.
+- A release tag created that way becomes GitHub's *Latest* release and takes `releases/latest`
+  away from the newest bundle release. Move the flag back afterwards:
+  `gh api -X PATCH repos/<owner>/<repo>/releases/<newest bundle release id> -F make_latest=true`.
+
+### Options
+
+- **Engine build**: `Every native ABI in the app` (default) writes an engine for each supported
+  ABI the APK carries, so a four-ABI APKM works whichever build the device installs. `arm64-v8a`
+  or `x86_64` writes only that one, halving the download of a universal-APKM patch on a phone.
+- **Downloaded Stockfish archive**: an archive fetched by hand, used instead of the download. It
+  is matched by SHA-256, so it serves the ABI whose build it holds; anything else still
+  downloads. This is the way in when the patcher itself cannot make HTTPS work.
+
+32-bit ABIs (`armeabi-v7a`, `x86`) get no engine: a build that carries only those folders fails
+the patch with them named in the message, rather than installing a feature that cannot start.
+
+A download failure whose cause chain holds
+`InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty` is the
+patcher's own certificate store being empty (Morphe Manager on some ROMs, WSA included), not a
+blocked network: the patch says so and points at Morphe Desktop or the CLI. Anything else keeps
+the older advice about VPNs, DNS and ad blockers.
+
+### Verified on x86_64
+
+2026-12-06, API 36 `sdk_gphone64_x86_64` emulator, Morphe Desktop 2.6.3, bundle
+`1.16.1-dev.1`: the four-ABI APKM patched with the default set plus *Stockfish analysis*
+(`--striplibs x86_64`) installed as `primaryCpuAbi=x86_64`; **More → Explorer** drew the
+patch's eval bar (`+0.3`) and its two engine arrows for e4 and d4, and `ps -A` listed
+`libstockfish.so` as the app's child process (298 MB RSS). That run took the engine from the
+published asset, with an empty temp cache: the patch fetched
+`…/releases/download/chess-engines/stockfish-19-android-x86_64.tar.gz`, and the same URL
+fetched by `curl` hashes to the pinned `629d0152…`. The same build with only the Stockfish
+patch applied started the engine as well, but drew nothing: the arrows and the bar live behind
+**Arrows in games**' board hooks.
+
+Not exercised on x86_64: arrows in a game or a bot game, the Lichess/Game Review path, a
+signed-in account, and the `Engine build` option's `arm64-v8a` value (the x86_64 value was used
+for the install above). The 32-bit-only error path was run against a copy of the merged APK
+with its 64-bit `lib/` folders removed: both messages (no engine for the app's ABIs, and the
+forced `x86_64` mismatch) came out as written.
 
 ## Lichess puzzles in the puzzle screen
 
@@ -197,9 +292,24 @@ itself, and **Clone Chess.com** changes the package name.
 
 ## First-run onboarding
 
-Not recorded for `4.10.27`.
+Recorded 2026-12-06 on a clean `4.10.27-googleplay` install (API 36 x86_64 emulator, the
+default patch set plus Stockfish):
 
-FILL: walk a clean install and write down, in order, the first screen, each button or row
-tapped (sign-in can be skipped for the board/ads checks; note the exact "skip"/"not now" label
-if there is one), and the screen the flow ends on. Also note the cloned `com.chess.noam` build,
-which installs as a second app and needs its own first run.
+1. **Sign-in screen** — "Play. Learn. Have Fun!", Phone Number / Continue with Email / Continue
+   with Google, and **Play as Guest** in a pill at the bottom. Tap **Play as Guest**; there is
+   no other way past this screen.
+2. **"Allow Chess to send you notifications?"** — tap **Don't allow**. The guest session
+   sometimes does not start on the first tap and the sign-in screen returns: tap **Play as
+   Guest** again.
+3. **Welcome card**, one page per applied feature group (the extension's own). Page 1 "Thanks for
+   patching!" → **Next**; page 2 "First, a couple of quick choices." (Game Review: Local
+   Stockfish depth Fast / Standard / Deep / Maximum, Analyze with Lichess) → **Next**; page 3
+   "Lichess puzzles" (Download 20k / 50k / 100k / 500k / All puzzles, or nothing) → **Done**.
+   With a smaller patch set there is only page 1 and its button reads **Done**.
+4. The flow ends on **Home** with the bottom bar Home · Puzzles · Learn · Watch · More.
+
+No permission grant and no sign-in are needed for the patched surfaces: **More → Analysis**
+(New Analysis / Set Up Position / Paste PGN or FEN / Previous Analysis), **More → Explorer**, and
+the **Noam's Patches · hyzor** row at the top of More, which opens the extension's settings. The
+cloned `com.chess.noam` build installs as a second app and walks the same screens on its own
+first run.
