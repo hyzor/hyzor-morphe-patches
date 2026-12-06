@@ -208,6 +208,32 @@ The cost is the internet-facing surface: weather, Nova Now promo cards, Sesame i
 Nova AI and update checks stay empty. That is why the patch is `default = false` and has to be
 selected explicitly.
 
+## First-run onboarding
+
+9.0.5, clean install: the app opens a welcome card, not the launcher
+(`screenshots/01-90500-home.png`).
+
+1. **Welcome to Nova Launcher** — one **Get started** button in the middle, **Restore backup**
+   bottom-left, **Skip setup** bottom-right.
+2. Tap **Skip setup**. On a 1080 × 2424 emulator the target is `(949, 2301)`.
+3. The home screen appears under the system dialog **"Set Nova Launcher as your default home
+   app?"**. **Cancel** keeps Pixel Launcher as home and changes nothing for the patch checks;
+   **Set as default** is only needed when a check uses the home key. The launcher is already
+   running either way.
+4. The flow ends on the home screen. Skip the launcher entirely for a settings check:
+
+   ```bash
+   adb shell am start -n com.teslacoilsw.launcher/.preferences.SettingsActivity
+   ```
+
+5. In settings the version row is the last group — about six swipes past **App drawer**,
+   **Manage Subscription** (still listed; it is the store paywall, not a gate) and **Select
+   default launcher**. `App drawer` → **Hide apps** is the quickest Prime-gated row to tap, and
+   it can render an empty list until the drawer has been opened once (emulator quirk, see
+   below).
+
+Nothing in this flow needs an account.
+
 ## Verification
 
 ### 9.0.5 (current target)

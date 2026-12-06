@@ -129,6 +129,16 @@ silent.
 Firebase **Auth** is untouched: sign-in and the license backend keep working, and the patch
 only silences reporting.
 
+## First-run onboarding
+
+The patched 3.6.5 build was installed fresh and onboarded before the drawer/settings checks.
+`OnboardingActivity` is also a telemetry consumer: its consent handling is one of the three
+callers of `SEApp`'s `setAnalyticsEnabled()` (see *Disable telemetry*).
+
+FILL: the onboarding pages and their buttons were not recorded by title on 3.6.5; the next
+clean install should list them, and note whether the patched build still shows the
+usage-statistics consent page (the switch is still shown, but the flag it drives is forced off).
+
 ## Verification
 
 Static checks:

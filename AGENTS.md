@@ -160,7 +160,7 @@ migrate it before adding new work:
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
 | Android virtual device | default runtime testing | `tools/check-device.sh` reports the attached emulator; if none is attached, ask the user to start one. |
-| Morphe CLI | applying and testing the bundle | Installed globally via Homebrew as `morphe` (`/home/linuxbrew/.linuxbrew/bin/morphe`). It reports **2.6.3** as of 2026-12-06; older outputs in `.tmp/` were made with 1.19.0, 2.1.1, 2.4.0 and 2.5.0, and 2.6.3 was used for the 9.0.5 Nova port. See [Morphe CLI and signing](#morphe-cli-and-signing). |
+| Morphe CLI | applying and testing the bundle | Installed globally with Homebrew as `morphe` (`/home/linuxbrew/.linuxbrew/bin/morphe`). **Expect it to move:** `brew upgrade` has jumped it 1.19.0 → 2.1.1 → 2.4.0 → 2.5.0 → 2.6.3 across this repo's life, so a version written in these pages is an observation, not a pin. Run `morphe --version` and record what it says; the compatibility that matters to users is the patcher pin in `gradle/libs.versions.toml`, not the CLI build. See [Morphe CLI and signing](#morphe-cli-and-signing). |
 | Python 3 | `tools/verify_fingerprints.py`, README generator | Standard library only. |
 | jadx / apktool | re-resolving fingerprints | Optional, but you will need one to read a new APK version. |
 | Node.js + npm | release tooling only | semantic-release runs in CI; local builds don't need it. |
@@ -240,16 +240,20 @@ reported to `patches/build/reports/animalsniffer/` (nothing is written when the 
 The CLI is installed globally with Homebrew and is the standard way to apply the bundle:
 
 ```bash
-morphe --version       # Morphe Desktop v2.6.3 (was 2.5.0 when this repo's pins were set)
+morphe --version       # whatever it is today; 2.6.3 was current on 2026-12-06
 command -v morphe      # /home/linuxbrew/.linuxbrew/bin/morphe
 ```
 
-Morphe **2.6.3** is what the CLI on this machine reports (2.5.0 was current when this repo's
-pins were set). Older outputs in `.tmp/` were made with 1.19.0, 2.1.1 and 2.4.0; their
-`patched-apps.json` records the version. The `patch` flags used here
-(`--patches`, `--exclusive`, `-e`, `--validate`, `--keystore*`, `-o`, `--result-file`) are the
-same, but record the version in the apply log/PR. In `list-patches`, `--patches` is the
-long form and `-p` means `--with-packages`, which is easy to mix up.
+Morphe releases often and `brew upgrade` moves this CLI without asking, so treat every version
+number in this repository — here, in an app page, in a PR — as the date it was observed, never
+as a pin. Take the number from `morphe --version` at the start of a test round, put it in the
+apply log and the app page's verification record, and expect it to have changed next month.
+The `patch` flags used here (`--patches`, `--exclusive`, `-e`, `--validate`, `--keystore*`,
+`-o`, `--result-file`) have survived every jump so far; if an apply dies on an unknown flag or
+a changed default, that is the CLI having moved, not the patch being wrong — check
+`morphe patch --help` before touching a fingerprint. The outputs in `.tmp/` record their own
+version in `patched-apps.json`. In `list-patches`, `--patches` is the long form and `-p` means
+`--with-packages`, which is easy to mix up.
 
 ### Data directory
 
@@ -500,6 +504,7 @@ Suggested headings — keep the ones that apply, don't add a heading just to hav
 ```text
 ## How the app decides …      the decision the patch rewrites, with class/method names
 ## What the patch changes     hook map: patch → class → method → effect
+## First-run onboarding       clean-install tap path to the main screen, plus shortcuts
 ## Port notes                 target-to-target changes, re-resolved fingerprints
 ## Known issues and limits    what cannot be patched, and why
 ## Verification               build, device, date, and what was not exercised
@@ -542,8 +547,8 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
 3. Attribute the port in the source header, `NOTICE`, and the *Credits* section of the root
    `README.md`; the *License* section at the bottom only carries the GPLv3 text and links.
 4. Add `docs/apps/<app>.md`, the app's handbook: how the license/entitlement is decided, the
-   hook map, known issues and limits, the verification record and the port notes (see
-   [Per-app handbooks](#per-app-handbooks-docsapps)).
+   hook map, the clean-install onboarding path, known issues and limits, the verification
+   record and the port notes (see [Per-app handbooks](#per-app-handbooks-docsapps)).
 5. Add a `### <App>` summary under `## 📱 Apps` in the root `README.md`: a short paragraph on
    how the patch set works and a link to `docs/apps/<app>.md`. Keep the summaries
    alphabetical by app name, the same order as the generated bundle index. The bundle index
@@ -599,12 +604,15 @@ bundle, keep them together in `in/` and name the base file in the PR notes.
 5. Update the `TARGETS` in `tools/verify_fingerprints.py` so the next check covers the new
    version.
 6. Build, apply to the new APK, and run the device checks.
-7. Update the app's handbook in `docs/apps/` — the new target in the port notes, every
+7. Walk the first-run flow on the fresh install and re-record it in the handbook's
+   `## First-run onboarding`: onboarding screens get redesigned between releases, so the tap
+   path from the previous target is not evidence for the new one.
+8. Update the app's handbook in `docs/apps/` — the new target in the port notes, every
    re-resolved fingerprint, the verification record and anything the update disproved — plus
    the `### <App>` summary in the README when the supported target is mentioned there, and the
    target in the app table at the top of this file (`AGENTS.md`). The README bundle index and
    `PATCHES.md` regenerate from `Compatibility` on the next release.
-8. Commit with `bump(<app>): support <version>` — `bump:` maps to the release's
+9. Commit with `bump(<app>): support <version>` — `bump:` maps to the release's
    “Updated App Support” section. Drop the previous target unless the exception above applies.
 
 Never bump a version in `Constants.kt` before the fingerprints are verified: Morphe will
@@ -657,7 +665,33 @@ adb uninstall com.chess
   a root-level backup, or a throwaway test account.
 - If the output is split APKs, install all of them with `adb install-multiple`.
 
-### 4. Smoke test and logs
+### 4. First-run onboarding
+
+A clean install almost never lands on the usable screen: every app in the table opens a
+welcome/intro/setup flow (welcome card, "Skip setup", a default-launcher prompt, a wizard page,
+a sign-in or consent screen). Walking it by hand on every round costs minutes and is different
+per app, so it is written down.
+
+**The rule:** every app page under [`docs/apps/`](docs/apps/) carries a
+`## First-run onboarding` section, kept current with the supported target, that names:
+
+- the screen the app opens on, and the exact button/row labels to tap, in order;
+- anything that must be dismissed rather than accepted (a "set as default" prompt, an upsell,
+  a consent dialog the stock build shows and the patched one does not);
+- the screen the flow ends on (the one you screenshot), and whether a sign-in or a
+  permission grant is required before the patched surface is reachable.
+
+Also write down shortcuts that skip the flow where they exist, because they are the fastest
+path for the next round: Nova's settings open straight from
+`adb shell am start -n com.teslacoilsw.launcher/.preferences.SettingsActivity`, SnoreLab's
+microphone is granted with `adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`
+instead of the in-app prompt, and Trakt's checks continue from a signed-in state.
+
+If the flow has not been recorded for the current target, the section says so with a `FILL:`
+line naming the app and the target version, and the next clean install fills it. Do not
+invent a tap sequence from a previous version — onboarding screens change between releases.
+
+### 5. Smoke test and logs
 
 ```bash
 adb logcat -c
@@ -670,7 +704,7 @@ Expect: cold start without a fatal exception, the app still signed in when the s
 unchanged, and the patched surfaces reachable. Take a screenshot of each result you will
 claim in the PR.
 
-### 5. Per-app checks
+### 6. Per-app checks
 
 | App | What to verify |
 |---|---|
@@ -693,14 +727,14 @@ verified in the patched DEX, account has no challenge”). Be explicit about sta
 verification — it is better than claiming a UI check you did not do. Write the result into
 the app's handbook under "Verification", including the build, the device and the gap.
 
-### 6. When the UI cannot reach the feature
+### 7. When the UI cannot reach the feature
 
 Some things cannot be triggered on a test account. Pull the patched APK and check the
 bytecode instead (`jadx`, `baksmali`, or `dexdump`), and say in the PR that it was verified
 statically. `tools/verify_fingerprints.py` on the stock APK plus a `--validate` apply covers
 the “did the hook land” half.
 
-### 7. Cleanup
+### 8. Cleanup
 
 ```bash
 adb uninstall com.chess
@@ -735,6 +769,10 @@ force-stop the app so the next test starts cold.
   limitation and verification result goes into it in the same change that produced it (see
   [Per-app handbooks](#per-app-handbooks-docsapps)). If a later test or report disproves
   something written there, fix the page rather than leaving the contradiction.
+- The `## First-run onboarding` section is part of that rule, not an optional extra: it is
+  what makes the next round's device check take seconds instead of a minute of tapping. Keep
+  its labels and its landing screen current, and keep the shortcuts (`am start -n …`,
+  `pm grant …`) that bypass it.
 - Support one version per app by default: port the patches forward when a new build lands and
   drop the old target, unless there is a specific reason to keep both (see
   [Supporting a new app version](#supporting-a-new-app-version)).
@@ -834,6 +872,10 @@ force-stop the app so the next test starts cold.
   bundle — Morphe then reports the target as incompatible with zero patches changed. Select the
   newest by mtime
   (`ls -t ... | head -1`) and check for `Changed N of M classes to mutable` in the log.
+- **Morphe CLI version drift:** `brew upgrade` moves the CLI between sessions (2.5.0 → 2.6.3
+  in one jump on 2026-12-06). A version quoted in this file, an app page or a PR is the date it
+  was observed. Don't "correct" a stale number by pinning it — run `morphe --version`, record
+  that, and check `morphe patch --help` when a flag or default behaves differently.
 
 ## Further reading
 
