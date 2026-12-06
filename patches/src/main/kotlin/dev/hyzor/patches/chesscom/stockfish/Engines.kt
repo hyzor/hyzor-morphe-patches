@@ -11,6 +11,7 @@ import java.net.URL
 import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
+import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.logging.Logger
@@ -242,8 +243,19 @@ internal object Engines {
             readTimeout = READ_TIMEOUT_MS
         }
         if (checkCertificates) return connection
-        val context = SSLContext.getInstance("TLS")
-        context.init(null, arrayOf(TrustAnything), SecureRandom())
+        val context = try {
+            SSLContext.getInstance("TLS").apply { init(null, arrayOf(TrustAnything), SecureRandom()) }
+        } catch (e: GeneralSecurityException) {
+            // A runtime without a usable TLS provider is a third failure mode of its own: say which,
+            // rather than reporting a network error for it.
+            throw PatchException(
+                "This patcher's certificate store is empty and it cannot open an unchecked TLS " +
+                    "connection either (${e.javaClass.simpleName}: ${e.message}), so Stockfish 19 cannot be " +
+                    "downloaded here. Patch on a computer with Morphe Desktop or the Morphe CLI, or hand an " +
+                    "archive to the \"Downloaded Stockfish archive\" option.",
+                e,
+            )
+        }
         (connection as HttpsURLConnection).apply {
             sslSocketFactory = context.socketFactory
             hostnameVerifier = HostnameVerifier { _, _ -> true }
