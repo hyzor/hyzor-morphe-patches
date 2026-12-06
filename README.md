@@ -21,7 +21,7 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.18.0](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.18.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**49 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.19.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.19.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**49 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -58,9 +58,10 @@ arm64 APKM.
 ### Chess.com
 
 Twenty patches on the bundle's Java extension: the **hyzor's Patches** row switches features
-on and off, Stockfish downloads its engine while patching (arm64-v8a from upstream, x86_64
-built from the same source for emulators and Windows Subsystem for Android), and Clone
-installs alongside the stock app as `com.chess.hyzor`. Only the current target is supported.
+on and off, Stockfish downloads its engine while patching (arm64-v8a and armeabi-v7a from
+upstream, x86_64 built from the same source for emulators and Windows Subsystem for Android),
+and Clone installs alongside the stock app as `com.chess.hyzor`. Only the current target is
+supported.
 
 [Patch groups, caveats and credits →](docs/apps/chess-com.md)
 

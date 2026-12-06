@@ -26,11 +26,11 @@ private const val EVERY_ABI = "every"
 @Suppress("unused")
 val stockfishPatch = patch(
     name = "Stockfish analysis",
-    description = "Stockfish 19 on your phone, offline (arm64-v8a and x86_64): best-move arrows on " +
-        "finished games, the analysis boards, the game explorer and Game Review (in a Lichess review, " +
-        "on the moves Lichess didn't mark), and an eval bar where chess.com has none of its own. It " +
-        "never shows while a game is being played or in puzzles. Patching downloads Stockfish 19 " +
-        "(80 MB per engine) while it runs, so it needs internet.",
+    description = "Stockfish 19 on your phone, offline (arm64-v8a, armeabi-v7a and x86_64): " +
+        "best-move arrows on finished games, the analysis boards, the game explorer and Game Review " +
+        "(in a Lichess review, on the moves Lichess didn't mark), and an eval bar where chess.com has " +
+        "none of its own. It never shows while a game is being played or in puzzles. Patching downloads " +
+        "Stockfish 19 (80 MB per engine) while it runs, so it needs internet.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
 
@@ -41,12 +41,13 @@ val stockfishPatch = patch(
         default = EVERY_ABI,
         values = mapOf(
             "Every native ABI in the app" to EVERY_ABI,
-            "arm64-v8a (phones and tablets)" to "arm64-v8a",
+            "arm64-v8a (64-bit ARM phones and tablets)" to "arm64-v8a",
+            "armeabi-v7a (32-bit ARM phones and tablets)" to "armeabi-v7a",
             "x86_64 (emulators, Windows Subsystem for Android)" to "x86_64",
         ),
         title = "Engine build",
         description = "Which native ABIs get an engine. Every ABI follows whichever build of the app " +
-            "is installed; picking one leaves out the other's 80 MB download.",
+            "is installed; picking one leaves out the other 80 MB downloads.",
         required = true,
     )
 

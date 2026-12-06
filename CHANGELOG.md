@@ -1,3 +1,9 @@
+## [1.19.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.18.0...v1.19.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+
+* **chesscom:** stockfish engine for armeabi-v7a ([cc8ada4](https://github.com/hyzor/hyzor-morphe-patches/commit/cc8ada4a7ab67aebf2d46108914a9f77f50cf170))
+
 ## [1.18.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.17.0...v1.18.0) (2026-12-06)
 
 ### ✨ New Features
