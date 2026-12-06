@@ -1,3 +1,11 @@
+## [1.16.2-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.2-dev.1...v1.16.2-dev.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** bound what the Stockfish archive reader will allocate ([49a84b9](https://github.com/hyzor/hyzor-morphe-patches/commit/49a84b9680546b7d8145b48c734d8473b141b008))
+* **chesscom:** fetch Stockfish on a patcher with an empty key store ([35f6541](https://github.com/hyzor/hyzor-morphe-patches/commit/35f65413f0909987a986f5addc8ed2085f00ea5a)), closes [#115](https://github.com/hyzor/hyzor-morphe-patches/issues/115) [#47](https://github.com/hyzor/hyzor-morphe-patches/issues/47)
+* **chesscom:** name a patcher that cannot open an unchecked TLS connection ([63c188b](https://github.com/hyzor/hyzor-morphe-patches/commit/63c188bdc358b8432ac82a9bfa4f58431d623027))
+
 ## [1.16.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.16.1...v1.16.2-dev.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
