@@ -404,6 +404,8 @@ TARGETS = {
     "Chess.com": {
         ("Lcom/chess/MainApplication;", "onCreate"):
             ("V", True, "hyzor's Patches settings", "extension hook: Application context and lifecycle"),
+        ("Lcom/chess/features/more/themes/settings/ThemeSettingsActivity;", "onCreate"):
+            ("V", True, "Board colors", "the app's own theme screen: the override notice hook"),
         ("Lcom/chess/net/v1/users/SessionStore;", "F"):
             ("Lcom/chess/entities/PremiumStatus;", True, "Unlock Premium content",
              "account tier getter; every tier check reads it"),
@@ -525,6 +527,12 @@ REQUIRED_PARAMS = {
         # start() has three overloads; the app calls start(Context)V.
         ("Lcom/appsflyer/internal/AFb1tSDK;", "start"): [["Landroid/content/Context;"]],
         ("Lcom/appsflyer/internal/AFb1tSDK;", "getAppsFlyerUID"): [["Landroid/content/Context;"]],
+    },
+    "Chess.com": {
+        # Activity.onCreate is overloaded in the framework; the screen's override takes a Bundle.
+        ("Lcom/chess/features/more/themes/settings/ThemeSettingsActivity;", "onCreate"): [
+            ["Landroid/os/Bundle;"],
+        ],
     },
     "Nova Launcher": {
         ("Lsw/a1;", "b"): [[]],
