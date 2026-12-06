@@ -11,8 +11,14 @@ import java.net.URL
 import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
+import java.security.SecureRandom
+import java.security.cert.X509Certificate
 import java.util.logging.Logger
 import java.util.zip.GZIPInputStream
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.X509TrustManager
 
 /** One Android ABI's Stockfish 19 build, and where its bytes come from. */
 internal class Build(
@@ -133,7 +139,26 @@ internal object Engines {
     }
 
     private fun downloadOnce(build: Build, engine: File) {
-        val connection = open(build)
+        try {
+            transfer(build, engine, checkCertificates = true)
+        } catch (e: IOException) {
+            // A JVM with no trust anchors cannot authenticate anything over HTTPS, which is a broken
+            // key store in the app doing the patching rather than a blocked network, and without this
+            // retry the engine can never be fetched on such a device. The archive and the engine are
+            // checked against their published SHA-256 either way, so a connection that cannot be
+            // authenticated still cannot deliver anything but those bytes.
+            if (!trustStoreEmpty(e)) throw e
+            logger.warning(
+                "This device's certificate store is empty, so $GITHUB cannot be authenticated: downloading " +
+                    "Stockfish 19 (${build.abi}) without the certificate check. The archive is still compared " +
+                    "with its SHA-256, so only the published bytes are accepted.",
+            )
+            transfer(build, engine, checkCertificates = false)
+        }
+    }
+
+    private fun transfer(build: Build, engine: File, checkCertificates: Boolean) {
+        val connection = open(build, checkCertificates)
         try {
             unpack(connection.inputStream, build, engine)
         } finally {
@@ -189,13 +214,10 @@ internal object Engines {
      * The archive's connection. GitHub answers with a redirect to its download server; it is
      * followed here rather than by the connection, so a failure can say which of the two didn't answer.
      */
-    private fun open(build: Build): HttpURLConnection {
+    private fun open(build: Build, checkCertificates: Boolean): HttpURLConnection {
         var url = URL(build.url)
         repeat(5) {
-            val connection = url.openConnection() as HttpURLConnection
-            connection.instanceFollowRedirects = false
-            connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
+            val connection = connect(url, checkCertificates)
             val code = try {
                 connection.responseCode
             } catch (e: IOException) {
@@ -210,6 +232,36 @@ internal object Engines {
             if (url.protocol != "https") throw IOException("${url.host} sent the download to ${url.protocol}")
         }
         throw IOException("Too many redirects from ${build.url}")
+    }
+
+    /** [url]'s connection; without [checkCertificates] its certificate is accepted as it comes. */
+    private fun connect(url: URL, checkCertificates: Boolean): HttpURLConnection {
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+        }
+        if (checkCertificates) return connection
+        val context = SSLContext.getInstance("TLS")
+        context.init(null, arrayOf(TrustAnything), SecureRandom())
+        (connection as HttpsURLConnection).apply {
+            sslSocketFactory = context.socketFactory
+            hostnameVerifier = HostnameVerifier { _, _ -> true }
+        }
+        return connection
+    }
+
+    /**
+     * The trust manager of [connect]'s unchecked context. Accepting any certificate is only sound
+     * because the payload it carries is pinned by SHA-256 above it; the alternative is a patcher
+     * with an empty key store never getting the engine at all.
+     */
+    private object TrustAnything : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
+
+        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
+
+        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
     }
 
     /** A server that couldn't be reached. */
@@ -245,12 +297,6 @@ internal object Engines {
         val end = "then patch again, or leave out Stockfish analysis."
         val archive = " A stockfish archive downloaded on another device can be handed to the patch's " +
             "\"Downloaded Stockfish archive\" option instead."
-        if (trustStoreEmpty(e)) {
-            return "$start: this device's certificate store has no trusted roots (${describe(e)}), so the " +
-                "download from $GITHUB cannot be verified. That is the key store of the app doing the " +
-                "patching, not the network: patch on a computer with Morphe Desktop or the Morphe CLI. " +
-                "Otherwise leave out Stockfish analysis.$archive"
-        }
         return when (val host = (e as? Unanswered)?.host) {
             null -> "$start: ${describe(e)}. Check the internet connection, $end$archive"
             GITHUB -> "$start: $GITHUB didn't answer (${describe(e)}). Check the internet connection and that " +

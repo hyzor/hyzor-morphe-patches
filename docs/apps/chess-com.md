@@ -226,9 +226,47 @@ the patch with them named in the message, rather than installing a feature that 
 
 A download failure whose cause chain holds
 `InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty` is the
-patcher's own certificate store being empty (Morphe Manager on some ROMs, WSA included), not a
-blocked network: the patch says so and points at Morphe Desktop or the CLI. Anything else keeps
-the older advice about VPNs, DNS and ad blockers.
+patcher's own certificate store being empty, not a blocked network — see
+[A patcher with an empty certificate store](#a-patcher-with-an-empty-certificate-store). Anything
+else keeps the older advice about VPNs, DNS and ad blockers.
+
+### A patcher with an empty certificate store
+
+Morphe Manager on some ROMs patches with a JVM whose trust store holds no anchors, so no HTTPS
+connection can be authenticated at all and every download fails with
+`InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty`. It is not the
+network — reports come from a Samsung SM-A305F on Android 11, a Pixel 10 Pro XL on Android 17 and
+a WSA install — so turning DNS or a VPN off cannot fix it.
+[Noam's issue #47](https://github.com/ImNoammm/Noams-Morphe-Patches/issues/47) and
+[our #115](https://github.com/hyzor/hyzor-morphe-patches/issues/115) are this, and before 1.16.2
+the engine could never be fetched on such a device.
+
+`Engines.kt` now retries that one download without the certificate check and logs a warning saying
+so. That is sound because the payload is pinned: the archive and the engine inside it are compared
+with the SHA-256 in the table, and anything else aborts the patch, so an unauthenticated
+connection can only ever deliver the published bytes. The guard was checked by building with a
+deliberately wrong engine hash: `Stockfish 19 for x86_64 from the archive does not match its
+SHA-256 (6c57c1e5… instead of 0000…)`, patch failed.
+
+Reproduce the environment on a desktop by pointing the JVM at an empty key store:
+
+```bash
+keytool -genkeypair -alias dummy -keystore empty-trust.jks -storepass changeit -keypass changeit \
+  -dname CN=dummy -keyalg RSA -validity 1
+keytool -delete -alias dummy -keystore empty-trust.jks -storepass changeit   # 0 entries
+export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=$PWD/empty-trust.jks \
+  -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=JKS"
+```
+
+The exception only fires when that file exists and holds no certificates; a path that does not
+exist makes the JVM fall back to `cacerts` silently, which looks like a broken reproduction rather
+than a working one.
+
+Measured 2026-12-06 on the four-ABI APKM: the shipped `1.16.2-dev.1` bundle failed three times
+with the reported exception and `Failed: Stockfish analysis`; the same command against this change
+logged the warning once per engine and applied the patch, leaving cached engines that hash to the
+pinned `ffd8fc20…` (arm64-v8a) and `6c57c1e5…` (x86_64). Without the empty store nothing changes
+and no warning is logged.
 
 ### Verified on x86_64
 

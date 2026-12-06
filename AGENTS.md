@@ -855,10 +855,12 @@ force-stop the app so the next test starts cold.
   not as an update.
 - **A patcher with no trusted roots can't download anything:**
   `InvalidAlgorithmParameterException: the trustAnchors parameter must be non-empty` inside a
-  patch's download failure is the patching app's own certificate store (Morphe Manager on
-  some ROMs and Windows Subsystem for Android), not the network or a firewall. Patch on a
-  desktop, or hand the patch a downloaded archive where it offers an option for one
-  (Chess.com's *Downloaded Stockfish archive*).
+  patch's download failure is the patching app's own certificate store (Morphe Manager on some
+  ROMs, WSA, a Pixel on Android 17), not the network or a firewall — turning DNS or a VPN off
+  never fixes it. Chess.com's Stockfish download detects that case and retries without the
+  certificate check, which is sound only because the archive and engine are pinned by SHA-256;
+  the app page has the reproduction recipe and the measurements. Chess.com's *Downloaded
+  Stockfish archive* option remains the offline route.
 - **Permissions reset on reinstall** (SnoreLab's microphone is the common one).
 - **Server-side limits stay:** every patch here changes the client only; never describe one
   as unlocking a server entitlement.
