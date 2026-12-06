@@ -52,6 +52,16 @@ internal object Engines {
         sha256 = "ffd8fc2004d3d19f9fdab95d84c92709aea92e8d3af405eda0b281b23cf1daf8",
     )
 
+    /** The only 32-bit ARM build upstream publishes: NEON is assumed, and there is no non-NEON one. */
+    private val ARMEABI_V7A = Build(
+        abi = "armeabi-v7a",
+        url = "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/" +
+            "stockfish-android-armv7-neon.tar.gz",
+        archiveSha256 = "47c34963f1cdf4a6af34c1b5294f7a4e2679b3eb52698c324855af2c6486024b",
+        member = "stockfish/stockfish-android-armv7-neon",
+        sha256 = "993a3e8bce85a503abc900056019691057a83e13ae92c1a2cbb089b9680593f3",
+    )
+
     private val X86_64 = Build(
         abi = "x86_64",
         url = "https://github.com/hyzor/hyzor-morphe-patches/releases/download/chess-engines/" +
@@ -61,7 +71,7 @@ internal object Engines {
         sha256 = "6c57c1e564b4bf87ef94c75bea888a6455680870c62eb9c5c32f7e0bd748a1e7",
     )
 
-    private val BUILDS = listOf(ARM64_V8A, X86_64)
+    private val BUILDS = listOf(ARM64_V8A, ARMEABI_V7A, X86_64)
 
     /** The ABIs Stockfish 19 is published for. */
     val abis: Set<String>
