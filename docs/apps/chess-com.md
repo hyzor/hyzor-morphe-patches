@@ -469,7 +469,6 @@ and how each anchor was re-resolved:
 | Puzzles hub state | `home/ui/i0` (13 params, path 4, user 5) | `home/ui/f0` (17 params, path 6, user 7), path `j0`, user `i0` |
 | Score containers | `(PuzzlePathResult, Rating, ApiException)` built in the scoring method | `base/e` built with the path result *wrapped* for the path API (`net/v1/path/a$a`), and the result `base/n` is generic, so its second parameter is erased to `Object` |
 | Puzzles menu button model | `(icon type, int, Function0)` | `(icon type, int, Function0, Z)`: the extension copies every parameter except the text and the click from a button the app built, instead of constructing a `g` from a fixed shape |
-| Game Review report card (`$ReportCard$Report`) | `(Integer, Glyphs, List)` | `(Integer, Integer, Glyphs, List)`: a `gameRatingV2` estimate was added after `effectiveElo` |
 | Game Review permissions (`GameAnalysisPermissions`) | `(Z, Z, Z, Z, QuotaType)` | `(Z, Z, Z, Z, QuotaType, Z, Z)`: `unlimitedGameReview` and `advancedStats` were added after the quota type |
 
 Five lessons that cost time and are worth keeping:
@@ -747,14 +746,16 @@ engines (439 MB) no longer fitted the emulator's free space.
 The follow-up on issue #115 reproduces on this emulator: a finished game, Game Review →
 **Local Stockfish**, the progress bar runs to the end and the coach bubble says *Sorry. I was
 not able to review your game. Try again.* The engine is not the problem — `LocalAnalysisFlow`
-logs `Review ready in 31 s`. Two reflective constructors in the extension still carried
-4.10.27's shapes, so building the review model threw and the flow emitted its Failure state,
+logs `Review ready in 31 s`. Two reflective constructors in the extension still carried older
+builds' shapes, so building the review model threw and the flow emitted its Failure state,
 which is the bubble:
 
 - `AnalyzedGameData$ReportCard$Report` is `(Integer effectiveElo, Integer gameRatingV2,
-  Glyphs, List categories)` in 4.10.33: `gameRatingV2` sits between the rating and the glyphs
-  (the `toString` names them). The port asked for `(Integer, Glyphs, List)` and logged
-  `NoSuchMethodException … Report.<init> [Integer, Glyphs, List]`.
+  Glyphs, List categories)`: `gameRatingV2` sits between the rating and the glyphs (the
+  `toString` names them). The port asked for `(Integer, Glyphs, List)` and logged
+  `NoSuchMethodException … Report.<init> [Integer, Glyphs, List]`. That lookup was already
+  stale on 4.10.27 — that APK's class is four-parameter too, with `gameRatingV2` present; the
+  three-parameter shape is 4.10.23's. Only the permissions lookup is new-stale in 4.10.33.
 - `GameAnalysisPermissions` is `(Z, Z, Z, Z, QuotaType, Z, Z)` — `canCreate`,
   `canViewCoachCommentary`, `canMoveFeedback`, `canMoveStrength`, `quotaType`,
   `unlimitedGameReview`, `advancedStats` — where the port used the five-parameter 4.10.27
@@ -763,8 +764,8 @@ which is the bubble:
   request fell back to the server's object (`canCreate=true`, the rest false).
 
 The local review had only ever been checked statically before this round (the 2026-12-06
-record says a finished game was not available on the guest account), which is why both stale
-constructors survived the port.
+record says a finished game was not available on the guest account), which is why two stale
+constructors survived — one from the 4.10.27 update, one from 4.10.33.
 
 Both now resolve by shape. `Report` is found by its `(Glyphs, List)` tail and any rating
 `Integer`s before it are filled (0 for `effectiveElo`, which hides chess.com's Game Rating
