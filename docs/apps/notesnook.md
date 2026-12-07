@@ -115,10 +115,16 @@ a real email for the verification code — not done here. Notesnook's offline mo
   patched APK. Cold start without a fatal exception; onboarding walked via *Use offline*;
   after an app restart the accent changed from stock green to the system accent on the notes
   screen (screenshot `05-theme-restart.png`) — Material You verified end to end.
-- **Not exercised:** Unlock Pro on a signed-in account (needs email verification, not
-  available on the emulator) — verified statically only. The dark-theme recolor and wallpaper
-  changes were not exercised; the extension code is upstream's, unchanged apart from the
-  package rename.
+- **Signed-in check (2026-12-08):** signing in with a real Notesnook account through the
+  patched build shows **Believer plan** and the 25 GB storage quota in Settings (a free
+  account would show the upgrade prompt), with sync working (`06-signed-in-pro.png`) — the
+  subscription rewrite is confirmed against the live `/users/me` response. The same screen
+  has dark mode on and the dark theme shows the system accent, so the `darkTheme` →
+  `system_accent1_500` recolor is verified too.
+- **Not exercised:** app lock and the individual premium limit screens (notebook/tag/colour/
+  reminder counts) — the Believer plan label and storage quota those limits feed from are
+  verified instead. Wallpaper-driven accent changes were not exercised; the extension code is
+  upstream's, unchanged apart from the package rename.
 
 ## Port notes
 
