@@ -83,6 +83,40 @@ The Unlock Pro hook only bites on a signed-in account, so exercising it on the e
 a real email for the verification code — not done here. Notesnook's offline mode makes no
 `/users/me` request at all.
 
+## Telemetry audit (no tracking patch)
+
+Unlike most apps in this bundle, Notesnook 3.4.18 has **no telemetry or tracking to disable**;
+the audit below is why there is no "Disable tracking" patch. Notesnook's privacy posture is
+its product, and the shipped APK matches the open-source code (streetwriters/notesnook,
+master as of 2026-12-07).
+
+- **Native DEX:** no analytics, crash or ads SDKs. No Firebase Analytics/Crashlytics (only
+  the bare `com.google.android.datatransport` classes of a transitive dependency, with no
+  Firebase classes to drive them), no Sentry, AppsFlyer, Amplitude, Segment implementation,
+  Countly, PostHog or Datadog; no advertising-ID client (`AdvertisingIdClient` count: 0, the
+  `android_id` matches are Android resource attribute names). RN's `NativeSegmentFetcherSpec`
+  is core's own segmented-JS-loading spec, not Segment.io.
+- **Manifest:** no `AD_ID`, no `ACCESS_ADSERVICES_*`, no install-referrer permission and no
+  analytics meta-data. The one telemetry-shaped entry is
+  `com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY` — an old
+  Samsung survey permission, inert because no Samsung SDK ships in the app.
+- **JS bundle** (Hermes string table disassembled with hermes-dec): every endpoint belongs to
+  a Notesnook service or a platform API — `api/cors/go/app/themes-api.notesnook.com`,
+  `auth/subscriptions/payments.streetwriters.co`, `issues.streetwriters.co` (user-composed
+  GitHub issues; uncaught errors open that sheet rather than reporting automatically),
+  `events.streetwriters.co` (the SSE host the sync client subscribes to for live-change
+  notifications — sync infrastructure, not an event collector), `monogr.ph` (publishing),
+  the Play-publisher/Amazon receipt-verification hosts behind purchases, and the anonymous
+  `clients3.google.com/generate_204` connectivity probe of the background-sync library.
+  Support/marketing links (Discord, docs, `aka.ms`) load only when opened.
+- **Local logging:** `@notesnook/logger` writes to an on-device SQLite database with 7-day
+  rotation, surfaced in Settings → Logs and exported only by the user.
+
+If a future build grows trackers, the fast check is a class-prefix scan over the DEX string
+tables (the way `tools/verify_fingerprints.py` reads them), the manifest permission list, and
+a hermes-dec pass over `assets/index.android.bundle` — the patch hooks would go into the same
+RN networking callback Unlock Pro uses.
+
 ## Known issues and limits
 
 - **Unlock Pro needs a signed-in account.** The entitlement rides the user response; there is

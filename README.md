@@ -92,6 +92,8 @@ active), and **Material You theme** recolors the two default themes in the app's
 from the system accent on every launch. Both hooks sit in unobfuscated third-party module
 code, so they survive Notesnook's own updates. Unlock Pro needs a signed-in account and is
 client-side only — storage, attachment size, monographs and SMS 2FA stay server-enforced.
+There is deliberately no tracking patch: the telemetry audit found nothing to disable
+([details →](docs/apps/notesnook.md)).
 
 [Port notes, onboarding and verification →](docs/apps/notesnook.md)
 
