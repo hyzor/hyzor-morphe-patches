@@ -84,6 +84,19 @@ install-referrer permissions, and skips Google's ad-consent form and ad requests
 
 [Port notes, billing details and verification →](docs/apps/foldersync.md)
 
+### Notesnook
+
+Two patches on a Java extension: **Unlock Pro** rewrites the `subscription` object inside the
+user JSON in the OkHttp callback that feeds it to React Native (plan → Believer, status →
+active), and **Material You theme** recolors the two default themes in the app's MMKV settings
+from the system accent on every launch. Both hooks sit in unobfuscated third-party module
+code, so they survive Notesnook's own updates. Unlock Pro needs a signed-in account and is
+client-side only — storage, attachment size, monographs and SMS 2FA stay server-enforced.
+There is deliberately no tracking patch: the telemetry audit found nothing to disable
+([details →](docs/apps/notesnook.md)).
+
+[Port notes, onboarding and verification →](docs/apps/notesnook.md)
+
 ### Nova Launcher
 
 Returns `true` from the static Prime gate and the subscription-on-record check, and seeds the
@@ -279,14 +292,20 @@ attribution:
 - **Sparkle TV:** port of the "Unlock Plus" patch in
   [HSlightsteel/slight-patches](https://github.com/HSlightsteel/slight-patches) (GPLv3),
   re-resolved for 2.4.0.
+- **Notesnook:** port of the "Unlock pro" and "Material You theme" patches and their Java
+  extension in [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches)
+  (GPL-3.0-only), re-resolved for 3.4.18 (React Native moved the OkHttp callback out of
+  `NetworkingModule$ResponseHandler`, and the theme hook now runs after the MMKV install
+  with a computed scratch register, because the upstream injected `t0`, which no smali
+  version accepts).
 
 Original patch code is © the upstream authors and contributors — ImNoammm, hoo-dles,
-rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel, rushiforai and their
+rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel, rushiforai, hxreborn and their
 contributors. New code in this repository is © hyzor.
 
 Not affiliated with Calm, Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
 Launcher, TeslaCoil Software, Tacit Dynamics, Projectivy Launcher, Solid Explorer, nzb360,
-Trakt, Sparkle TV, the Morphe project, or the above authors.
+Trakt, Sparkle TV, Streetwriters (Notesnook), the Morphe project, or the above authors.
 
 ## ⚠️ Disclaimer
 
