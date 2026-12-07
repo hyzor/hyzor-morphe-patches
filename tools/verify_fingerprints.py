@@ -37,6 +37,7 @@ MARKERS = {
     "Trakt": "Ltv/trakt/trakt/",
     "Sparkle TV": "Lse/hedekonsult/sparkle/",
     "Chess.com": "Lcom/chess/",
+    "Notesnook": "Lcom/streetwriters/notesnook/",
 }
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
@@ -430,6 +431,28 @@ TARGETS = {
         ("Lchesscom/bots/v1/BotPersonality;", "getPremium"):
             ("Ljava/lang/Boolean;", True, "Unlock all bots", "bot premium flag"),
     },
+    # Notesnook 3.4.18 — a React Native app; the hooks sit in unobfuscated third-party
+    # module code, not in Notesnook's own Kotlin.
+    #   RN networking (Unlock Pro):
+    #     The patch anchors on any `onResponse(okhttp3.Call, okhttp3.Response)V` whose body
+    #     calls `NetworkingModule$ResponseHandler.toResponseData([B)` (ends-with class
+    #     match). RN's Kotlin rewrite moved that callback: in the RN build 3.4.18 ships it
+    #     lives in the anonymous class `NetworkingModule$sendRequestInternal$2` — the class
+    #     below is the current target's fast pre-check only and moves with RN updates.
+    #   react-native-mmkv-storage (Material You theme):
+    #     The patch anchors on any `install()Z` calling `nativeInstall(J, String)V`; the
+    #     module's generated spec also declares an abstract `install()Z` that must not
+    #     match, which the filter excludes.
+    "Notesnook": {
+        ("Lcom/facebook/react/modules/network/NetworkingModule$sendRequestInternal$2;", "onResponse"):
+            ("V", True, "Unlock Pro", "OkHttp response callback; feeds the body bytes to the rewrite"),
+        ("Lcom/facebook/react/modules/network/NetworkingModule$ResponseHandler;", "toResponseData"):
+            ("Lcom/facebook/react/bridge/WritableMap;", True, "Unlock Pro", "the wrapped byte[] call the hook rewrites around"),
+        ("Lcom/ammarahmed/mmkv/RNMMKVModule;", "install"):
+            ("Z", True, "Material You theme", "MMKV module init; injects after the nativeInstall call"),
+        ("Lcom/ammarahmed/mmkv/RNMMKVModule;", "nativeInstall"):
+            ("V", True, "Material You theme", "the MMKV JSI binding the hook follows"),
+    },
 }
 
 # App -> (class, method) -> parameter lists that must each be present.
@@ -532,6 +555,18 @@ REQUIRED_PARAMS = {
         # Activity.onCreate is overloaded in the framework; the screen's override takes a Bundle.
         ("Lcom/chess/features/more/themes/settings/ThemeSettingsActivity;", "onCreate"): [
             ["Landroid/os/Bundle;"],
+        ],
+    },
+    "Notesnook": {
+        ("Lcom/facebook/react/modules/network/NetworkingModule$sendRequestInternal$2;", "onResponse"): [
+            ["Lokhttp3/Call;", "Lokhttp3/Response;"],
+        ],
+        ("Lcom/facebook/react/modules/network/NetworkingModule$ResponseHandler;", "toResponseData"): [
+            ["[B"],
+        ],
+        ("Lcom/ammarahmed/mmkv/RNMMKVModule;", "install"): [[]],
+        ("Lcom/ammarahmed/mmkv/RNMMKVModule;", "nativeInstall"): [
+            ["J", "Ljava/lang/String;"],
         ],
     },
     "Nova Launcher": {
