@@ -1,3 +1,9 @@
+## [1.19.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.19.0...v1.19.1-dev.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** complete the local Game Review for 4.10.33 ([0c83626](https://github.com/hyzor/hyzor-morphe-patches/commit/0c8362609c268607a94719a44c4f54ba1da19531)), closes [#115](https://github.com/hyzor/hyzor-morphe-patches/issues/115)
+
 ## [1.19.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.18.0...v1.19.0) (2026-12-06)
 
 ### ✨ New Features

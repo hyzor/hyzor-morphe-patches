@@ -469,6 +469,7 @@ and how each anchor was re-resolved:
 | Puzzles hub state | `home/ui/i0` (13 params, path 4, user 5) | `home/ui/f0` (17 params, path 6, user 7), path `j0`, user `i0` |
 | Score containers | `(PuzzlePathResult, Rating, ApiException)` built in the scoring method | `base/e` built with the path result *wrapped* for the path API (`net/v1/path/a$a`), and the result `base/n` is generic, so its second parameter is erased to `Object` |
 | Puzzles menu button model | `(icon type, int, Function0)` | `(icon type, int, Function0, Z)`: the extension copies every parameter except the text and the click from a button the app built, instead of constructing a `g` from a fixed shape |
+| Game Review permissions (`GameAnalysisPermissions`) | `(Z, Z, Z, Z, QuotaType)` | `(Z, Z, Z, Z, QuotaType, Z, Z)`: `unlimitedGameReview` and `advancedStats` were added after the quota type |
 
 Five lessons that cost time and are worth keeping:
 
@@ -734,3 +735,55 @@ Not exercised: a game board with the feature switched off after being on (the th
 own preview was the check, and it is the same two hooks that draw the board), and the *Theme*
 tab, whose presets still set a board underneath our colours — only the Board tab's tiles are
 blocked.
+
+### Game Review: the local review completes (issue #115)
+
+2026-12-07, same emulator (API 36 `sdk_gphone64_x86_64`), Morphe CLI 2.6.3, project signing
+key (`07c15a63…`), bundle built from this tree (patcher 2.6.0), applied with `--validate`
+(19 of 19, 0 failed) and `--striplibs=x86_64`, because the four-ABI APK with four Stockfish
+engines (439 MB) no longer fitted the emulator's free space.
+
+The follow-up on issue #115 reproduces on this emulator: a finished game, Game Review →
+**Local Stockfish**, the progress bar runs to the end and the coach bubble says *Sorry. I was
+not able to review your game. Try again.* The engine is not the problem — `LocalAnalysisFlow`
+logs `Review ready in 31 s`. Two reflective constructors in the extension still carried older
+builds' shapes, so building the review model threw and the flow emitted its Failure state,
+which is the bubble:
+
+- `AnalyzedGameData$ReportCard$Report` is `(Integer effectiveElo, Integer gameRatingV2,
+  Glyphs, List categories)`: `gameRatingV2` sits between the rating and the glyphs (the
+  `toString` names them). The port asked for `(Integer, Glyphs, List)` and logged
+  `NoSuchMethodException … Report.<init> [Integer, Glyphs, List]`. That lookup was already
+  stale on 4.10.27 — that APK's class is four-parameter too, with `gameRatingV2` present; the
+  three-parameter shape is 4.10.23's. Only the permissions lookup is new-stale in 4.10.33.
+- `GameAnalysisPermissions` is `(Z, Z, Z, Z, QuotaType, Z, Z)` — `canCreate`,
+  `canViewCoachCommentary`, `canMoveFeedback`, `canMoveStrength`, `quotaType`,
+  `unlimitedGameReview`, `advancedStats` — where the port used the five-parameter 4.10.27
+  shape. It was already failing earlier in the flow: `GameReviewExtension:
+  getFullGameAnalysisPermissions failed`, so the permission hook returned null and the review
+  request fell back to the server's object (`canCreate=true`, the rest false).
+
+The local review had only ever been checked statically before this round (the 2026-12-06
+record says a finished game was not available on the guest account), which is why two stale
+constructors survived — one from the 4.10.27 update, one from 4.10.33.
+
+Both now resolve by shape. `Report` is found by its `(Glyphs, List)` tail and any rating
+`Integer`s before it are filled (0 for `effectiveElo`, which hides chess.com's Game Rating
+row; null for `gameRatingV2`, the app's own default). The permissions are found as "booleans
+plus one `QuotaType`" in `GameReviewExtension.fullPermissions()`, which the review flow and
+the hook now share. The tally lookup takes the shortest all-int constructor, so 4.10.33's
+13-int default-arguments copy cannot be picked instead of the real 12-int one.
+
+On the device, signed in, saved reviews deleted first so the analysis runs fresh:
+
+- Game Review → **Local Stockfish**, Standard: `Review ready in 36 s`, then the summary —
+  "Philidor Defense", the two accuracies (86.0 / 78.0), centipawn loss, the tally table and
+  the eval graph (`screenshots/issue115-04.png`).
+- **Start Review** walks the game: `e4 is a book move` (+0.23), `c5 is an inaccuracy` with
+  the ?! glyph and the eval bar, and **Best** shows the suggested move (blue arrow) with the
+  best-move star (`05`–`07`). No exception in `logcat`, and no
+  `getFullGameAnalysisPermissions failed`.
+
+Not exercised this round: **Review on chess.com** and the Lichess reviewers (the chooser
+remembers the pick and the settings page has no switch back), Deep/Maximum depth, and the
+clone build.
