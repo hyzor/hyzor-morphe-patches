@@ -155,7 +155,7 @@ migrate it before adding new work:
 | Software | Needed for | Notes |
 |---|---|---|
 | JDK 21+ | everything | CI uses Temurin 21, and 21 is the safe choice: on JDK 27 the `extensions/*` javac step fails in AGP's `JdkImageTransform`, because `jlink` refuses the Android `core-for-system-modules.jar` ("cannot find the build signature … likely from an earlier build"). Build with `JAVA_HOME=/usr/lib/jvm/java-21-temurin`. Gradle comes from the wrapper (9.9.3). |
-| GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.6.0 from GitHub Packages. Public packages still need auth, and a `gh auth token` does **not** carry `read:packages` — use the `gpr.key` PAT. |
+| GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.8.2 from GitHub Packages. Public packages still need auth, and a `gh auth token` does **not** carry `read:packages` — use the `gpr.key` PAT. |
 | Android SDK | the `extensions/*` modules | The Android Gradle plugin needs a platform and build-tools. Point Gradle at it with `ANDROID_HOME` or `local.properties` (`sdk.dir=…`, gitignored). GitHub-hosted runners already have it. |
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
@@ -170,8 +170,8 @@ Libraries (pinned in `gradle/libs.versions.toml`):
 
 | Library | Version | Used by |
 |---|---|---|
-| Morphe Patcher (`app.morphe:morphe-patcher`) | 2.6.0 | The patch API, brought in by the `app.morphe.patches` plugin |
-| smali/dexlib2 (`com.github.MorpheApp.smali:smali`) | `5a5249e22f` | The bytecode model and smali assembly used by patches |
+| Morphe Patcher (`app.morphe:morphe-patcher`) | 2.8.2 | The patch API, brought in by the `app.morphe.patches` plugin |
+| smali/dexlib2 (`com.github.MorpheApp.smali:smali`) | `a68ae1212f` | The bytecode model and smali assembly used by patches |
 | ARSCLib | via Morphe Patcher | Resource decoding/encoding |
 | Gson | 2.15.0 | `PatchListGenerator` only, on a separate classpath (never bundled) |
 | Kotlin stdlib | 2.4.21 | The extension, `compileOnly` — the target app provides it |
@@ -182,8 +182,9 @@ Libraries (pinned in `gradle/libs.versions.toml`):
 to `implementation` using the versions from `gradle/libs.versions.toml` — the plugin version
 does *not* choose the patcher, the catalog does. The resolved patcher version is also what the
 bundle stamps as `Patcher-Version:` in `META-INF/MANIFEST.MF`. Keep the trio aligned with the
-Morphe Desktop used for testing (Desktop **2.5.0** embeds patcher **2.6.0** and smali
-`5a5249e22f`); the pair to copy is the current
+Morphe Desktop used for testing (the **2.6.3** CLI embeds patcher **2.8.2** and smali
+`a68ae1212f`, the same pair the template pins — check the CLI's own
+`app/morphe/patcher/version.properties` inside its jar when a version claim matters); the pair to copy is the current
 [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 
 A `Patcher-Version` newer than a user's Desktop is not rejected when the bundle loads (Desktop
