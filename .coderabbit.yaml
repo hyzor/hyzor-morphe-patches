@@ -2,7 +2,7 @@
 language: en-US
 
 reviews:
-  profile: assertive
+  profile: chill
   auto_review:
     enabled: true
     # Automatic reviews cover PRs targeting dev in addition to the default
