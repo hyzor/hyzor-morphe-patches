@@ -1,6 +1,21 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.20.0** (`main`) · **51 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.21.0-dev.1** (`dev`) · **55 patches** across **15 apps** · back to [README](README.md)
+
+---
+
+## 1Weather (com.handmark.expressweather)
+
+<img src="https://publicmetadata.co.uk/com.handmark.expressweather" width="48" height="48" alt="">
+
+**Supported versions:** `13.2.0`
+
+| Patch | Details |
+|---|---|
+| **Disable tracking** | Stops AppsFlyer attribution, Google Analytics for Firebase, Crashlytics, MoEngage and the app's own DataStore/Swish analytics pipeline, skips Google's consent flow and dialog, and removes the advertising-ID and install-attribution permissions. Weather and push notifications keep working. |
+| **Hide Shorts** | Hides the 1Weather Shorts card from the Today screen. |
+| **Hide Skyla** | Hides the Skyla AI assistant, its prompts and the Summarize buttons. |
+| **Unlock Premium** | Unlocks premium and removes ads. |
 
 ---
 
