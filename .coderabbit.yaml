@@ -5,8 +5,10 @@ reviews:
   profile: assertive
   auto_review:
     enabled: true
-    # Only auto-review PRs that target dev (the default branch, main, is
-    # excluded by scoping to this anchored regex).
+    # Automatic reviews cover PRs targeting dev in addition to the default
+    # branch (main): base_branches adds non-default branches, it cannot
+    # exclude the default one. The anchored regex prevents near-misses such
+    # as dev-2 from matching.
     base_branches:
       - "^dev$"
     drafts: false
@@ -65,9 +67,12 @@ reviews:
         - New java.* calls must exist on Android API 26 (checkAndroidApi
           desugars and enforces this); extension code must additionally
           keep API 23 compatibility.
-        - Flag hardcoded signing keys, passwords, tokens, or any file write
-          outside the APK's own resources/dex, and any attempt to write to
-          the repository or .tmp/ at patch time.
+        - Flag hardcoded signing keys, passwords, tokens, and any patch-time
+          write outside the APK itself (dex, decoded resources, native
+          libraries) or the supported engine cache in the system temporary
+          directory (the Stockfish patch's documented download/install
+          flow). Writing into the repository or .tmp/ at patch time is
+          always a bug.
     - path: "extensions/**"
       instructions: |
         - Extension code must stay Android API 23 compatible; no newer JDK
