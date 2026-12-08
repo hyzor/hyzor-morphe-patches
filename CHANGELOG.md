@@ -1,3 +1,9 @@
+## [1.20.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.19.1...v1.20.0-dev.1) (2026-12-07)
+
+### ✨ New Features
+
+* **notesnook:** port the Notesnook patch set for 3.4.18 ([92de29e](https://github.com/hyzor/hyzor-morphe-patches/commit/92de29edb69e1406ae2075ef5462c19b12f51244))
+
 ## [1.19.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.19.0...v1.19.1) (2026-12-07)
 
 ### 🐛 Bug Fixes

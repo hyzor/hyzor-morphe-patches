@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.19.1** (`main`) · **49 patches** across **13 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.20.0-dev.1** (`dev`) · **51 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -72,6 +72,19 @@
 |---|---|
 | **Disable tracking** | Stops FolderSync's Firebase Analytics, Crashlytics and Sentry reporting, removes the advertising-ID and install-referrer permissions, and skips the Google ad-consent form and ad requests. |
 | **Unlock Premium** | Unlocks FolderSync's premium without the in-app purchase and removes the ads, enabling the webhook and automation options. |
+
+---
+
+## Notesnook (com.streetwriters.notesnook)
+
+<img src="https://publicmetadata.co.uk/com.streetwriters.notesnook" width="48" height="48" alt="">
+
+**Supported versions:** `3.4.18`
+
+| Patch | Details |
+|---|---|
+| **Material You theme** | Applies the system accent colours to the default light and dark themes. Colours refresh when the app restarts, and start from the second launch. Requires Android 12 or later. |
+| **Unlock Pro** | Unlocks task lists, callouts, app lock, and the notebook, tag, colour and reminder limits. Requires a signed-in account. The server still enforces storage, attachment size, monographs and SMS 2FA. |
 
 ---
 

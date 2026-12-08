@@ -87,3 +87,9 @@ to this bundle.
 The Sparkle TV patch (patches/src/main/kotlin/dev/hyzor/patches/sparkle) is derived from
 HSlightsteel/slight-patches (https://github.com/HSlightsteel/slight-patches), GPLv3, with
 additional Sparkle TV 2.4.0 support.
+
+The Notesnook patches (patches/src/main/kotlin/dev/hyzor/patches/notesnook and
+extensions/notesnook) are derived from hxreborn/morphe-patches
+(https://github.com/hxreborn/morphe-patches), GPL-3.0-only, with additional Notesnook 3.4.18
+support. The extension classes carry hxreborn's GPLv3 notice with the Section 7(b) credit
+term; the patches and hooks are re-resolved for 3.4.18 in this repository.

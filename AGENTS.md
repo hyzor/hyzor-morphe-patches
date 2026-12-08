@@ -8,9 +8,9 @@ conventions the repository follows.
 
 ## What this repository is
 
-- A **Morphe patch bundle** for thirteen Android apps. It contains Kotlin patches that edit
-  Dalvik bytecode and decoded resources, plus one Java extension that is merged into the
-  patched app as extra classes.
+- A **Morphe patch bundle** for fourteen Android apps. It contains Kotlin patches that edit
+  Dalvik bytecode and decoded resources, plus Java extensions (one per app that needs one)
+  that are merged into the patched app as extra classes.
 - **Not an app, and not a fork of the apps.** The build output is `patches/build/libs/patches-<version>.mpp`
   (a JAR/DEX container). Morphe applies it to a stock APK/APKM/XAPK, repackages the result and
   signs it with the project signing key (see
@@ -32,6 +32,7 @@ conventions the repository follows.
 | Duolingo | `com.duolingo` | `6.104.5` | `patches/.../duolingo/` |
 | Nova Launcher | `com.teslacoilsw.launcher` | `9.0.5` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
+| Notesnook | `com.streetwriters.notesnook` | `3.4.18` | `patches/.../notesnook/` + `extensions/notesnook/` |
 | Projectivy Launcher | `com.spocky.projengmenu` | `4.74` | `patches/.../projectivy/` |
 | Solid Explorer | `pl.solidexplorer2` | `3.6.5` | `patches/.../solidexplorer/` |
 | nzb360 | `com.kevinforeman.nzb360` | `25.4` | `patches/.../nzb360/` |
@@ -47,7 +48,8 @@ patches/src/main/kotlin/dev/hyzor/patches/
   <app>/<feature>/<Name>Patch.kt      the patch itself
   util/                               small DEX helpers shared by patches
 patches/src/main/resources/           files bundled into the .mpp (drawables, XML, …)
-extensions/chesscom/                  the Java extension (compiled to a .mpe and merged)
+extensions/chesscom/                  the chess.com Java extension (compiled to a .mpe and merged)
+extensions/notesnook/                 the Notesnook Java extension (compiled to a .mpe and merged)
 tools/verify_fingerprints.py          offline class/method fingerprint check
 tools/new-workdir.sh                  create .tmp/<app>/<version>/ and print the APK drop path
 tools/check-device.sh                 check that a virtual Android device is ready
@@ -105,7 +107,7 @@ For example:
 ```
 
 The per-app folder names are `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
-`.tmp/foldersync/`, `.tmp/nova_launcher/`, `.tmp/nyt_games/`, `.tmp/nzb360/`,
+`.tmp/foldersync/`, `.tmp/nova_launcher/`, `.tmp/notesnook/`, `.tmp/nyt_games/`, `.tmp/nzb360/`,
 `.tmp/projectivy_launcher/`, `.tmp/sleep_as_android/`, `.tmp/snorelab/`,
 `.tmp/solid_explorer/`, `.tmp/sparkle_tv/` and `.tmp/trakt/`. Shared, non-versioned state goes
 in `.tmp/_shared/` (for the Morphe CLI,
@@ -155,7 +157,7 @@ migrate it before adding new work:
 | Software | Needed for | Notes |
 |---|---|---|
 | JDK 21+ | everything | CI uses Temurin 21, and 21 is the safe choice: on JDK 27 the `extensions/*` javac step fails in AGP's `JdkImageTransform`, because `jlink` refuses the Android `core-for-system-modules.jar` ("cannot find the build signature … likely from an earlier build"). Build with `JAVA_HOME=/usr/lib/jvm/java-21-temurin`. Gradle comes from the wrapper (9.9.3). |
-| GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.6.0 from GitHub Packages. Public packages still need auth, and a `gh auth token` does **not** carry `read:packages` — use the `gpr.key` PAT. |
+| GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.8.2 from GitHub Packages. Public packages still need auth, and a `gh auth token` does **not** carry `read:packages` — use the `gpr.key` PAT. |
 | Android SDK | the `extensions/*` modules | The Android Gradle plugin needs a platform and build-tools. Point Gradle at it with `ANDROID_HOME` or `local.properties` (`sdk.dir=…`, gitignored). GitHub-hosted runners already have it. |
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
@@ -170,8 +172,8 @@ Libraries (pinned in `gradle/libs.versions.toml`):
 
 | Library | Version | Used by |
 |---|---|---|
-| Morphe Patcher (`app.morphe:morphe-patcher`) | 2.6.0 | The patch API, brought in by the `app.morphe.patches` plugin |
-| smali/dexlib2 (`com.github.MorpheApp.smali:smali`) | `5a5249e22f` | The bytecode model and smali assembly used by patches |
+| Morphe Patcher (`app.morphe:morphe-patcher`) | 2.8.2 | The patch API, brought in by the `app.morphe.patches` plugin |
+| smali/dexlib2 (`com.github.MorpheApp.smali:smali`) | `a68ae1212f` | The bytecode model and smali assembly used by patches |
 | ARSCLib | via Morphe Patcher | Resource decoding/encoding |
 | Gson | 2.15.0 | `PatchListGenerator` only, on a separate classpath (never bundled) |
 | Kotlin stdlib | 2.4.21 | The extension, `compileOnly` — the target app provides it |
@@ -182,8 +184,9 @@ Libraries (pinned in `gradle/libs.versions.toml`):
 to `implementation` using the versions from `gradle/libs.versions.toml` — the plugin version
 does *not* choose the patcher, the catalog does. The resolved patcher version is also what the
 bundle stamps as `Patcher-Version:` in `META-INF/MANIFEST.MF`. Keep the trio aligned with the
-Morphe Desktop used for testing (Desktop **2.5.0** embeds patcher **2.6.0** and smali
-`5a5249e22f`); the pair to copy is the current
+Morphe Desktop used for testing (the **2.6.3** CLI embeds patcher **2.8.2** and smali
+`a68ae1212f`, the same pair the template pins — check the CLI's own
+`app/morphe/patcher/version.properties` inside its jar when a version claim matters); the pair to copy is the current
 [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 
 A `Patcher-Version` newer than a user's Desktop is not rejected when the bundle loads (Desktop
@@ -217,9 +220,9 @@ export GITHUB_TOKEN=$(gh auth token)   # logged in with read:packages
 Outputs:
 
 - `patches/build/libs/patches-<version>.mpp` — the bundle for Morphe.
-- `extensions/chesscom/build/morphe/extensions/chesscom.mpe` — the compiled extension,
-  folded into the bundle at `extensions/chesscom.mpe` (the path stored in
-  `Constants.EXTENSION_FILE`). The build folds it in; you never copy it by hand.
+- `extensions/<app>/build/morphe/extensions/<app>.mpe` — each compiled extension, folded
+  into the bundle at `extensions/<app>.mpe` (the path stored in the app's
+  `Constants.EXTENSION_FILE`). The build folds them in; you never copy them by hand.
 
 The version comes from `version` in `gradle.properties`, and is bumped by the release
 pipeline, not by hand. `./gradlew :patches:generatePatchesList` regenerates
@@ -395,13 +398,17 @@ Rules that matter in this repo:
 ### Extensions
 
 An extension is precompiled code merged into the patched app, so the patch itself only has
-to insert a call. The chess.com extension is a Java Android library under
-`extensions/chesscom/`:
+to insert a call. Each extension is a Java Android library under `extensions/<app>/`
+(`extensions/chesscom/`, `extensions/notesnook/`):
 
-- The Gradle plugin compiles it to DEX (`extensions/chesscom.mpe`) and the patches build
+- The Gradle plugin compiles it to DEX (`extensions/<app>.mpe`) and the patches build
   bundles that file into the `.mpp`. `extensions/chesscom/build.gradle.kts` declares only
   `compileOnly` dependencies (Kotlin stdlib, `androidx.annotation`): those classes are
-  provided by the target app at runtime and must never be bundled.
+  provided by the target app at runtime and must never be bundled. `extensions/notesnook/`
+  needs no dependencies at all — its two classes use only `android.jar`'s `org.json`.
+- An internal `patch { extendWith(...) }` dependency (chesscom's `extensionHookPatch`,
+  notesnook's `notesnookExtensionPatch`) folds the `.mpe` in once, no matter how many
+  feature patches reference it.
 - Patches reference extension classes by exact descriptor, via `Extensions.kt` /
   `Constants.kt` (e.g. `Ldev/hyzor/extension/chesscom/Utils;`). If you rename a class or
   method, the smali reference must be updated at the same time.
@@ -717,6 +724,7 @@ claim in the PR.
 | Duolingo | Fresh install + email login works; Super Dashboard and profile badge; debug options open; one launcher icon; RampUp timer only if the account has a challenge. |
 | Nova Launcher | Settings → version row reads `Nova Prime <version>` instead of `Nova Launcher <version>`; `Prime` badges next to App drawer → Hide apps (and similar rows) are gone and the rows open instead of the subscription screen. With *Disable telemetry*: cold start leaves no `Amplitude` SDK lines in `logcat` (the stock build has them) and no `rawDataLog`/mediation traffic; Firebase's own manifest provider still initialises `FirebaseApp`, so Firebase Installations/Remote Config still call Google, and Crashlytics still logs `Initializing` — that silence comes from *Remove internet…*, not from the consent hook. With *Remove internet…*: `adb shell dumpsys package com.teslacoilsw.launcher \| grep INTERNET` shows no permission, sockets fail with `android_getaddrinfo failed: EPERM`/`EAI_NODATA`, and home, drawer, gestures and local search still work while weather and Nova Now stay empty. |
 | FolderSync | About / settings report the Premium version; no ads on the dashboard; the folder-pair webhook and Automation options are unlocked; more than two accounts and folder pairs can be created. With *Disable tracking*: no Google consent dialog on first start, Settings → Privacy shows **Crash reporting** and **Usage Analytics** off, and the package declares no `AD_ID` permission. |
+| Notesnook | Cold start without a fatal exception; onboarding (three-page carousel → *Get started* → *Use offline* → *I understand*) lands on the notes screen. After an app restart the notes-screen accent is the system accent, not the stock `#008837` green (Material You theme, light and dark). Signed in with a real account through the patched build, Settings shows **Believer plan** and the 25 GB quota with sync working — the subscription rewrite confirmed against the live `/users/me` response; the server-side limits (storage beyond the quota, attachments, monographs, SMS 2FA) are untouched. |
 | Projectivy Launcher | Both the universal APK and the arm64 APKM install and cold-start, and the Premium page and the premium-only editors (Display Profiles, theme/background import, parental control) open instead of redirecting to `PremiumActivity`. With *Disable tracking*: the app cold-starts normally and the emitted DEX has `PTUtils.e`, the Firebase Performance setter and the advertising-ID lookup returning at offset 0, with the Installations/Crashlytics URL builders loading `localhost` (tracking suppression itself is static-only; the app's own privacy setting already disables GA4 measurement). |
 | Solid Explorer | The drawer header shows the **Pro** badge, Settings → Icon set → **Paper** applies instead of opening the Pro paywall, and no ads appear. The colour schemes are Play-Billing-owned and cannot be checked on the emulator (see below). |
 | nzb360 | The side-menu header reads `nzb360 │ All ∞ Access`, Settings → Upgrade Center reads `Everything unlocked`, and every module in the Upgrade Center reads `Unlocked via ∞`. With *Disable tracking*: `logcat` shows `App measurement deactivated via the manifest` and the consent-denied lines, `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission, and Settings → General → Crash logs and analytics stays off when tapped. |
@@ -790,7 +798,7 @@ force-stop the app so the next test starts cold.
   `fix` → patch, `feat` → minor, `perf` → patch, `bump` → “Updated App Support”,
   `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
   (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
-- Scopes used here: `calm`, `chesscom`, `duolingo`, `foldersync`, `nova`, `nytgames`, `nzb360`,
+- Scopes used here: `calm`, `chesscom`, `duolingo`, `foldersync`, `nova`, `notesnook`, `nytgames`, `nzb360`,
   `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
