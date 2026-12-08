@@ -24,6 +24,7 @@ import zipfile
 
 # App -> class descriptor prefix used to pick the target set below.
 MARKERS = {
+    "1Weather": "Lcom/oneweather/",
     "Calm": "Lcom/calm/android/",
     "Sleep as Android": "Lcom/urbandroid/sleep/",
     "SnoreLab": "Lcom/snorelab/",
@@ -42,6 +43,30 @@ MARKERS = {
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
 TARGETS = {
+    # 1Weather 13.2.0:
+    #   The R8 pass renames every CommonPrefManager / EntitlementsPrefManager getter to a
+    #   one-letter id (they move with the release); the Kotlin fingerprints anchor on the
+    #   "isPremiumUser" / "user_plan" literals instead, so the names below are the current
+    #   target's fast pre-check only.
+    #   The SyncPremiumDataUseCase.b and AppsFlyerSdk.g names are equally obfuscated; their
+    #   fingerprints match class + return type + exact parameter list, which is unique.
+    #   TodayCardsOderMap and SkylaRemoteConfig ship unobfuscated.
+    "1Weather": {
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "H2"):
+            ("Z", True, "Unlock Premium", "isPremiumUser flag getter, the root entitlement check"),
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "I2"):
+            ("Lkotlinx/coroutines/flow/Flow;", True, "Unlock Premium", "isPremiumUser Flow getter for the Compose UI"),
+        ("Lcom/oneweather/premium/domain/usecase/SyncPremiumDataUseCase;", "b"):
+            ("Ljava/lang/Object;", True, "Unlock Premium", "purchase sync suspend function, forced to Result.success(true)"),
+        ("Lcom/oneweather/premium/data/pref/EntitlementsPrefManager;", "B"):
+            ("Lcom/oneweather/premium/domain/model/UserPlan;", True, "Unlock Premium", "stored user_plan getter, short-circuited to LifetimePlan"),
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/TodayCardsOderMap;", "getTodayCards"):
+            ("Ljava/util/Map;", True, "Hide Shorts", "Today card order; SHORTS key removed"),
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/SkylaRemoteConfig;", "isSkylaFeatureEnabled"):
+            ("Z", True, "Hide Skyla", "AI assistant remote-config gate, forced false"),
+        ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"):
+            ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
+    },
     # Calm 7.6.1:
     #   Subscription.getValid()Z is the root entitlement flag. 6.102 also had
     #   SubscriptionRefreshResponse, but 7.6.1 removed it and refreshSubscription() parses
@@ -458,6 +483,35 @@ TARGETS = {
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "1Weather": {
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "H2"): [[]],
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "I2"): [[]],
+        ("Lcom/oneweather/premium/domain/usecase/SyncPremiumDataUseCase;", "b"): [
+            [
+                "Z",
+                "Ljava/lang/String;",
+                "Lcom/oneweather/premium/data/model/PurchaseTokenDetails;",
+                "Lkotlin/coroutines/Continuation;",
+            ],
+        ],
+        ("Lcom/oneweather/premium/data/pref/EntitlementsPrefManager;", "B"): [[]],
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/TodayCardsOderMap;", "getTodayCards"): [
+            [],
+        ],
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/SkylaRemoteConfig;", "isSkylaFeatureEnabled"): [
+            [],
+        ],
+        ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"): [
+            [
+                "Landroid/content/Context;",
+                "Lcom/oneweather/common/preference/CommonPrefManager;",
+                "Ljava/lang/String;",
+                "Z",
+                "Lcom/appsflyer/AppsFlyerConversionListener;",
+                "Lcom/oneweather/flavour/FlavourManager;",
+            ],
+        ],
+    },
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"): [[]],
         ("Lcom/calm/android/data/repository/UserRepository;", "isSubscribed"): [[]],
@@ -720,6 +774,13 @@ REQUIRED_PARAMS = {
 # only anchor is a string literal: an obfuscated class or method name would not survive an update,
 # so the name tables above cannot check them.
 STRINGS = {
+    # 1Weather 13.2.0: the two CommonPrefManager premium fingerprints anchor only on these
+    # literals (the getters are R8-renamed), so the string table is the fast pre-check for
+    # them.
+    "1Weather": {
+        "isPremiumUser": "Unlock Premium: CommonPrefManager premium flag anchor",
+        "user_plan": "Unlock Premium: EntitlementsPrefManager stored-plan anchor",
+    },
     # SnoreLab 2.34.0.8791: the premium-status fingerprint finds the class through its
     # `toString()` literal because the obfuscated class name changes with every build.
     "SnoreLab": {
