@@ -6,6 +6,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/duolingo/`](../../patches/sr
 | Patch | Default | What it does |
 |---|---|---|
 | Enable Premium | on | Reports the signed-in account as Super (or MAX) so the client unlocks subscriber features. |
+| Disable tracking | on | Stops Sentry (crash reporting, tracing, session replay), Adjust attribution, Firebase Analytics and the ad SDKs' advertising-ID collection. |
 | AMOLED dark theme | off | Replaces the dark theme background with pure black. |
 | Disable dynamic app icon | off | Removes the disabled launcher aliases so only the default icon remains. |
 | Enable debug mode | off | Adds the hidden **Debug options** menu to Settings. |
@@ -115,6 +116,23 @@ only the literal feeding the helper is replaced. Upstream's version also wires t
 into its in-app patch-settings screen; that infrastructure does not exist in this bundle,
 so the port ships without it and defaults off (a pure-black theme is a matter of taste).
 
+## Disable tracking
+
+Duolingo 6.107.4's third-party tracking surface, all covered by one default-on patch:
+
+| SDK | What it is | Hook |
+|---|---|---|
+| Sentry (`io.sentry.android.core`) | crash/error reporting, performance spans and **screen session replay** to `ingest.us.sentry.io`; the app configures it in `nr.configure(...)` and boots it from the coroutine `fn20` | `SentryAndroid.init` returns early — the disabled scopes make every app-side `Sentry.*` call a no-op |
+| Adjust (`com.adjust.sdk`) | install/attribution (app token, invite listeners); bootstrapped from the coroutine `u10` — the one method `jadx` fails to decompile, so the call site was resolved in smali | `AdjustInstance.initSdk` returns early; no activity handler is ever created |
+| Google Analytics for Firebase | automatic events + the UMP consent flow (`dm70`) that sets consent GRANTED for consenting users | manifest: `firebase_analytics_collection_enabled = false` (stock) kept, plus `firebase_analytics_collection_deactivated = true`, `google_analytics_adid/ssaid_collection_enabled = false`; measurement services + receiver disabled |
+| Ad SDKs (AdMob, Facebook Audience Network, IronSource/LevelPlay, Vungle, Pangle, Moloco, Unity) | advertising-ID collection and mediation init | manifest: auto-init providers disabled, `AdService` disabled, `AD_ID` + `ACCESS_ADSERVICES_*` + install-referrer permissions removed |
+
+The stock manifest already ships `firebase_messaging_auto_init_enabled = false`,
+`com.facebook.sdk.AutoLogAppEventsEnabled = false` and `AdvertiserIDCollectionEnabled =
+false`, so Facebook's own telemetry is off in the stock build and the patch leaves the
+Facebook login SDK and Firebase Messaging (push) alone. Duolingo's first-party event stream
+(`lg1`/`b4b0`-keyed events to its own backend) is app functionality and stays.
+
 ## First-run onboarding
 
 A fresh install opens Duolingo's intro flow (welcome/personalisation pages) and then requires
@@ -131,12 +149,12 @@ title on 6.104.5; the next clean install should list them, including which page 
 
 ## Verification
 
-Static, on the supplied 6.107.4 APKM with the built bundle (all five patches, `--validate`):
+Static, on the supplied 6.107.4 APKM with the built bundle (all six patches, `--validate`):
 
 | Check | Result |
 |---|---|
 | `tools/verify_fingerprints.py` | all four pinned class/method anchors resolve |
-| Apply with `--validate` | all five patches apply (Super variant; 12 of 90139 classes made mutable) |
+| Apply with `--validate` | all six patches apply (Super variant; 14 of 90139 classes made mutable) |
 | Login constructor | `sget-object Lce20;.a` replaces the supplied signal before the `Lfe20` field write |
 | Login builder | static `ahn.b(String, String, String)` is the only match; the delegating `mwo.k(String, String)` is not matched |
 | `LoggedIn(user)` | `U0` and `z` set, `E0` = `PREMIUM`; the MAX option also applies and validates |
@@ -145,6 +163,8 @@ Static, on the supplied 6.107.4 APKM with the built bundle (all five patches, `-
 | Debug mode | `ku3.<init>` gets `const/4 v0, 1` + `iput-boolean … .a:Z` |
 | AMOLED DEX | `o0m` page literal → `const-wide 0xff000000L`, `se5` scrim → `0xcc000000L`, `he90`/`q3e` dark branches → `const -0x1000000` (day `const/4 -0x3` kept) |
 | AMOLED resources | `values-night` `juicySnow*` are `#000000` / `#80000000` / `#b3000000` |
+| Tracking DEX | `SentryAndroid.init` starts with `return-void` (original body dead below); `AdjustInstance.initSdk` starts with `return-void` |
+| Tracking manifest | all five ad/attribution permissions gone; the Adjust/FB-ads/AdMob/IronSource×2/Vungle providers, the two measurement services + `AdService` and the measurement receiver disabled; `firebase_analytics_collection_deactivated` = `true` added |
 | Launcher | manifest goes from 429 `activity-alias` / 214 `LAUNCHER` entries to 5 / 2 (the second launcher entry is a stock `HOME`-category activity, not an icon alias) |
 
 The MAX variant was validated but not decompiled; the MAX-only DEX checks below are carried
@@ -175,6 +195,7 @@ kept — the sign-in itself therefore carried over rather than being re-walked):
 | Profile | the **SUPER** badge is on the avatar card; profile body pure black |
 | Super dashboard | member view: “SUPER duolingo”, **Manage Features** with **Unlimited energy** checked, **No ads** |
 | Settings | pure black; **DEBUG OPTIONS** opens `DebugActivity` — `6.107.4 (2510) built Nov 30 10:53 AM ET` |
+| Tracking | in-place update from the previous round, cold start with no `FATAL EXCEPTION`; logcat shows `App measurement deactivated via the manifest`, zero Sentry output; `dumpsys package` declares no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission (the only match is the stock `android.ext.adservices` optional-library declaration); home path still renders and lessons open |
 
 Not exercised on 6.107.4: a clean-install email login (the session carried over; the login
 path is covered statically — the constructor signal swap — plus the 6.104.5 on-device
