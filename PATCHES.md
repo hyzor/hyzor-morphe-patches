@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.21.0** (`main`) · **55 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.22.0-dev.1** (`dev`) · **57 patches** across **15 apps** · back to [README](README.md)
 
 ---
 
@@ -66,11 +66,13 @@
 
 <img src="https://publicmetadata.co.uk/com.duolingo" width="48" height="48" alt="">
 
-**Supported versions:** `6.104.5`
+**Supported versions:** `6.107.4`
 
 | Patch | Details |
 |---|---|
+| **AMOLED dark theme** | Replaces the dark theme background with pure black. |
 | **Disable dynamic app icon** | Prevents Duolingo from changing the app icon. Only the default icon will be available. |
+| **Disable tracking** | Stops third-party tracking at the source: Sentry crash reporting, performance tracing and session replay, Adjust install attribution, Google Analytics for Firebase, and the ad SDKs' advertising-ID collection. Removes the advertising-ID and install-referrer permissions. Push notifications and sign-in keep working. |
 | **Enable Premium** | Enables app features locked behind the subscription paywall. Some features like AI video calls may not work.<br><sub>Options: Type</sub> |
 | **Enable debug mode** | Enables hidden debug menu in settings. |
 | **Unlimited RampUp time** | The timer for RampUp challenges will never decrease. |
