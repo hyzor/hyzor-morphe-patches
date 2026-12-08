@@ -53,9 +53,12 @@ flow, the purchase sync (boxed `Result.success(true)`) and the stored plan gette
 (`LifetimePlan` singleton) — so the gold badge, the premium icon and the ad-free surfaces
 come up on a clean install. Hide Shorts drops the `SHORTS` key from the Today screen's
 card order, Hide Skyla switches the AI assistant's remote-config gate off, and Disable
-tracking no-ops the app's own AppsFlyer start wrapper. The Google UMP consent dialog and
-the article pages' server-provided "AI summary by Skyla" card are untouched. Targets the
-13.2.0 APK.
+tracking kills the telemetry stack: AppsFlyer, Google's UMP consent flow and startup
+dialog, the Blend/InMobi/CloudX ad stack, Firebase Analytics events and user properties,
+Crashlytics, MoEngage, and the app's own DataStore/Swish backend including its INSTALL
+beacon, plus the Firebase manifest flags and the advertising-ID permissions. The InMobi
+SingleHandshake compliance call stays (killing it makes the app show a fake-EEA privacy
+dialog). Targets the 13.2.0 APK.
 
 [Port notes, hook map and verification →](docs/apps/1weather.md)
 

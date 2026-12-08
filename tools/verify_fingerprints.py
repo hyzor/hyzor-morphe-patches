@@ -52,6 +52,44 @@ TARGETS = {
     #   fingerprints match class + return type + exact parameter list, which is unique.
     #   TodayCardsOderMap and SkylaRemoteConfig ship unobfuscated.
     "1Weather": {
+        ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"):
+            ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
+        ("Lcom/oneweather/blendadsdk/GoogleMobileAdsConsentManager;", "f"):
+            ("V", True, "Disable tracking", "UMP consent gather: requestConsentInfoUpdate + consent dialog, no-op"),
+        ("Lcom/oneweather/blendadsdk/BlendAdSdkManager;", "F"):
+            ("Ljava/lang/Object;", True, "Disable tracking", "Blend/InMobi/CloudX ad SDK init, forced to Unit"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "logEvent"):
+            ("V", True, "Disable tracking", "every app event (FireBaseEventCollection, AppEventDiary, owlabs funnel)"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserProperty"):
+            ("V", True, "Disable tracking", "user properties from the funnel and app diagnostics"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserId"):
+            ("V", True, "Disable tracking", "analytics user id"),
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "b"):
+            ("V", True, "Disable tracking", "owlabs funnel -> MoEngage events"),
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "a"):
+            ("V", True, "Disable tracking", "owlabs funnel -> MoEngage user attribute"),
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "d"):
+            ("V", True, "Disable tracking", "owlabs funnel -> MoEngage user attribute map"),
+        ("Lcom/moengage/core/analytics/MoEAnalyticsHelper;", "trackEvent"):
+            ("V", True, "Disable tracking", "MoEngage SDK event funnel incl. internal lifecycle events"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "b"):
+            ("V", True, "Disable tracking", "owlabs funnel -> Swish/DataStore backend events"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "a"):
+            ("V", True, "Disable tracking", "owlabs funnel -> DataStore user attribute"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "d"):
+            ("V", True, "Disable tracking", "owlabs funnel -> DataStore user attribute map"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "c"):
+            ("V", True, "Disable tracking", "owlabs funnel -> DataStore user attribute HashMap"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreInitiator;", "b"):
+            ("Z", True, "Disable tracking", "Swish AnalyticsSDK build step, skipped (INSTALL beacon source)"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "d"):
+            ("V", True, "Disable tracking", "crash log message"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "e"):
+            ("V", True, "Disable tracking", "recordException"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "f"):
+            ("V", True, "Disable tracking", "crashlytics key/value"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "g"):
+            ("V", True, "Disable tracking", "crashlytics user id"),
         ("Lcom/oneweather/common/preference/CommonPrefManager;", "H2"):
             ("Z", True, "Unlock Premium", "isPremiumUser flag getter, the root entitlement check"),
         ("Lcom/oneweather/common/preference/CommonPrefManager;", "I2"):
@@ -510,6 +548,60 @@ REQUIRED_PARAMS = {
                 "Lcom/appsflyer/AppsFlyerConversionListener;",
                 "Lcom/oneweather/flavour/FlavourManager;",
             ],
+        ],
+        ("Lcom/oneweather/blendadsdk/GoogleMobileAdsConsentManager;", "f"): [
+            ["Landroid/app/Activity;", "L"],
+        ],
+        ("Lcom/oneweather/blendadsdk/BlendAdSdkManager;", "F"): [
+            ["Lkotlin/coroutines/Continuation;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "logEvent"): [
+            ["Ljava/lang/String;", "Landroid/os/Bundle;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserProperty"): [
+            ["Ljava/lang/String;", "Ljava/lang/String;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserId"): [
+            ["Ljava/lang/String;"],
+        ],
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "b"): [
+            ["Lcom/owlabs/analytics/events/Event;"],
+        ],
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "a"): [
+            ["Ljava/lang/String;", "Ljava/lang/Object;"],
+        ],
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "d"): [
+            ["Ljava/util/Map;"],
+        ],
+        ("Lcom/moengage/core/analytics/MoEAnalyticsHelper;", "trackEvent"): [
+            ["Landroid/content/Context;", "Ljava/lang/String;", "Lcom/moengage/core/Properties;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "b"): [
+            ["Lcom/owlabs/analytics/events/Event;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "a"): [
+            ["Ljava/lang/String;", "Ljava/lang/Object;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "d"): [
+            ["Ljava/util/Map;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "c"): [
+            ["Ljava/util/HashMap;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreInitiator;", "b"): [
+            [],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "d"): [
+            ["Ljava/lang/String;"],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "e"): [
+            ["Ljava/lang/Throwable;"],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "f"): [
+            ["Ljava/lang/String;", "Ljava/lang/String;"],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "g"): [
+            ["Ljava/lang/String;"],
         ],
     },
     "Calm": {
