@@ -50,7 +50,10 @@ rushiranpise/morphe-patches (https://github.com/rushiranpise/morphe-patches), GP
 
 The Duolingo patches (patches/src/main/kotlin/dev/hyzor/patches/duolingo) are derived
 from hoo-dles/morphe-patches (https://github.com/hoo-dles/morphe-patches), GPLv3, with
-additional Duolingo 6.104.3 support.
+additional Duolingo 6.104.3 support. The AMOLED dark theme patch
+(patches/src/main/kotlin/dev/hyzor/patches/duolingo/misc/theme) is ported from
+hxreborn/morphe-patches (https://github.com/hxreborn/morphe-patches), GPL-3.0-only,
+re-resolved for Duolingo 6.107.4.
 
 The Nova Launcher patches (patches/src/main/kotlin/dev/hyzor/patches/nova) are derived from
 rushiranpise/morphe-patches (https://github.com/rushiranpise/morphe-patches) and

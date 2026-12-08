@@ -28,7 +28,7 @@ is in [PATCHES.md](PATCHES.md).
 | 1 | <img src="https://publicmetadata.co.uk/com.handmark.expressweather" width="24" height="24" align="absmiddle" alt=""> [**1Weather**](PATCHES.md#1weather-comhandmarkexpressweather) | 4 | `13.2.0` | [`com.handmark.expressweather`](https://play.google.com/store/apps/details?id=com.handmark.expressweather) |
 | 2 | <img src="https://publicmetadata.co.uk/com.calm.android" width="24" height="24" align="absmiddle" alt=""> [**Calm**](PATCHES.md#calm-comcalmandroid) | 1 | `7.6.1` | [`com.calm.android`](https://play.google.com/store/apps/details?id=com.calm.android) |
 | 3 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 20 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
-| 4 | <img src="https://publicmetadata.co.uk/com.duolingo" width="24" height="24" align="absmiddle" alt=""> [**Duolingo**](PATCHES.md#duolingo-comduolingo) | 4 | `6.104.5` | [`com.duolingo`](https://play.google.com/store/apps/details?id=com.duolingo) |
+| 4 | <img src="https://publicmetadata.co.uk/com.duolingo" width="24" height="24" align="absmiddle" alt=""> [**Duolingo**](PATCHES.md#duolingo-comduolingo) | 5 | `6.107.4` | [`com.duolingo`](https://play.google.com/store/apps/details?id=com.duolingo) |
 | 5 | <img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="24" height="24" align="absmiddle" alt=""> [**FolderSync**](PATCHES.md#foldersync-dktacitandroidfoldersynclite) | 2 | `4.17.0` | [`dk.tacit.android.foldersync.lite`](https://play.google.com/store/apps/details?id=dk.tacit.android.foldersync.lite) |
 | 6 | <img src="https://publicmetadata.co.uk/com.streetwriters.notesnook" width="24" height="24" align="absmiddle" alt=""> [**Notesnook**](PATCHES.md#notesnook-comstreetwritersnotesnook) | 2 | `3.4.18` | [`com.streetwriters.notesnook`](https://play.google.com/store/apps/details?id=com.streetwriters.notesnook) |
 | 7 | <img src="https://publicmetadata.co.uk/com.teslacoilsw.launcher" width="24" height="24" align="absmiddle" alt=""> [**Nova Launcher**](PATCHES.md#nova-launcher-comteslacoilswlauncher) | 3 | `90500 (9.0.5)` | [`com.teslacoilsw.launcher`](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher) |
@@ -87,9 +87,11 @@ supported.
 
 Writes the premium fields on the `LoggedIn` `User` only, so the signed-in account reads
 Super (or MAX) while other profiles stay real. Email login on the re-signed build needs the
-login-integrity patch, which every other Duolingo patch depends on.
+login-integrity patch, which every other Duolingo patch depends on. The AMOLED dark theme
+patch (ported from hxreborn/morphe-patches) replaces the dark theme's dark-grey backgrounds
+with pure black.
 
-[6.104.5 hook changes and on-device verification →](docs/apps/duolingo.md)
+[6.107.4 hook changes and verification →](docs/apps/duolingo.md)
 
 ### FolderSync
 
@@ -283,7 +285,9 @@ attribution:
   [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0).
 - **Duolingo:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3), re-resolved
-  for 6.104.5.
+  for 6.104.5; the AMOLED dark theme patch is ported from
+  [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches) (GPL-3.0-only),
+  re-resolved for 6.107.4.
 - **Nova Launcher:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) and
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (both GPLv3),

@@ -29,7 +29,7 @@ conventions the repository follows.
 | SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
 | NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.33` | `patches/.../chesscom/` + `extensions/chesscom/` |
-| Duolingo | `com.duolingo` | `6.104.5` | `patches/.../duolingo/` |
+| Duolingo | `com.duolingo` | `6.107.4` | `patches/.../duolingo/` |
 | Nova Launcher | `com.teslacoilsw.launcher` | `9.0.5` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
 | 1Weather | `com.handmark.expressweather` | `13.2.0` | `patches/.../oneweather/` |
@@ -280,7 +280,7 @@ already installed build and app data is lost. The key lives **outside this repos
 | Alias | `morphe` (lowercase; **not** Morphe's `Morphe` default) |
 | Passwords | store and key entry are exported by `~/Projects/hyzor/.signing/env` (mode 600, never committed) |
 | Certificate SHA-256 | `07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a` |
-| Used by | installed Duolingo 6.104.5, nzb360 25.3 (2026-11-24) and 25.4 (2026-12-01), and `com.chess.hyzor` builds |
+| Used by | installed Duolingo 6.107.4 (previously 6.104.5), nzb360 25.3 (2026-11-24) and 25.4 (2026-12-01), and `com.chess.hyzor` builds |
 
 Existing installs that were signed with one of the older per-app keys (Nova, Trakt, Solid
 Explorer and SnoreLab on the 2026-11-24 device) must be uninstalled once before they can
