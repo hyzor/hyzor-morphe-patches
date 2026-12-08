@@ -24,6 +24,7 @@ import zipfile
 
 # App -> class descriptor prefix used to pick the target set below.
 MARKERS = {
+    "1Weather": "Lcom/oneweather/",
     "Calm": "Lcom/calm/android/",
     "Sleep as Android": "Lcom/urbandroid/sleep/",
     "SnoreLab": "Lcom/snorelab/",
@@ -42,6 +43,68 @@ MARKERS = {
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
 TARGETS = {
+    # 1Weather 13.2.0:
+    #   The R8 pass renames every CommonPrefManager / EntitlementsPrefManager getter to a
+    #   one-letter id (they move with the release); the Kotlin fingerprints anchor on the
+    #   "isPremiumUser" / "user_plan" literals instead, so the names below are the current
+    #   target's fast pre-check only.
+    #   The SyncPremiumDataUseCase.b and AppsFlyerSdk.g names are equally obfuscated; their
+    #   fingerprints match class + return type + exact parameter list, which is unique.
+    #   TodayCardsOderMap and SkylaRemoteConfig ship unobfuscated.
+    "1Weather": {
+        ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"):
+            ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
+        ("Lcom/oneweather/blendadsdk/GoogleMobileAdsConsentManager;", "f"):
+            ("V", True, "Disable tracking", "UMP consent gather: requestConsentInfoUpdate + consent dialog, no-op"),
+        ("Lcom/oneweather/blendadsdk/BlendAdSdkManager;", "F"):
+            ("Ljava/lang/Object;", True, "Disable tracking", "Blend/InMobi/CloudX ad SDK init, forced to Unit"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "logEvent"):
+            ("V", True, "Disable tracking", "every app event (FireBaseEventCollection, AppEventDiary, owlabs funnel)"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserProperty"):
+            ("V", True, "Disable tracking", "user properties from the funnel and app diagnostics"),
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserId"):
+            ("V", True, "Disable tracking", "analytics user id"),
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "b"):
+            ("V", True, "Disable tracking", "owlabs funnel -> MoEngage events"),
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "a"):
+            ("V", True, "Disable tracking", "owlabs funnel -> MoEngage user attribute"),
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "d"):
+            ("V", True, "Disable tracking", "owlabs funnel -> MoEngage user attribute map"),
+        ("Lcom/moengage/core/analytics/MoEAnalyticsHelper;", "trackEvent"):
+            ("V", True, "Disable tracking", "MoEngage SDK event funnel incl. internal lifecycle events"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "b"):
+            ("V", True, "Disable tracking", "owlabs funnel -> Swish/DataStore backend events"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "a"):
+            ("V", True, "Disable tracking", "owlabs funnel -> DataStore user attribute"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "d"):
+            ("V", True, "Disable tracking", "owlabs funnel -> DataStore user attribute map"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "c"):
+            ("V", True, "Disable tracking", "owlabs funnel -> DataStore user attribute HashMap"),
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreInitiator;", "b"):
+            ("Z", True, "Disable tracking", "Swish AnalyticsSDK build step, skipped (INSTALL beacon source)"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "d"):
+            ("V", True, "Disable tracking", "crash log message"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "e"):
+            ("V", True, "Disable tracking", "recordException"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "f"):
+            ("V", True, "Disable tracking", "crashlytics key/value"),
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "g"):
+            ("V", True, "Disable tracking", "crashlytics user id"),
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "H2"):
+            ("Z", True, "Unlock Premium", "isPremiumUser flag getter, the root entitlement check"),
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "I2"):
+            ("Lkotlinx/coroutines/flow/Flow;", True, "Unlock Premium", "isPremiumUser Flow getter for the Compose UI"),
+        ("Lcom/oneweather/premium/domain/usecase/SyncPremiumDataUseCase;", "b"):
+            ("Ljava/lang/Object;", True, "Unlock Premium", "purchase sync suspend function, forced to Result.success(true)"),
+        ("Lcom/oneweather/premium/data/pref/EntitlementsPrefManager;", "B"):
+            ("Lcom/oneweather/premium/domain/model/UserPlan;", True, "Unlock Premium", "stored user_plan getter, short-circuited to LifetimePlan"),
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/TodayCardsOderMap;", "getTodayCards"):
+            ("Ljava/util/Map;", True, "Hide Shorts", "Today card order; SHORTS key removed"),
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/SkylaRemoteConfig;", "isSkylaFeatureEnabled"):
+            ("Z", True, "Hide Skyla", "AI assistant remote-config gate, forced false"),
+        ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"):
+            ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
+    },
     # Calm 7.6.1:
     #   Subscription.getValid()Z is the root entitlement flag. 6.102 also had
     #   SubscriptionRefreshResponse, but 7.6.1 removed it and refreshSubscription() parses
@@ -458,6 +521,89 @@ TARGETS = {
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "1Weather": {
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "H2"): [[]],
+        ("Lcom/oneweather/common/preference/CommonPrefManager;", "I2"): [[]],
+        ("Lcom/oneweather/premium/domain/usecase/SyncPremiumDataUseCase;", "b"): [
+            [
+                "Z",
+                "Ljava/lang/String;",
+                "Lcom/oneweather/premium/data/model/PurchaseTokenDetails;",
+                "Lkotlin/coroutines/Continuation;",
+            ],
+        ],
+        ("Lcom/oneweather/premium/data/pref/EntitlementsPrefManager;", "B"): [[]],
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/TodayCardsOderMap;", "getTodayCards"): [
+            [],
+        ],
+        ("Lcom/oneweather/remotelibrary/sources/firebase/models/SkylaRemoteConfig;", "isSkylaFeatureEnabled"): [
+            [],
+        ],
+        ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"): [
+            [
+                "Landroid/content/Context;",
+                "Lcom/oneweather/common/preference/CommonPrefManager;",
+                "Ljava/lang/String;",
+                "Z",
+                "Lcom/appsflyer/AppsFlyerConversionListener;",
+                "Lcom/oneweather/flavour/FlavourManager;",
+            ],
+        ],
+        ("Lcom/oneweather/blendadsdk/GoogleMobileAdsConsentManager;", "f"): [
+            ["Landroid/app/Activity;", "L"],
+        ],
+        ("Lcom/oneweather/blendadsdk/BlendAdSdkManager;", "F"): [
+            ["Lkotlin/coroutines/Continuation;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "logEvent"): [
+            ["Ljava/lang/String;", "Landroid/os/Bundle;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserProperty"): [
+            ["Ljava/lang/String;", "Ljava/lang/String;"],
+        ],
+        ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setUserId"): [
+            ["Ljava/lang/String;"],
+        ],
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "b"): [
+            ["Lcom/owlabs/analytics/events/Event;"],
+        ],
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "a"): [
+            ["Ljava/lang/String;", "Ljava/lang/Object;"],
+        ],
+        ("Lcom/oneweather/analyticslibrary/moengage/MoEngageTracker;", "d"): [
+            ["Ljava/util/Map;"],
+        ],
+        ("Lcom/moengage/core/analytics/MoEAnalyticsHelper;", "trackEvent"): [
+            ["Landroid/content/Context;", "Ljava/lang/String;", "Lcom/moengage/core/Properties;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "b"): [
+            ["Lcom/owlabs/analytics/events/Event;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "a"): [
+            ["Ljava/lang/String;", "Ljava/lang/Object;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "d"): [
+            ["Ljava/util/Map;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreTracker;", "c"): [
+            ["Ljava/util/HashMap;"],
+        ],
+        ("Lcom/oneweather/common/dataStore/tracker/DataStoreInitiator;", "b"): [
+            [],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "d"): [
+            ["Ljava/lang/String;"],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "e"): [
+            ["Ljava/lang/Throwable;"],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "f"): [
+            ["Ljava/lang/String;", "Ljava/lang/String;"],
+        ],
+        ("Lcom/oneweather/core/crashlytics/CrashlyticsManager;", "g"): [
+            ["Ljava/lang/String;"],
+        ],
+    },
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"): [[]],
         ("Lcom/calm/android/data/repository/UserRepository;", "isSubscribed"): [[]],
@@ -720,6 +866,13 @@ REQUIRED_PARAMS = {
 # only anchor is a string literal: an obfuscated class or method name would not survive an update,
 # so the name tables above cannot check them.
 STRINGS = {
+    # 1Weather 13.2.0: the two CommonPrefManager premium fingerprints anchor only on these
+    # literals (the getters are R8-renamed), so the string table is the fast pre-check for
+    # them.
+    "1Weather": {
+        "isPremiumUser": "Unlock Premium: CommonPrefManager premium flag anchor",
+        "user_plan": "Unlock Premium: EntitlementsPrefManager stored-plan anchor",
+    },
     # SnoreLab 2.34.0.8791: the premium-status fingerprint finds the class through its
     # `toString()` literal because the obfuscated class name changes with every build.
     "SnoreLab": {

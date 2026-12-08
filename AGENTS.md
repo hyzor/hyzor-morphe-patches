@@ -8,7 +8,7 @@ conventions the repository follows.
 
 ## What this repository is
 
-- A **Morphe patch bundle** for fourteen Android apps. It contains Kotlin patches that edit
+- A **Morphe patch bundle** for fifteen Android apps. It contains Kotlin patches that edit
   Dalvik bytecode and decoded resources, plus Java extensions (one per app that needs one)
   that are merged into the patched app as extra classes.
 - **Not an app, and not a fork of the apps.** The build output is `patches/build/libs/patches-<version>.mpp`
@@ -32,6 +32,7 @@ conventions the repository follows.
 | Duolingo | `com.duolingo` | `6.104.5` | `patches/.../duolingo/` |
 | Nova Launcher | `com.teslacoilsw.launcher` | `9.0.5` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
+| 1Weather | `com.handmark.expressweather` | `13.2.0` | `patches/.../oneweather/` |
 | Notesnook | `com.streetwriters.notesnook` | `3.4.18` | `patches/.../notesnook/` + `extensions/notesnook/` |
 | Projectivy Launcher | `com.spocky.projengmenu` | `4.74` | `patches/.../projectivy/` |
 | Solid Explorer | `pl.solidexplorer2` | `3.6.5` | `patches/.../solidexplorer/` |
@@ -107,8 +108,8 @@ For example:
 ```
 
 The per-app folder names are `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
-`.tmp/foldersync/`, `.tmp/nova_launcher/`, `.tmp/notesnook/`, `.tmp/nyt_games/`, `.tmp/nzb360/`,
-`.tmp/projectivy_launcher/`, `.tmp/sleep_as_android/`, `.tmp/snorelab/`,
+`.tmp/1weather/`, `.tmp/foldersync/`, `.tmp/nova_launcher/`, `.tmp/notesnook/`, `.tmp/nyt_games/`,
+`.tmp/nzb360/`, `.tmp/projectivy_launcher/`, `.tmp/sleep_as_android/`, `.tmp/snorelab/`,
 `.tmp/solid_explorer/`, `.tmp/sparkle_tv/` and `.tmp/trakt/`. Shared, non-versioned state goes
 in `.tmp/_shared/` (for the Morphe CLI,
 `MORPHE_DATA_DIR="$PWD/.tmp/_shared/morphe-data"`). Do not drop files directly in `.tmp/`,
@@ -717,6 +718,7 @@ claim in the PR.
 | App | What to verify |
 |---|---|
 | Calm | Sign in with a free account; Home, Sleep and Discover have no “Special Offer”/“Unlock everything with Calm Premium” `BannerPromo` card, while the subscriber-only “Set a Bedtime Reminder” remains on Sleep; premium sleep stories/meditations and locked guide sessions play instead of opening the upsell; the player's free-access banner is gone. Daily Move video returns HTTP 401 from `content.calm.com` (server-side; cannot be patched locally). Purchase/restore is untouched (client-side patch only). |
+| 1Weather | Onboarding's “You're now a premium member!” icon sheet appears; the drawer shows the gold-badged 1Weather Premium row and its screen reports `Current Plan: Lifetime Plan`; Today and News feeds show no Shorts card and no ad banner; the drawer has no Skyla entry. Editorial article pages can still render a server-provided “AI summary by Skyla” card (not gated by the remote-config flag; known gap). With *Disable tracking*: no consent dialog anywhere in the flow (stock shows Google's UMP dialog), `logcat` has zero `AppsFlyer`/Swish/`FA-SVC` lines and shows `App measurement deactivated via the manifest`; the InMobi SingleHandshake compliance activity still runs quietly in the background (kept — killing it makes the app show a fake-EEA privacy dialog; see the app page). |
 | Sleep as Android | Premium surfaces unlocked; no unknown-signature warning; Cloud Premium patch only when selected. With *Disable tracking*: `logcat` shows `App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled` even after agreeing to the analytics consent, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
 | SnoreLab | Grant microphone first (`adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO`); start and stop a session; Trends has no upgrade banner; *Settings → Profile → Your Subscription* reports “You're managing your snoring with SnoreLab Premium”; Playback Options accepts the premium-only **Full** night mode. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest`, `Event not sent since app measurement is disabled` and the Crashlytics “automatic data collection DISABLED by … manifest flag” line, has no AppsFlyer output, `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission, and Settings → Profile → Privacy shows **Third Party Tracking** off. |
 | NYT Games | Me → Settings reports a Games subscriber; archive opens; bonus puzzle is playable; AMOLED screens are black while WebView games stay dark grey. With *Disable tracking*: `logcat` shows `FA: App measurement deactivated via the manifest` and `Event not sent since app measurement is disabled`, has no `AppsFlyer`/`Datadog` lines, and `dumpsys package` shows no `AD_ID`, `ACCESS_ADSERVICES_*` or install-referrer permission. |
@@ -799,7 +801,7 @@ force-stop the app so the next test starts cold.
   `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
   (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
 - Scopes used here: `calm`, `chesscom`, `duolingo`, `foldersync`, `nova`, `notesnook`, `nytgames`, `nzb360`,
-  `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
+  `oneweather`, `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
   a stable release. `chore`, `docs` and `ci` commits never publish. Merge `dev` into `main`

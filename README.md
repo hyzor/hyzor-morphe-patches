@@ -46,6 +46,22 @@ is in [PATCHES.md](PATCHES.md).
 How each patch set works, in a paragraph. The linked page is that app's handbook: the hook
 map, the port history, the known issues and the on-device verification record.
 
+### 1Weather
+
+Forces the on-device premium decision — the `isPremiumUser` flag getter and its Compose
+flow, the purchase sync (boxed `Result.success(true)`) and the stored plan getter
+(`LifetimePlan` singleton) — so the gold badge, the premium icon and the ad-free surfaces
+come up on a clean install. Hide Shorts drops the `SHORTS` key from the Today screen's
+card order, Hide Skyla switches the AI assistant's remote-config gate off, and Disable
+tracking kills the telemetry stack: AppsFlyer, Google's UMP consent flow and startup
+dialog, the Blend/InMobi/CloudX ad stack, Firebase Analytics events and user properties,
+Crashlytics, MoEngage, and the app's own DataStore/Swish backend including its INSTALL
+beacon, plus the Firebase manifest flags and the advertising-ID permissions. The InMobi
+SingleHandshake compliance call stays (killing it makes the app show a fake-EEA privacy
+dialog). Targets the 13.2.0 APK.
+
+[Port notes, hook map and verification →](docs/apps/1weather.md)
+
 ### Calm
 
 Forces the `Subscription.valid` flag and both repository helpers, neutralises the free-session
@@ -244,6 +260,10 @@ attribution:
 
 - **Template:** built from
   [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
+- **1Weather:** port of the 1Weather patches in
+  [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches)
+  (GPL-3.0-only), re-resolved for 13.2.0 (the fingerprints resolved unchanged; the
+  bundle targets the plain APK instead of upstream's APKS).
 - **Calm:** port of the "Unlock Premium" patch in
   [rushiforai/morphe-patches](https://github.com/rushiforai/morphe-patches) (GPLv3),
   re-resolved for 7.6.1 (repositories moved to `data.repository`, the refresh DTO was removed
@@ -305,8 +325,9 @@ rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel, ru
 contributors. New code in this repository is © hyzor.
 
 Not affiliated with Calm, Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
-Launcher, TeslaCoil Software, Tacit Dynamics, Projectivy Launcher, Solid Explorer, nzb360,
-Trakt, Sparkle TV, Streetwriters (Notesnook), the Morphe project, or the above authors.
+Launcher, TeslaCoil Software, Tacit Dynamics, OneLouder Apps (1Weather), Projectivy Launcher,
+Solid Explorer, nzb360, Trakt, Sparkle TV, Streetwriters (Notesnook), the Morphe project, or
+the above authors.
 
 ## ⚠️ Disclaimer
 
