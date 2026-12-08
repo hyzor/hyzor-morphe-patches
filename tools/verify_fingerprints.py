@@ -259,7 +259,7 @@ TARGETS = {
         ("Lyw/c;", "a"):
             ("Lyw/l;", True, "Disable telemetry", "ad-mediation config fetch, returns null"),
     },
-    # Duolingo 6.104.5:
+    # Duolingo 6.107.4:
     #   Most Duolingo fingerprints are structural (toString literals, field-usage shapes,
     #   opcode windows) and are validated by building and applying the bundle, not by method
     #   names here. The rows below are the pinned class/method anchors: the login request
