@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+    # Only auto-review PRs that target dev (the default branch, main, is
+    # excluded by scoping to this anchored regex).
+    base_branches:
+      - "^dev$"
+    drafts: false
+  path_instructions:
+    - path: "patches/src/main/kotlin/**"
+      instructions: |
+        - Fingerprints must be structural anchors (return type, parameters,
+          string literals, field usage), not obfuscated names, and must match
+          exactly one method.
+        - Patches should stay small; logic belongs in the extension modules.
+        - New smali references to extension classes must match the exact
+          L...; descriptors declared in the app's shared/Constants.kt.
+        - Check that Android-API-26-compatible java.* APIs are used (the
+          checkAndroidApi task enforces this at build time).
+
+chat:
+  auto_reply: true
