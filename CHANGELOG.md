@@ -1,3 +1,13 @@
+## [1.22.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.21.0...v1.22.0-dev.1) (2026-12-08)
+
+### ✨ New Features
+
+* **duolingo:** add Disable tracking patch ([e7c38a5](https://github.com/hyzor/hyzor-morphe-patches/commit/e7c38a5a37c024445196a75e61747902af633863))
+
+### 🚀 Updated App Support
+
+* **duolingo:** support 6.107.4 and port the AMOLED dark theme patch ([589d932](https://github.com/hyzor/hyzor-morphe-patches/commit/589d93228574114437cb5e2e8718261d2d0d0f11))
+
 ## [1.21.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.20.0...v1.21.0) (2026-12-08)
 
 ### ✨ New Features
