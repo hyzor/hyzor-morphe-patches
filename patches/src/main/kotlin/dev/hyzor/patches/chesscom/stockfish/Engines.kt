@@ -15,6 +15,7 @@ import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.Certificate
+import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.util.logging.Logger
@@ -22,6 +23,8 @@ import java.util.zip.GZIPInputStream
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
@@ -181,6 +184,9 @@ internal object Engines {
                 transfer(build, engine, Trust(android, checkHost = true))
                 return
             } catch (e: IOException) {
+                // Anything but an authentication failure is a network one, so it belongs to the
+                // ordinary retry in download(), which tries this checked path again with pauses.
+                if (!cannotAuthenticate(e)) throw e
                 logger.warning(
                     "$GITHUB can't be checked with Android's certificates either (${describe(e)}), so the " +
                         "download is retried without a certificate check",
@@ -388,6 +394,27 @@ internal object Engines {
     private fun describe(e: Throwable): String {
         val cause = if (e is Unanswered) e.cause ?: e else e
         return "${cause.javaClass.simpleName}: ${cause.message}"
+    }
+
+    /**
+     * Whether the failure is the Android-certificate retry being refused rather than a network one:
+     * a handshake that can't validate the chain, or a host name that doesn't match, which a
+     * TLS-terminating proxy causes, for one. A chain the other way around keeps the checks, so
+     * download() retries them with pauses.
+     */
+    private fun cannotAuthenticate(e: Throwable): Boolean {
+        var cause: Throwable? = e
+        repeat(20) {
+            val current = cause ?: return false
+            if (current is SSLHandshakeException ||
+                current is SSLPeerUnverifiedException ||
+                current is CertificateException
+            ) {
+                return true
+            }
+            cause = current.cause
+        }
+        return false
     }
 
     /**

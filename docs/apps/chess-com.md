@@ -305,7 +305,8 @@ the engine could never be fetched on such a device.
    anything there.
 3. Only when neither store can be used — or the server can't be authenticated with Android's
    either, which is what a TLS-terminating proxy looks like — is the check dropped, with a warning
-   saying which of the two cases it was.
+   saying which of the two cases it was. Any other failure of that retry is a network one and goes
+   to the ordinary retry in `download()`, which re-runs the checked path with pauses.
 
 Step 3 is sound because the payload is pinned: the archive and the engine inside it are compared
 with the SHA-256 in the table, and anything else aborts the patch, so an unauthenticated connection
