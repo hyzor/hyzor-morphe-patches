@@ -1,3 +1,9 @@
+## [1.22.1-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.1-dev.1...v1.22.1-dev.2) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** only certificate and host-name failures drop the Stockfish check ([17932c9](https://github.com/hyzor/hyzor-morphe-patches/commit/17932c931496f2e8598de65e6d678be7e3f03852))
+
 ## [1.22.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.0...v1.22.1-dev.1) (2026-12-09)
 
 ### 🐛 Bug Fixes
