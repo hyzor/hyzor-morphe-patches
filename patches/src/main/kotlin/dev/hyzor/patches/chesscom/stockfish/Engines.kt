@@ -23,7 +23,6 @@ import java.util.zip.GZIPInputStream
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
-import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManagerFactory
@@ -398,20 +397,20 @@ internal object Engines {
 
     /**
      * Whether the failure is the Android-certificate retry being refused rather than a network one:
-     * a handshake that can't validate the chain, or a host name that doesn't match, which a
-     * TLS-terminating proxy causes, for one. A chain the other way around keeps the checks, so
-     * download() retries them with pauses.
+     * a rejected certificate chain or a host name that doesn't match, which a TLS-terminating proxy
+     * causes, for one. A handshake that fails for a transport reason — the remote end dropping it,
+     * for one — is a network failure like any other and keeps the checks, so download() retries
+     * them with pauses.
      */
     private fun cannotAuthenticate(e: Throwable): Boolean {
         var cause: Throwable? = e
         repeat(20) {
             val current = cause ?: return false
-            if (current is SSLHandshakeException ||
-                current is SSLPeerUnverifiedException ||
-                current is CertificateException
-            ) {
-                return true
-            }
+            if (current is CertificateException || current is SSLPeerUnverifiedException) return true
+            // The JDK's certificate-path builder reports a rejected chain through a
+            // GeneralSecurityException of its own (SunCertPathBuilderException), not a public
+            // certificate one, so the class name catches it on the other JDKs too.
+            if (current.javaClass.name.contains("CertPath")) return true
             cause = current.cause
         }
         return false
