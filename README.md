@@ -59,7 +59,7 @@ dialog, the Blend/InMobi/CloudX ad stack, Firebase Analytics events and user pro
 Crashlytics, MoEngage, and the app's own DataStore/Swish backend including its INSTALL
 beacon, plus the Firebase manifest flags and the advertising-ID permissions. The InMobi
 SingleHandshake compliance call stays (killing it makes the app show a fake-EEA privacy
-dialog). Targets the 13.2.0 APK.
+dialog).
 
 [Port notes, hook map and verification →](docs/apps/1weather.md)
 
@@ -68,7 +68,7 @@ dialog). Targets the 13.2.0 APK.
 Forces the `Subscription.valid` flag and both repository helpers, neutralises the free-session
 limit and the server-set content locks, and hides the Home/Sleep/Discover premium upsell cards
 while leaving the subscriber-only Bedtime Reminder. Server-side entitlements and CDN checks are
-unchanged, so some media (for example Daily Move) can still return HTTP 401. Targets the 7.6.1
+unchanged, so some media (for example Daily Move) can still return HTTP 401. Targets the
 arm64 APKM.
 
 [Port notes, hook map and verification →](docs/apps/calm.md)
@@ -93,7 +93,7 @@ Firebase Analytics, and strips the advertising-ID permissions from the ad SDKs. 
 dark theme patch (ported from hxreborn/morphe-patches) replaces the dark theme's dark-grey
 backgrounds with pure black.
 
-[6.107.4 hook changes and verification →](docs/apps/duolingo.md)
+[Hook changes and verification →](docs/apps/duolingo.md)
 
 ### FolderSync
 
@@ -269,15 +269,15 @@ attribution:
   [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 - **1Weather:** port of the 1Weather patches in
   [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches)
-  (GPL-3.0-only), re-resolved for 13.2.0 (the fingerprints resolved unchanged; the
-  bundle targets the plain APK instead of upstream's APKS).
+  (GPL-3.0-only); the fingerprints resolved unchanged and the bundle targets the plain
+  APK instead of upstream's APKS.
 - **Calm:** port of the "Unlock Premium" patch in
-  [rushiforai/morphe-patches](https://github.com/rushiforai/morphe-patches) (GPLv3),
-  re-resolved for 7.6.1 (repositories moved to `data.repository`, the refresh DTO was removed
-  and the pack-cell factory signature changed).
+  [rushiforai/morphe-patches](https://github.com/rushiforai/morphe-patches) (GPLv3);
+  repositories moved to `data.repository`, the refresh DTO was removed and the pack-cell
+  factory signature changed.
 - **Sleep as Android:** descends from
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
-  (GPLv3). The 20261125 compatibility target, the two extra premium fingerprint hooks, the
+  (GPLv3). The compatibility target, the two extra premium fingerprint hooks, the
   cloud patch and the Disable tracking patch are new here.
 - **SnoreLab:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3).
@@ -285,46 +285,41 @@ attribution:
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3).
 - **Chess.com:** port of
   [Noam's Morphe Patches](https://github.com/ImNoammm/Noams-Morphe-Patches) (GPLv3); the
-  4.10.27, 4.10.33 and 4.10.36 support is new here. The clone patch derives from
+  support work for the current target is new here. The clone patch derives from
   [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0).
 - **Duolingo:** port of
-  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3), re-resolved
-  for 6.104.5; the AMOLED dark theme patch is ported from
-  [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches) (GPL-3.0-only),
-  re-resolved for 6.107.4.
+  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3); the AMOLED
+  dark theme patch is ported from
+  [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches) (GPL-3.0-only).
 - **Nova Launcher:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) and
-  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (both GPLv3),
-  re-resolved for 9.0.5. The privacy patches are ported back from
+  [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (both GPLv3).
+  The privacy patches are ported back from
   [springfurst/morphe-patches](https://github.com/springfurst/morphe-patches) (GPLv3), whose
   Enable Prime patch derives from this repository.
 - **FolderSync:** port of
   [arandomhooman/hoomans-morphe-patches](https://github.com/arandomhooman/hoomans-morphe-patches)
-  (GPLv3), re-resolved for 4.17.0.
+  (GPLv3).
 - **Projectivy Launcher:** port of the 4.71 "Unlock Premium" patch in
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
-  (GPLv3), re-resolved for 4.74; the "Disable tracking" patch is ported from
+  (GPLv3); the "Disable tracking" patch is ported from
   [hxreborn/revanced-patches](https://gitlab.com/hxreborn/revanced-patches) (GPL-3.0-only)
-  through [nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches), re-resolved for
-  4.74.
+  through [nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches).
 - **Solid Explorer:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3); the `isPro()`
   license condition, the à-la-carte product hook and the "Disable telemetry" patch are adapted
   from
   [BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra)
-  (GPLv3), re-resolved for 3.6.5 and 3.7.0b.
+  (GPLv3).
 - **nzb360:** port of
-  [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3),
-  re-resolved for 25.4.
+  [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3).
 - **Trakt:** port of
-  [ineednotitle/Proteus-Patches](https://github.com/ineednotitle/Proteus-Patches) (GPLv3),
-  re-resolved for 3.31.0.
+  [ineednotitle/Proteus-Patches](https://github.com/ineednotitle/Proteus-Patches) (GPLv3).
 - **Sparkle TV:** port of the "Unlock Plus" patch in
-  [HSlightsteel/slight-patches](https://github.com/HSlightsteel/slight-patches) (GPLv3),
-  re-resolved for 2.4.0.
+  [HSlightsteel/slight-patches](https://github.com/HSlightsteel/slight-patches) (GPLv3).
 - **Notesnook:** port of the "Unlock pro" and "Material You theme" patches and their Java
   extension in [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches)
-  (GPL-3.0-only), re-resolved for 3.4.18 (React Native moved the OkHttp callback out of
+  (GPL-3.0-only) (React Native moved the OkHttp callback out of
   `NetworkingModule$ResponseHandler`, and the theme hook now runs after the MMKV install
   with a computed scratch register, because the upstream injected `t0`, which no smali
   version accepts).

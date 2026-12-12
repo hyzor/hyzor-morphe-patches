@@ -8,9 +8,9 @@ conventions the repository follows.
 
 ## What this repository is
 
-- A **Morphe patch bundle** for fifteen Android apps. It contains Kotlin patches that edit
-  Dalvik bytecode and decoded resources, plus Java extensions (one per app that needs one)
-  that are merged into the patched app as extra classes.
+- A **Morphe patch bundle** for a set of Android apps (one table-row each below). It contains
+  Kotlin patches that edit Dalvik bytecode and decoded resources, plus Java extensions (one per
+  app that needs one) that are merged into the patched app as extra classes.
 - **Not an app, and not a fork of the apps.** The build output is `patches/build/libs/patches-<version>.mpp`
   (a JAR/DEX container). Morphe applies it to a stock APK/APKM/XAPK, repackages the result and
   signs it with the project signing key (see
@@ -22,23 +22,28 @@ conventions the repository follows.
   claims in the repository as things to verify, not as guarantees — see the README
   disclaimer.
 
-| App | Package | Targets | Sources |
-|---|---|---|---|
-| Calm | `com.calm.android` | `7.6.1` | `patches/.../calm/` |
-| Sleep as Android | `com.urbandroid.sleep` | `20261125` | `patches/.../sleep/` |
-| SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
-| NYT Games | `com.nytimes.crossword` | `6.52.0` | `patches/.../nytgames/` |
-| Chess.com | `com.chess` | `4.10.36` | `patches/.../chesscom/` + `extensions/chesscom/` |
-| Duolingo | `com.duolingo` | `6.107.4` | `patches/.../duolingo/` |
-| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.7` | `patches/.../nova/` |
-| FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
-| 1Weather | `com.handmark.expressweather` | `13.2.0` | `patches/.../oneweather/` |
-| Notesnook | `com.streetwriters.notesnook` | `3.4.18` | `patches/.../notesnook/` + `extensions/notesnook/` |
-| Projectivy Launcher | `com.spocky.projengmenu` | `4.74` | `patches/.../projectivy/` |
-| Solid Explorer | `pl.solidexplorer2` | `3.7.0b` | `patches/.../solidexplorer/` |
-| nzb360 | `com.kevinforeman.nzb360` | `25.4` | `patches/.../nzb360/` |
-| Trakt | `tv.trakt.trakt` | `3.31.0` | `patches/.../trakt/` |
-| Sparkle TV | `se.hedekonsult.sparkle` | `2.4.0` | `patches/.../sparkle/` |
+| App | Package | Sources |
+|---|---|---|
+| Calm | `com.calm.android` | `patches/.../calm/` |
+| Sleep as Android | `com.urbandroid.sleep` | `patches/.../sleep/` |
+| SnoreLab | `com.snorelab.app` | `patches/.../snorelab/` |
+| NYT Games | `com.nytimes.crossword` | `patches/.../nytgames/` |
+| Chess.com | `com.chess` | `patches/.../chesscom/` + `extensions/chesscom/` |
+| Duolingo | `com.duolingo` | `patches/.../duolingo/` |
+| Nova Launcher | `com.teslacoilsw.launcher` | `patches/.../nova/` |
+| FolderSync | `dk.tacit.android.foldersync.lite` | `patches/.../foldersync/` |
+| 1Weather | `com.handmark.expressweather` | `patches/.../oneweather/` |
+| Notesnook | `com.streetwriters.notesnook` | `patches/.../notesnook/` + `extensions/notesnook/` |
+| Projectivy Launcher | `com.spocky.projengmenu` | `patches/.../projectivy/` |
+| Solid Explorer | `pl.solidexplorer2` | `patches/.../solidexplorer/` |
+| nzb360 | `com.kevinforeman.nzb360` | `patches/.../nzb360/` |
+| Trakt | `tv.trakt.trakt` | `patches/.../trakt/` |
+| Sparkle TV | `se.hedekonsult.sparkle` | `patches/.../sparkle/` |
+
+Supported targets are deliberately **not** listed here: each app's version lives only in its
+`shared/Constants.kt` and the header of its page under `docs/apps/`. Restating versions in
+shared files makes bump PRs for different apps collide on the same lines, which is purely
+mechanical churn — a version bump must not need to touch this table.
 
 ## Repository map
 
@@ -73,7 +78,7 @@ may live there, and it is never committed.
 
 **One directory per app, per version.** New work goes in `.tmp/<app>/<version>/`, where
 `<app>` is one of the folder names below and `<version>` is the exact target version from the
-app's `shared/Constants.kt` (`3.6.5`, `25.4`, `4.10.36-googleplay`). Never mix two versions
+app's `shared/Constants.kt` (including any suffix, e.g. `<version>-googleplay`). Never mix two versions
 in one directory, and never put a new version's files in the previous version's directory.
 
 ```text
@@ -91,7 +96,7 @@ in one directory, and never put a new version's files in the previous version's 
 Create it with:
 
 ```bash
-tools/new-workdir.sh solid_explorer 3.6.5
+tools/new-workdir.sh solid_explorer <version>
 ```
 
 The script creates all five subdirectories, is safe to re-run, and prints the absolute
@@ -100,11 +105,11 @@ The script creates all five subdirectories, is safe to re-run, and prints the ab
 For example:
 
 ```text
-.tmp/solid_explorer/3.6.5/in/pl.solidexplorer2_3.6.5-306051_4arch_…_apkmirror.com.apkm
-.tmp/solid_explorer/3.6.5/out/solid-explorer-3.6.5-patched.apk
-.tmp/solid_explorer/3.6.5/out/apply-3.6.5.log
-.tmp/solid_explorer/3.6.5/decompiled/jadx/
-.tmp/solid_explorer/3.6.5/screenshots/01-drawer.png
+.tmp/solid_explorer/<version>/in/pl.solidexplorer2_<version>-<versionCode>_4arch_…_apkmirror.com.apkm
+.tmp/solid_explorer/<version>/out/solid-explorer-<version>-patched.apk
+.tmp/solid_explorer/<version>/out/apply-<version>.log
+.tmp/solid_explorer/<version>/decompiled/jadx/
+.tmp/solid_explorer/<version>/screenshots/01-drawer.png
 ```
 
 The per-app folder names are `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
@@ -134,9 +139,9 @@ version directories at most. When adding a version would exceed that, delete the
 version's whole directory: the backups cover the last couple of releases, they are not an
 archive.
 
-For example, Nova Launcher on 9.0.7 keeps `9.0.5` and `9.0.2`, and a future release would drop
-`9.0.2` when it is added. Count a directory as retained even if it only holds `in/` (a stock APK
-kept purely as a rollback source).
+For example, an app on its third successive release keeps the current and previous two
+version directories, and adding a fourth drops the oldest. Count a directory as retained even
+if it only holds `in/` (a stock APK kept purely as a rollback source).
 
 **Migrating a legacy app folder.** When an app still has files at the top of `.tmp/<app>/`,
 migrate it before adding new work:
@@ -280,7 +285,7 @@ already installed build and app data is lost. The key lives **outside this repos
 | Alias | `morphe` (lowercase; **not** Morphe's `Morphe` default) |
 | Passwords | store and key entry are exported by `~/Projects/hyzor/.signing/env` (mode 600, never committed) |
 | Certificate SHA-256 | `07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a` |
-| Used by | installed Duolingo 6.107.4 (previously 6.104.5), nzb360 25.3 (2026-11-24) and 25.4 (2026-12-01), and `com.chess.hyzor` builds |
+| Used by | every patched build signed with this key; which app builds carry it is recorded in each app's handbook verification section, not restated here |
 
 Existing installs that were signed with one of the older per-app keys (Nova, Trakt, Solid
 Explorer and SnoreLab on the 2026-11-24 device) must be uninstalled once before they can
@@ -561,9 +566,10 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
    how the patch set works and a link to `docs/apps/<app>.md`. Keep the summaries
    alphabetical by app name, the same order as the generated bundle index. The bundle index
    and `PATCHES.md` are generated from `Compatibility`, so don't add a table by hand.
-6. Update this file (`AGENTS.md`): the app count in the intro, the app table, the `.tmp/`
-   app-folder list and versioned-workdir rules, the conventional-commit scope list and the
-   per-app checks table under "Testing on a device".
+6. Update this file (`AGENTS.md`): a row in the app table (**without** a version — targets
+   live in `Constants.kt` and the handbook), the `.tmp/` app-folder list and
+   versioned-workdir rules, the conventional-commit scope list and the per-app checks table
+   under "Testing on a device".
 7. Build, apply with `--validate`, run the device checks, and record what was not exercised.
 
 Keep this list current: if a new app needs another file or step, add it here in the same PR.
@@ -617,8 +623,10 @@ bundle, keep them together in `in/` and name the base file in the PR notes.
    path from the previous target is not evidence for the new one.
 8. Update the app's handbook in `docs/apps/` — the new target in the port notes, every
    re-resolved fingerprint, the verification record and anything the update disproved — plus
-   the `### <App>` summary in the README when the supported target is mentioned there, and the
-   target in the app table at the top of this file (`AGENTS.md`). The README bundle index and
+   the `### <App>` summary in the README when it mentions the supported target. Do **not**
+   update any version number in this file's app table or other shared lists: versions live
+   only in `Constants.kt` and the handbook, so bump PRs for different apps never touch the
+   same lines. The README bundle index and
    `PATCHES.md` regenerate from `Compatibility` on the next release.
 9. Commit with `bump(<app>): support <version>` — `bump:` maps to the release's
    “Updated App Support” section. Drop the previous target unless the exception above applies.
@@ -773,9 +781,12 @@ force-stop the app so the next test starts cold.
 - The README's per-app summaries *are* hand-written; the bundle index and `PATCHES.md` are
   generated from `Compatibility`.
 - Keep the docs in sync in the same change: a new app needs the root README's `### <App>`
-  summary **and** the app count/table/scopes/`.tmp` list in this file (see
-  [Adding a new app](#adding-a-new-app)); a version bump needs the app page, the README
-  summary when it names the target, and the target in this file's app table.
+  summary **and** a row in this file's app table plus its scopes/`.tmp` list (see
+  [Adding a new app](#adding-a-new-app)); a version bump needs the app page and, when it
+  names the target, the README summary. **Never restate an app's version in a shared file**
+  (this file's table or examples, the README summaries or credits, `verify_fingerprints.py`
+  section headers): a version bump must touch only that app's own files, or queued bump PRs
+  for different apps conflict on lines neither owns.
 - A `docs/apps/<app>.md` page is a living handbook, not a snapshot: every finding, decision,
   limitation and verification result goes into it in the same change that produced it (see
   [Per-app handbooks](#per-app-handbooks-docsapps)). If a later test or report disproves
@@ -929,7 +940,7 @@ without a token and 302 with one).
 - **Morphe checks `minSdk`:** a target whose `minSdk` is below the APK's (or missing,
   which is treated as below) makes the apply print an `ERROR` line and offers the bundle to
   devices that cannot install the app. Declare `minSdk` in `AppTarget` for every target whose
-  APK sets one (NYT Games 6.52.0 needs `minSdk = 29`).
+  APK sets one (NYT Games, for example, needs `minSdk = 29`).
 - **`ApkFileType` is part of compatibility:** one `Compatibility` cannot cover both APK and
   APKM. Sleep as Android is APK-only today.
 - **Extension refactors break smali:** renaming an extension class/method without updating
