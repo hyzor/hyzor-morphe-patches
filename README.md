@@ -21,7 +21,7 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.22.3-dev.5](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.3-dev.5)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.22.3-dev.6](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.3-dev.6)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -35,11 +35,11 @@ is in [PATCHES.md](PATCHES.md).
 | 8 | <img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="24" height="24" align="absmiddle" alt=""> [**NYT Games**](PATCHES.md#nyt-games-comnytimescrossword) | 3 | `6.52.0` | [`com.nytimes.crossword`](https://play.google.com/store/apps/details?id=com.nytimes.crossword) |
 | 9 | <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="24" height="24" align="absmiddle" alt=""> [**nzb360**](PATCHES.md#nzb360-comkevinforemannzb360) | 2 | `25.5` | [`com.kevinforeman.nzb360`](https://play.google.com/store/apps/details?id=com.kevinforeman.nzb360) |
 | 10 | <img src="https://publicmetadata.co.uk/com.spocky.projengmenu" width="24" height="24" align="absmiddle" alt=""> [**Projectivy Launcher (Android TV)**](PATCHES.md#projectivy-launcher-android-tv-comspockyprojengmenu) | 2 | `4.74` | [`com.spocky.projengmenu`](https://play.google.com/store/apps/details?id=com.spocky.projengmenu) |
-| 11 | <img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="24" height="24" align="absmiddle" alt=""> [**Sleep as Android**](PATCHES.md#sleep-as-android-comurbandroidsleep) | 3 | `20261125` | [`com.urbandroid.sleep`](https://play.google.com/store/apps/details?id=com.urbandroid.sleep) |
+| 11 | <img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="24" height="24" align="absmiddle" alt=""> [**Sleep as Android**](PATCHES.md#sleep-as-android-comurbandroidsleep) | 3 | `20261206` | [`com.urbandroid.sleep`](https://play.google.com/store/apps/details?id=com.urbandroid.sleep) |
 | 12 | <img src="https://publicmetadata.co.uk/com.snorelab.app" width="24" height="24" align="absmiddle" alt=""> [**SnoreLab**](PATCHES.md#snorelab-comsnorelabapp) | 2 | `2.34.0.8791` | [`com.snorelab.app`](https://play.google.com/store/apps/details?id=com.snorelab.app) |
 | 13 | <img src="https://publicmetadata.co.uk/pl.solidexplorer2" width="24" height="24" align="absmiddle" alt=""> [**Solid Explorer**](PATCHES.md#solid-explorer-plsolidexplorer2) | 2 | `3.7.0b` | [`pl.solidexplorer2`](https://play.google.com/store/apps/details?id=pl.solidexplorer2) |
-| 14 | <img src="https://publicmetadata.co.uk/se.hedekonsult.sparkle" width="24" height="24" align="absmiddle" alt=""> [**Sparkle TV (Android TV)**](PATCHES.md#sparkle-tv-android-tv-sehedekonsultsparkle) | 2 | `2.4.0` | [`se.hedekonsult.sparkle`](https://play.google.com/store/apps/details?id=se.hedekonsult.sparkle) |
-| 15 | <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="24" height="24" align="absmiddle" alt=""> [**Trakt**](PATCHES.md#trakt-tvtrakttrakt) | 3 | `3.31.0` | [`tv.trakt.trakt`](https://play.google.com/store/apps/details?id=tv.trakt.trakt) |
+| 14 | <img src="https://publicmetadata.co.uk/se.hedekonsult.sparkle" width="24" height="24" align="absmiddle" alt=""> [**Sparkle TV (Android TV)**](PATCHES.md#sparkle-tv-android-tv-sehedekonsultsparkle) | 2 | `2.4.1` | [`se.hedekonsult.sparkle`](https://play.google.com/store/apps/details?id=se.hedekonsult.sparkle) |
+| 15 | <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="24" height="24" align="absmiddle" alt=""> [**Trakt**](PATCHES.md#trakt-tvtrakttrakt) | 3 | `3.32.0` | [`tv.trakt.trakt`](https://play.google.com/store/apps/details?id=tv.trakt.trakt) |
 <!-- PATCHES_END -->
 
 ## 📱 Apps

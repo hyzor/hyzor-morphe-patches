@@ -1,3 +1,11 @@
+## [1.22.3-dev.6](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3-dev.5...v1.22.3-dev.6) (2026-12-12)
+
+### 🚀 Updated App Support
+
+* **sleep:** support 20261206 ([9b5f3f6](https://github.com/hyzor/hyzor-morphe-patches/commit/9b5f3f60ba5d9d4c36d603c68497b6e1451446fc))
+* **sparkle:** support 2.4.1 ([b300ab0](https://github.com/hyzor/hyzor-morphe-patches/commit/b300ab0c424439ebb9b0586e3aabb3aa86a1c8c8))
+* **trakt:** support 3.32.0 ([f559a5a](https://github.com/hyzor/hyzor-morphe-patches/commit/f559a5a90a4ad8fb3314b6094097df36d13f36e3))
+
 ## [1.22.3-dev.5](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3-dev.4...v1.22.3-dev.5) (2026-12-12)
 
 ### 🚀 Updated App Support

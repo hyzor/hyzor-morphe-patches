@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.22.3-dev.5** (`dev`) · **57 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.22.3-dev.6** (`dev`) · **57 patches** across **15 apps** · back to [README](README.md)
 
 ---
 
@@ -163,7 +163,7 @@
 
 <img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="48" height="48" alt="">
 
-**Supported versions:** `20261125`
+**Supported versions:** `20261206`
 
 | Patch | Details |
 |---|---|
@@ -203,7 +203,7 @@
 
 <img src="https://publicmetadata.co.uk/se.hedekonsult.sparkle" width="48" height="48" alt="">
 
-**Supported versions:** `2.4.0`
+**Supported versions:** `2.4.1`
 
 | Patch | Details |
 |---|---|
@@ -216,7 +216,7 @@
 
 <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="48" height="48" alt="">
 
-**Supported versions:** `3.31.0`
+**Supported versions:** `3.32.0`
 
 | Patch | Details |
 |---|---|
