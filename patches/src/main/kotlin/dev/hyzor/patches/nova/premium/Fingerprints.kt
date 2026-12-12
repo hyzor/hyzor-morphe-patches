@@ -10,15 +10,12 @@
 package dev.hyzor.patches.nova.premium
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import dev.hyzor.patches.nova.shared.Constants.PRIME_GRANT_CLASS
-import dev.hyzor.patches.nova.shared.Constants.PRIME_STATE_CLASS
 
 /**
  * `tz.l1.b()Z` — the static "am I Prime?" gate in 9.0.7.
@@ -29,27 +26,26 @@ import dev.hyzor.patches.nova.shared.Constants.PRIME_STATE_CLASS
  *   `tz.l1.b`                   set when the separate Nova Prime unlocker APK is installed
  *   `x00.y0.a(Context)`         the time-limited "prime grant" from `nova_prime_grant`
  *
- * Both filter anchors are unique to this method across all six DEX shards: the boolean read
- * of the Prime field plus the call to the grant check. The fingerprint deliberately does not
- * pin its own class or method name (`tz/l1.b`): the two instruction anchors find it. They
- * still name the obfuscated `g40/h2` field and `x00/y0` grant check, so re-resolve those two
- * anchors if a future obfuscation pass moves them; the rest of the shape is structural.
+ * The fingerprint is deliberately structural — no obfuscated class, field or method name is
+ * pinned, so an obfuscation pass that only renames identifiers cannot break it. The three
+ * ordered anchors mirror the body's own shape: the instance boolean read of the Prime field,
+ * the static boolean read of the unlocker flag, then the static grant call typed only by its
+ * `(Context)Z` signature. Together with the pinned `()Z` public-final-static shape they match
+ * exactly one method across all six DEX shards on 9.0.7 (verified with `--validate`, and the
+ * patched method read back as `tz/l1.b()`); earlier ports pinned the field and grant
+ * descriptors instead and re-resolved them on every bump.
  */
 object IsPrimeFingerprint : Fingerprint(
     returnType = "Z",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL, AccessFlags.STATIC),
     parameters = emptyList(),
     filters = listOf(
-        // iget-boolean v0, v0, Lg40/h2;->h:Z
-        fieldAccess(
-            opcode = Opcode.IGET_BOOLEAN,
-            definingClass = PRIME_STATE_CLASS,
-            name = "h",
-        ),
-        // invoke-static {v2}, Lx00/y0;->a(Landroid/content/Context;)Z
+        opcode(Opcode.IGET_BOOLEAN),
+        opcode(Opcode.SGET_BOOLEAN),
         methodCall(
-            definingClass = PRIME_GRANT_CLASS,
-            name = "a",
+            parameters = listOf("Landroid/content/Context;"),
+            returnType = "Z",
+            opcode = Opcode.INVOKE_STATIC,
         ),
     ),
 )

@@ -42,7 +42,9 @@ string anchors survived, exactly as in the 9.0.5 port. Most instruction shapes d
 the Prime state initialiser and the subscription check carry no `definingClass` in their
 fingerprints, so they matched 9.0.7 as-is once the `verify_fingerprints.py` rows were
 re-resolved. Two shapes did move. The static gate's two filter anchors renamed with their
-classes (`g40/h2` field, `x00/y0` grant). And the consent code was refactored again: `k0()`
+classes, so the gate fingerprint was rewritten to a fully structural shape (no obfuscated
+names) and verified to still land on `tz.l1.b()` exactly once. And the consent code was
+refactored again: `k0()`
 now switches on a region enum instead of calling two boolean helpers, the positive form was
 factored into a sibling `l()`, and the Amplitude initialiser gained a trailing `Z` parameter
 (its fingerprint is string-only, so it is unaffected).
@@ -66,10 +68,12 @@ factored into a sibling `l()`, and the Amplitude initialiser gained a trailing `
 In 9.0.7 the gate (`tz.l1.b`), the unlocker flag (`tz.l1.b` field) and the revocation setup
 (`tz.l1.c`) still share one class, and the grant check (`x00.y0.a`) still sits next to the
 billing code (`x00.v0`, including the `A(SharedPreferences)` freshness helper). The fingerprints
-use instruction shapes rather than obfuscated names wherever possible, but the static gate
-still anchors on the `g40/h2` field and the `x00/y0` grant call, and the consent fingerprint
-now anchors on the `l40/m` region call plus the Korea preferences string, so re-resolve those
-when the obfuscation moves them again.
+use instruction shapes rather than obfuscated names wherever possible: the static gate is now
+fully structural (instance + static boolean reads, then a static `(Context)Z` call, pinned to
+the `()Z` public-final-static shape — verified to match `tz.l1.b()` exactly once under
+`--validate`, where earlier ports pinned the field and grant descriptors). The consent
+fingerprint still anchors on the `l40/m` region call plus the Korea preferences string, so
+re-resolve that one when the obfuscation moves it again.
 
 One naming detail matters for compatibility: Nova's `versionName` is literally
 `90700 (9.0.7)`, not `9.0.7`. Morphe compares the version name exactly, so
