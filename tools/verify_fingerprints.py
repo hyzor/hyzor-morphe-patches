@@ -130,6 +130,11 @@ TARGETS = {
         ("Lcom/calm/android/data/packs/ActionData;", "isLocked"):
             ("Z", True, "Unlock Premium", "per-tap lock flag"),
     },
+    # Sleep as Android:
+    #   All nine anchors unchanged from 20261125. TrialFilter, PreferencesUtils and
+    #   FirebaseAnalytics decompile identical to 20261125; FirebaseAnalyticsManager
+    #   differs only by MonetizationSegmentation06 -> 07 and the event build number.
+    #   Invoke counts across all dexes are unchanged (isTrial 71, hasUnlock 5).
     "Sleep as Android": {
         ("Lcom/urbandroid/sleep/TrialFilter;", "isTrial"):
             ("Z", True, "Enable Premium", "the paywall; 64 external call sites and isTrialExpired()"),
