@@ -25,7 +25,7 @@ conventions the repository follows.
 | App | Package | Targets | Sources |
 |---|---|---|---|
 | Calm | `com.calm.android` | `7.6.1` | `patches/.../calm/` |
-| Sleep as Android | `com.urbandroid.sleep` | `20261125` | `patches/.../sleep/` |
+| Sleep as Android | `com.urbandroid.sleep` | `20261206` | `patches/.../sleep/` |
 | SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
 | NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.33` | `patches/.../chesscom/` + `extensions/chesscom/` |

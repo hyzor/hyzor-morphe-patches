@@ -277,7 +277,7 @@ attribution:
   and the pack-cell factory signature changed).
 - **Sleep as Android:** descends from
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
-  (GPLv3). The 20261125 compatibility target, the two extra premium fingerprint hooks, the
+  (GPLv3). The 20261206 compatibility target, the two extra premium fingerprint hooks, the
   cloud patch and the Disable tracking patch are new here.
 - **SnoreLab:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3).
