@@ -65,10 +65,10 @@ dialog). Targets the 13.2.0 APK.
 
 ### Calm
 
-Forces the `Subscription.valid` flag and both repository helpers, neutralises the free-session
+Forces the `Subscription.valid` flag and its repository helper, neutralises the free-session
 limit and the server-set content locks, and hides the Home/Sleep/Discover premium upsell cards
 while leaving the subscriber-only Bedtime Reminder. Server-side entitlements and CDN checks are
-unchanged, so some media (for example Daily Move) can still return HTTP 401. Targets the 7.6.1
+unchanged, so some media (for example Daily Move) can still return HTTP 401. Targets the 7.7.2
 arm64 APKM.
 
 [Port notes, hook map and verification →](docs/apps/calm.md)
@@ -274,7 +274,8 @@ attribution:
 - **Calm:** port of the "Unlock Premium" patch in
   [rushiforai/morphe-patches](https://github.com/rushiforai/morphe-patches) (GPLv3),
   re-resolved for 7.6.1 (repositories moved to `data.repository`, the refresh DTO was removed
-  and the pack-cell factory signature changed).
+  and the pack-cell factory signature changed) and for 7.7.2 (both repositories and the pack
+  holders R8-renamed; the session-lock hook folded into the free-access gate).
 - **Sleep as Android:** descends from
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
   (GPLv3). The 20261125 compatibility target, the two extra premium fingerprint hooks, the

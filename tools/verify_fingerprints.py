@@ -105,28 +105,26 @@ TARGETS = {
         ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"):
             ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
     },
-    # Calm 7.6.1:
-    #   Subscription.getValid()Z is the root entitlement flag. 6.102 also had
-    #   SubscriptionRefreshResponse, but 7.6.1 removed it and refreshSubscription() parses
-    #   the getMe user straight into Subscription.
-    #   UserRepository and ProgramRepository moved from com.calm.android.core.data.repositories
-    #   to com.calm.android.data.repository in 7.x.
+    # Calm 7.7.2:
+    #   Subscription.getValid()Z is still the root entitlement flag; 7.7.2 mostly reads it
+    #   through the obfuscated repository (Lz3f;->u()).
+    #   7.7.2 R8-renamed both repositories: UserRepository is now Lz3f; (B()Z is the former
+    #   isSubscribed() delegation; the second 7.6.1 helper getHasValidSubscription() is gone)
+    #   and ProgramRepository is Lsza; (I(Guide)Z is the former isGuideInFreeAccessLimit).
+    #   The former isFreeAccessSessionLocked(String, Z)Single has no successor method: the
+    #   player view model calls Lsza;->I first and only then counts free sessions.
     #   The Home/Sleep/Discover "Special Offer" is a BannerPromo whose PackItem URL is
-    #   calm://upsell?context=special_offer; onBindView hides only that variant, leaving the
-    #   subscriber-only Bedtime Reminder BannerPromo visible.
+    #   calm://upsell?context=special_offer; Lzp0;->w hides only that variant at bind time,
+    #   leaving the subscriber-only Bedtime Reminder BannerPromo visible.
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"):
             ("Z", True, "Unlock Premium", "root entitlement flag; player, home tabs, upsell"),
-        ("Lcom/calm/android/data/repository/UserRepository;", "isSubscribed"):
-            ("Z", True, "Unlock Premium", "repository helper used by free-access and pack builders"),
-        ("Lcom/calm/android/data/repository/UserRepository;", "getHasValidSubscription"):
-            ("Z", True, "Unlock Premium", "second repository helper"),
-        ("Lcom/calm/android/data/repository/ProgramRepository;", "isGuideInFreeAccessLimit"):
-            ("Z", True, "Unlock Premium", "free-session gate"),
-        ("Lcom/calm/android/data/repository/ProgramRepository;", "isFreeAccessSessionLocked"):
-            ("Lio/reactivex/Single;", True, "Unlock Premium", "session lock; emits Single.just(false)"),
-        ("Lcom/calm/android/packs/viewholders/BannerPromoViewHolder;", "onBindView"):
-            ("V", True, "Unlock Premium", "hides upsell BannerPromo cards by their calm://upsell URL"),
+        ("Lz3f;", "B"):
+            ("Z", True, "Unlock Premium", "UserRepository.isSubscribed successor; u().getValid() delegation"),
+        ("Lsza;", "I"):
+            ("Z", True, "Unlock Premium", "free-session gate; isGuideInFreeAccessLimit successor"),
+        ("Lzp0;", "w"):
+            ("V", True, "Unlock Premium", "BannerPromo bind successor; hides calm://upsell cards"),
         ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"):
             ("Z", True, "Unlock Premium", "server-set card lock flag"),
         ("Lcom/calm/android/data/packs/ActionData;", "isLocked"):
@@ -619,15 +617,11 @@ REQUIRED_PARAMS = {
     },
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"): [[]],
-        ("Lcom/calm/android/data/repository/UserRepository;", "isSubscribed"): [[]],
-        ("Lcom/calm/android/data/repository/UserRepository;", "getHasValidSubscription"): [[]],
-        ("Lcom/calm/android/data/repository/ProgramRepository;", "isGuideInFreeAccessLimit"): [
+        ("Lz3f;", "B"): [[]],
+        ("Lsza;", "I"): [
             ["Lcom/calm/android/data/Guide;"],
         ],
-        ("Lcom/calm/android/data/repository/ProgramRepository;", "isFreeAccessSessionLocked"): [
-            ["Ljava/lang/String;", "Z"],
-        ],
-        ("Lcom/calm/android/packs/viewholders/BannerPromoViewHolder;", "onBindView"): [
+        ("Lzp0;", "w"): [
             ["Lcom/calm/android/data/packs/PackCell;"],
         ],
         ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"): [[]],
