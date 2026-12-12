@@ -27,7 +27,7 @@ conventions the repository follows.
 | Calm | `com.calm.android` | `7.6.1` | `patches/.../calm/` |
 | Sleep as Android | `com.urbandroid.sleep` | `20261125` | `patches/.../sleep/` |
 | SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
-| NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
+| NYT Games | `com.nytimes.crossword` | `6.52.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.36` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.107.4` | `patches/.../duolingo/` |
 | Nova Launcher | `com.teslacoilsw.launcher` | `9.0.7` | `patches/.../nova/` |
@@ -929,7 +929,7 @@ without a token and 302 with one).
 - **Morphe checks `minSdk`:** a target whose `minSdk` is below the APK's (or missing,
   which is treated as below) makes the apply print an `ERROR` line and offers the bundle to
   devices that cannot install the app. Declare `minSdk` in `AppTarget` for every target whose
-  APK sets one (NYT Games 6.51.0 needs `minSdk = 29`).
+  APK sets one (NYT Games 6.52.0 needs `minSdk = 29`).
 - **`ApkFileType` is part of compatibility:** one `Compatibility` cannot cover both APK and
   APKM. Sleep as Android is APK-only today.
 - **Extension refactors break smali:** renaming an extension class/method without updating

@@ -185,7 +185,7 @@ TARGETS = {
         ("Lund;", "<init>"):
             ("V", True, "Disable tracking", "user-data model; Third Party Tracking forced off"),
     },
-    # NYT Games 6.51.0:
+    # NYT Games 6.52.0:
     #   SubauthEntitlementClientImpl  the subauth bridge; class is not obfuscated but all of
     #                                 its members are one letter. P() = isSubscribedForGames,
     #                                 D() = isSubscribedAndLinked, J() = isSubscribedViaGooglePlay,
@@ -198,9 +198,13 @@ TARGETS = {
             ("Z", True, "Unlock Subscription", "isSubscribedForGames; only iget-boolean of NYTUserState.f"),
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"):
             ("V", True, "AMOLED Black", "static light/dark palette; dark greys rewritten to #000000"),
-        # Disable tracking (6.51.0 third-party SDKs):
-        #   Datadog.b(Application, Configuration)V   R8-renamed Datadog.initialize; starts RUM,
+        # Disable tracking (6.52.0 third-party SDKs):
+        #   Datadog.b(ReleaseAppCrosswordApplication, Configuration)SdkCore
+        #                                            R8-renamed Datadog.initialize; starts RUM,
         #                                            logs and the OkHttp tracing interceptor.
+        #                                            6.51.0 was b(Application, Configuration)V;
+        #                                            6.52.0 narrowed the parameter to the app's
+        #                                            Application subclass and returns the core.
         #   DataCollectionArbiter.isAutomaticDataCollectionEnabled()Z
         #                                            Crashlytics' upload gate; the app forces the
         #                                            collection flag to true in onCreate.
@@ -210,7 +214,7 @@ TARGETS = {
         #   AFb1tSDK.start(Context)V                 the session that sends attribution events.
         #   AFb1tSDK.getAppsFlyerUID(Context)String  the ID the app stores in its ET2 analytics.
         ("Lcom/datadog/android/Datadog;", "b"):
-            ("V", True, "Disable tracking", "Datadog.initialize; RUM/logs/tracing are no-ops without it"),
+            ("Lcom/datadog/android/api/SdkCore;", True, "Disable tracking", "Datadog.initialize; RUM/logs/tracing are no-ops without it"),
         ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"):
             ("Z", True, "Disable tracking", "Crashlytics upload gate; app force-enables collection"),
         ("Lcom/appsflyer/internal/AFb1tSDK;", "init"):
@@ -696,7 +700,10 @@ REQUIRED_PARAMS = {
         ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"): [[]],
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"): [[]],
         ("Lcom/datadog/android/Datadog;", "b"): [
-            ["Landroid/app/Application;", "Lcom/datadog/android/core/configuration/Configuration;"],
+            [
+                "Lcom/nytimes/games/core/ReleaseAppCrosswordApplication;",
+                "Lcom/datadog/android/core/configuration/Configuration;",
+            ],
         ],
         ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"): [
             [],
