@@ -30,7 +30,7 @@ conventions the repository follows.
 | NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
 | Chess.com | `com.chess` | `4.10.36` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.107.4` | `patches/.../duolingo/` |
-| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.5` | `patches/.../nova/` |
+| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.7` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
 | 1Weather | `com.handmark.expressweather` | `13.2.0` | `patches/.../oneweather/` |
 | Notesnook | `com.streetwriters.notesnook` | `3.4.18` | `patches/.../notesnook/` + `extensions/notesnook/` |
@@ -134,8 +134,8 @@ version directories at most. When adding a version would exceed that, delete the
 version's whole directory: the backups cover the last couple of releases, they are not an
 archive.
 
-For example, Nova Launcher on 9.0.5 keeps `9.0.2` and `9.0.1`, and a future 9.0.6 would drop
-`9.0.1` when it is added. Count a directory as retained even if it only holds `in/` (a stock APK
+For example, Nova Launcher on 9.0.7 keeps `9.0.5` and `9.0.2`, and a future release would drop
+`9.0.2` when it is added. Count a directory as retained even if it only holds `in/` (a stock APK
 kept purely as a rollback source).
 
 **Migrating a legacy app folder.** When an app still has files at the top of `.tmp/<app>/`,
