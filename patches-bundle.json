@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T01:41:43",
-  "description": "## [1.22.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.1...v1.22.2) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* **chesscom:** complete local Game Review for games with no endgame phase ([667812f](https://github.com/hyzor/hyzor-morphe-patches/commit/667812f471f46f2448193619fd8ee79da00c882d)), closes [#144](https://github.com/hyzor/hyzor-morphe-patches/issues/144)\n\n### 🚀 Updated App Support\n\n* **solidexplorer:** support 3.7.0b ([e1e845e](https://github.com/hyzor/hyzor-morphe-patches/commit/e1e845e34920bc9cd1674afad9dc59ec7eda5b75)), closes [BholeyKaBhakt/android-patches-xtra#83](https://github.com/BholeyKaBhakt/android-patches-xtra/issues/83)",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.22.2/patches-1.22.2.mpp",
+  "created_at": "2026-12-12T13:50:45",
+  "description": "## [1.22.3-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.2...v1.22.3-dev.1) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* **chesscom:** derive the Game Review item type from the matched method ([9153daa](https://github.com/hyzor/hyzor-morphe-patches/commit/9153daa7ae6e8f4c59f571206ea1a5e1fc20e058))\n* **nova:** make Prime gate fingerprint structural ([386d417](https://github.com/hyzor/hyzor-morphe-patches/commit/386d4179ebaa0caff2c2f5aa7dc37b06a75b6eb2))\n* **nova:** move Prime fingerprint descriptors to Constants ([b7fecb4](https://github.com/hyzor/hyzor-morphe-patches/commit/b7fecb4a5623d6d83388827a99c29f9b5a9cd936))\n\n### 🚀 Updated App Support\n\n* **chesscom:** support 4.10.36-googleplay ([fde0339](https://github.com/hyzor/hyzor-morphe-patches/commit/fde03394809ec110ea2841612c79b41195166f82))\n* **nova:** support 9.0.7 ([77eacdd](https://github.com/hyzor/hyzor-morphe-patches/commit/77eacdd47079b662bfe31d694fb4352b20075c8b))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.22.3-dev.1/patches-1.22.3-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.22.2"
+  "version": "1.22.3-dev.1"
 }
