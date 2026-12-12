@@ -168,12 +168,12 @@ val gameReviewPatch = patch(
                 invoke-static { v0, v1 }, $EXTENSION_CLASS->shouldUseDummyMove(Ljava/lang/Object;Ljava/lang/Object;)Z
                 move-result v0
                 if-eqz v0, :proceed
-                const-class v0, Lcom/chess/gamereview/api/d;
+                const-class v0, Lcom/chess/gamereview/api/c;
                 move-object/from16 v1, p1
                 invoke-static { v0, v1 }, $EXTENSION_CLASS->buildDummyMoveResult(Ljava/lang/Class;Ljava/lang/Object;)Ljava/lang/Object;
                 move-result-object v0
                 if-eqz v0, :proceed
-                check-cast v0, Lcom/chess/gamereview/api/d;
+                check-cast v0, Lcom/chess/gamereview/api/c;
                 return-object v0
                 :proceed
                 nop

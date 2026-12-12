@@ -28,7 +28,7 @@ conventions the repository follows.
 | Sleep as Android | `com.urbandroid.sleep` | `20261125` | `patches/.../sleep/` |
 | SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
 | NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
-| Chess.com | `com.chess` | `4.10.33` | `patches/.../chesscom/` + `extensions/chesscom/` |
+| Chess.com | `com.chess` | `4.10.36` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.107.4` | `patches/.../duolingo/` |
 | Nova Launcher | `com.teslacoilsw.launcher` | `9.0.5` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
@@ -73,7 +73,7 @@ may live there, and it is never committed.
 
 **One directory per app, per version.** New work goes in `.tmp/<app>/<version>/`, where
 `<app>` is one of the folder names below and `<version>` is the exact target version from the
-app's `shared/Constants.kt` (`3.6.5`, `25.4`, `4.10.33-googleplay`). Never mix two versions
+app's `shared/Constants.kt` (`3.6.5`, `25.4`, `4.10.36-googleplay`). Never mix two versions
 in one directory, and never put a new version's files in the previous version's directory.
 
 ```text
