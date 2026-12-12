@@ -1,3 +1,9 @@
+## [1.22.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.1...v1.22.2-dev.1) (2026-12-12)
+
+### 🚀 Updated App Support
+
+* **solidexplorer:** support 3.7.0b ([e1e845e](https://github.com/hyzor/hyzor-morphe-patches/commit/e1e845e34920bc9cd1674afad9dc59ec7eda5b75)), closes [BholeyKaBhakt/android-patches-xtra#83](https://github.com/BholeyKaBhakt/android-patches-xtra/issues/83)
+
 ## [1.22.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.0...v1.22.1) (2026-12-09)
 
 ### 🐛 Bug Fixes
