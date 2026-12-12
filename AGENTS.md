@@ -158,12 +158,12 @@ migrate it before adding new work:
 | Software | Needed for | Notes |
 |---|---|---|
 | JDK 21+ | everything | CI uses Temurin 21, and 21 is the safe choice: on JDK 27 the `extensions/*` javac step fails in AGP's `JdkImageTransform`, because `jlink` refuses the Android `core-for-system-modules.jar` ("cannot find the build signature … likely from an earlier build"). Build with `JAVA_HOME=/usr/lib/jvm/java-21-temurin`. Gradle comes from the wrapper (9.9.3). |
-| GitHub token, `read:packages` | building | Resolves the `app.morphe.patches` plugin and Morphe Patcher 2.8.2 from GitHub Packages. Public packages still need auth, and a `gh auth token` does **not** carry `read:packages` — use the `gpr.key` PAT. |
+| GitHub token | ~~building~~ | **Not needed for building any more.** Since the plugin 2.3.0 upgrade the `software.morphe.patches` plugin comes from the Gradle Plugin Portal and Patcher 2.9.0 from Maven Central — no `gpr.key` PAT, no GitHub Packages. (Before that upgrade, `app.morphe.patches` 2.1.2 on GitHub Packages needed a `read:packages` token, and its intermittent registry refusals caused the fast "plugin not found" release failures.) A fresh `GRADLE_USER_HOME` with no token builds clean; that is the check. |
 | Android SDK | the `extensions/*` modules | The Android Gradle plugin needs a platform and build-tools. Point Gradle at it with `ANDROID_HOME` or `local.properties` (`sdk.dir=…`, gitignored). GitHub-hosted runners already have it. |
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
 | Android virtual device | default runtime testing | `tools/check-device.sh` reports the attached emulator; if none is attached, ask the user to start one. |
-| Morphe CLI | applying and testing the bundle | Installed globally with Homebrew as `morphe` (`/home/linuxbrew/.linuxbrew/bin/morphe`). **Expect it to move:** `brew upgrade` has jumped it 1.19.0 → 2.1.1 → 2.4.0 → 2.5.0 → 2.6.3 across this repo's life, so a version written in these pages is an observation, not a pin. Run `morphe --version` and record what it says; the compatibility that matters to users is the patcher pin in `gradle/libs.versions.toml`, not the CLI build. See [Morphe CLI and signing](#morphe-cli-and-signing). |
+| Morphe CLI | applying and testing the bundle | Installed globally with Homebrew as `morphe` (`/home/linuxbrew/.linuxbrew/bin/morphe`). **Expect it to move:** `brew upgrade` has jumped it 1.19.0 → 2.1.1 → 2.4.0 → 2.5.0 → 2.6.3 → 2.7.0 across this repo's life, so a version written in these pages is an observation, not a pin. Run `morphe --version` and record what it says; the compatibility that matters to users is the patcher pin in `gradle/libs.versions.toml`, not the CLI build. See [Morphe CLI and signing](#morphe-cli-and-signing). |
 | Python 3 | `tools/verify_fingerprints.py`, README generator | Standard library only. |
 | jadx / apktool | re-resolving fingerprints | Optional, but you will need one to read a new APK version. |
 | Node.js + npm | release tooling only | semantic-release runs in CI; local builds don't need it. |
@@ -173,19 +173,21 @@ Libraries (pinned in `gradle/libs.versions.toml`):
 
 | Library | Version | Used by |
 |---|---|---|
-| Morphe Patcher (`app.morphe:morphe-patcher`) | 2.8.2 | The patch API, brought in by the `app.morphe.patches` plugin |
+| Morphe Patcher (`io.github.morpheapp:morphe-patcher`) | 2.9.0 | The patch API, brought in by the `software.morphe.patches` plugin (2.3.0, Gradle Plugin Portal) |
 | smali/dexlib2 (`com.github.MorpheApp.smali:smali`) | `a68ae1212f` | The bytecode model and smali assembly used by patches |
 | ARSCLib | via Morphe Patcher | Resource decoding/encoding |
 | Gson | 2.15.0 | `PatchListGenerator` only, on a separate classpath (never bundled) |
 | Kotlin stdlib | 2.4.21 | The extension, `compileOnly` — the target app provides it |
 | androidx.annotation | 1.9.1 | The extension, `compileOnly` |
 
-**The three pins move together.** `settings.gradle.kts` names the `app.morphe.patches` plugin
-(`2.1.2`), and that plugin adds `app.morphe:morphe-patcher` and `com.github.MorpheApp.smali:smali`
+**The three pins move together.** `settings.gradle.kts` names the `software.morphe.patches`
+plugin (`2.3.0`, from the Gradle Plugin Portal — renamed from `app.morphe.patches` 2.1.x on
+GitHub Packages in upstream's 2026-12-09 "remove the need for a GitHub token" change), and
+that plugin adds `io.github.morpheapp:morphe-patcher` and `com.github.MorpheApp.smali:smali`
 to `implementation` using the versions from `gradle/libs.versions.toml` — the plugin version
 does *not* choose the patcher, the catalog does. The resolved patcher version is also what the
 bundle stamps as `Patcher-Version:` in `META-INF/MANIFEST.MF`. Keep the trio aligned with the
-Morphe Desktop used for testing (the **2.6.3** CLI embeds patcher **2.8.2** and smali
+Morphe Desktop used for testing (the **2.7.0** CLI embeds patcher **2.9.0** and smali
 `a68ae1212f`, the same pair the template pins — check the CLI's own
 `app/morphe/patcher/version.properties` inside its jar when a version claim matters); the pair to copy is the current
 [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
@@ -196,21 +198,11 @@ reads only `Name` and `Version` from the manifest), so the mismatch surfaces as 
 lacks. Compiling against an *older* patcher than the runtime is safe; compiling against a newer
 one breaks users who have not updated.
 
-Credentials go in the environment or in your **user** Gradle properties — never in the
-committed `gradle.properties`:
-
-```properties
-# ~/.gradle/gradle.properties
-gpr.user = your-github-username
-gpr.key  = ghp_…        # scope: read:packages
-```
-
-or:
-
-```bash
-export GITHUB_ACTOR=your-github-username
-export GITHUB_TOKEN=$(gh auth token)   # logged in with read:packages
-```
+No build credentials are needed any more: the plugin and Patcher resolve from the Gradle
+Plugin Portal / Maven Central unauthenticated. (A leftover `gpr.user`/`gpr.key` pair in
+`~/.gradle/gradle.properties` from the pre-2.3.0 setup is now unused by this repo — delete it
+if nothing else reads GitHub Packages. Never put credentials in the committed
+`gradle.properties`.)
 
 ## Building
 
@@ -244,7 +236,7 @@ reported to `patches/build/reports/animalsniffer/` (nothing is written when the 
 The CLI is installed globally with Homebrew and is the standard way to apply the bundle:
 
 ```bash
-morphe --version       # whatever it is today; 2.6.3 was current on 2026-12-06
+morphe --version       # whatever it is today; 2.7.0 was current on 2026-12-12
 command -v morphe      # /home/linuxbrew/.linuxbrew/bin/morphe
 ```
 
@@ -878,37 +870,44 @@ digest="$(gh api repos/hyzor/hyzor-morphe-patches/releases/tags/v1.16.2-dev.3 \
 gh api "repos/hyzor/hyzor-morphe-patches/attestations/${digest}" --jq '.attestations | length'
 ```
 
-**A release that failed before anything was published.** A third shape: the job dies in
-`verifyConditions` of `gradle-semantic-release-plugin` — the first Gradle invocation — with
+**A release that failed before anything was published.** A third shape: the job dies at the
+first Gradle invocation (in `verifyConditions` of `gradle-semantic-release-plugin`, or in the
+standalone *Verify project compiles* step) because settings-level plugin resolution failed —
+historically:
 
 ```
 Plugin [id: 'app.morphe.patches', version: '2.1.2'] was not found in any of the following sources:
   … GitHubPackages(https://maven.pkg.github.com/MorpheApp/registry)
 ```
 
-meaning the settings-level plugin resolution from MorpheApp's registry was refused or unavailable,
-so semantic-release never got as far as the version. Nothing was published: no tag, no release, no
-asset, no metadata commit. Do not drop a tag or reach for the repair lane; re-run the failed job,
-which recomputes the same version from the same commits:
+meaning resolution of the plugin artifact from MorpheApp's GitHub Packages registry was refused
+or unavailable, so semantic-release never got as far as the version. Nothing was published: no
+tag, no release, no asset, no metadata commit. Do not drop a tag or reach for the repair lane;
+re-run the failed job, which recomputes the same version from the same commits:
 
 ```bash
 gh run rerun <run-id> --failed
 ```
 
-The run id keeps its number and turns green. Reproduced on 2026-12-06 with `v1.18.0-dev.1`: the
-same workflow, token and commit resolved the registry fine ten minutes earlier and again on the
-re-run (16 s to fail at 21:07 UTC against ~46 s of dependency resolution when it works), and the
-workflow has no repository secrets — that read uses the runner's automatic `GITHUB_TOKEN`, so a
-`read:packages` failure here is the registry, not a missing credential. Only if a re-run fails the
-same way is it credentials: check that `GITHUB_ACTOR` is set for the step, because Gradle drops
-both halves of a half-empty credential pair and goes unauthenticated (the registry answers 401
-without a token and 302 with one).
+The run id keeps its number and turns green. Reproduced on 2026-12-06 with `v1.18.0-dev.1` and
+again on 2026-12-12 (twice in ten minutes, both times a plain rerun went green and published):
+the same workflow, token and commit resolved fine minutes earlier and again on the re-run
+(15–16 s to fail against ~46 s of dependency resolution when it works), so this was the registry
+being intermittently unavailable, not the code. **This shape should no longer occur:** the
+2.3.0 upgrade moved the plugin to the Gradle Plugin Portal (`software.morphe.patches`) and
+Patcher to Maven Central, neither of which needs a GitHub token. If a "plugin not found" failure
+appears now, read the searched-repositories list in the log first — a Portal/network outage
+looks like this, and the remedy is still the rerun; only a failure that survives a rerun points
+at credentials or a wrong pin.
 
 ## Things that bite
 
-- **Missing GitHub token:** the build fails while resolving `app.morphe.patches`, even
-  though the package is public. A `gh auth token` is not enough — GitHub Packages needs a PAT
-  with `read:packages` (`gpr.key`).
+- **Missing GitHub token (pre-2.3.0 only):** the old `app.morphe.patches` 2.1.2 plugin lived
+  on GitHub Packages, where even public packages need auth — a `gh auth token` is not enough,
+  it needed a PAT with `read:packages` (`gpr.key`), and the registry intermittently refused
+  reads anyway (the fast "plugin not found" failures). Since the 2.3.0 upgrade the plugin is
+  on the Gradle Plugin Portal and Patcher on Maven Central, so no token is needed; a stale
+  `gpr.*` pair in `~/.gradle/gradle.properties` is simply unused.
 - **Wrong JDK:** with JDK 27 as `JAVA_HOME` the `extensions/chesscom` javac step fails inside
   AGP's `JdkImageTransform` (`jlink` cannot sign the Android system-module jar). Use JDK 21.
 - **A JDK API Android does not have:** `java.util.HexFormat`, newer `java.time`/stream helpers
@@ -989,7 +988,7 @@ without a token and 302 with one).
   newest by mtime
   (`ls -t ... | head -1`) and check for `Changed N of M classes to mutable` in the log.
 - **Morphe CLI version drift:** `brew upgrade` moves the CLI between sessions (2.5.0 → 2.6.3
-  in one jump on 2026-12-06). A version quoted in this file, an app page or a PR is the date it
+  in one jump on 2026-12-06; 2.6.3 → 2.7.0 on 2026-12-12). A version quoted in this file, an app page or a PR is the date it
   was observed. Don't "correct" a stale number by pinning it — run `morphe --version`, record
   that, and check `morphe patch --help` when a flag or default behaves differently.
 
