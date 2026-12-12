@@ -1,3 +1,5 @@
+## [1.22.3-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3-dev.3...v1.22.3-dev.4) (2026-12-12)
+
 ## [1.22.3-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3-dev.2...v1.22.3-dev.3) (2026-12-12)
 
 ### 🚀 Updated App Support
