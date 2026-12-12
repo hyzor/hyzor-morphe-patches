@@ -43,7 +43,7 @@ MARKERS = {
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
 TARGETS = {
-    # 1Weather 13.2.0:
+    # 1Weather:
     #   The R8 pass renames every CommonPrefManager / EntitlementsPrefManager getter to a
     #   one-letter id (they move with the release); the Kotlin fingerprints anchor on the
     #   "isPremiumUser" / "user_plan" literals instead, so the names below are the current
@@ -105,7 +105,7 @@ TARGETS = {
         ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"):
             ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
     },
-    # Calm 7.7.2:
+    # Calm:
     #   Subscription.getValid()Z is still the root entitlement flag; 7.7.2 mostly reads it
     #   through the obfuscated repository (Lz3f;->u()).
     #   7.7.2 R8-renamed both repositories: UserRepository is now Lz3f; (B()Z is the former
@@ -150,7 +150,7 @@ TARGETS = {
         ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "setAnalyticsCollectionEnabled"):
             ("V", True, "Disable tracking", "SDK collection switch; no-op keeps the manifest default off"),
     },
-    # SnoreLab 2.34.0.8791:
+    # SnoreLab:
     #   kub.<init>(ZZZZZZL…;L…;Z)V
     #                     SnoreLabPremiumStatus, the merged premium status the UI reads (303
     #                     references, most of them field reads). 2.34.0 removed the
@@ -183,7 +183,7 @@ TARGETS = {
         ("Lund;", "<init>"):
             ("V", True, "Disable tracking", "user-data model; Third Party Tracking forced off"),
     },
-    # NYT Games 6.51.0:
+    # NYT Games:
     #   SubauthEntitlementClientImpl  the subauth bridge; class is not obfuscated but all of
     #                                 its members are one letter. P() = isSubscribedForGames,
     #                                 D() = isSubscribedAndLinked, J() = isSubscribedViaGooglePlay,
@@ -196,9 +196,13 @@ TARGETS = {
             ("Z", True, "Unlock Subscription", "isSubscribedForGames; only iget-boolean of NYTUserState.f"),
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"):
             ("V", True, "AMOLED Black", "static light/dark palette; dark greys rewritten to #000000"),
-        # Disable tracking (6.51.0 third-party SDKs):
-        #   Datadog.b(Application, Configuration)V   R8-renamed Datadog.initialize; starts RUM,
+        # Disable tracking (third-party SDKs):
+        #   Datadog.b(ReleaseAppCrosswordApplication, Configuration)SdkCore
+        #                                            R8-renamed Datadog.initialize; starts RUM,
         #                                            logs and the OkHttp tracing interceptor.
+        #                                            6.51.0 was b(Application, Configuration)V;
+        #                                            6.52.0 narrowed the parameter to the app's
+        #                                            Application subclass and returns the core.
         #   DataCollectionArbiter.isAutomaticDataCollectionEnabled()Z
         #                                            Crashlytics' upload gate; the app forces the
         #                                            collection flag to true in onCreate.
@@ -208,7 +212,7 @@ TARGETS = {
         #   AFb1tSDK.start(Context)V                 the session that sends attribution events.
         #   AFb1tSDK.getAppsFlyerUID(Context)String  the ID the app stores in its ET2 analytics.
         ("Lcom/datadog/android/Datadog;", "b"):
-            ("V", True, "Disable tracking", "Datadog.initialize; RUM/logs/tracing are no-ops without it"),
+            ("Lcom/datadog/android/api/SdkCore;", True, "Disable tracking", "Datadog.initialize; RUM/logs/tracing are no-ops without it"),
         ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"):
             ("Z", True, "Disable tracking", "Crashlytics upload gate; app force-enables collection"),
         ("Lcom/appsflyer/internal/AFb1tSDK;", "init"):
@@ -218,46 +222,48 @@ TARGETS = {
         ("Lcom/appsflyer/internal/AFb1tSDK;", "getAppsFlyerUID"):
             ("Ljava/lang/String;", True, "Disable tracking", "AppsFlyer device ID read by CrosswordApplication"),
     },
-    # Nova Launcher 9.0.5 (versionName "90500 (9.0.5)"):
-    #   sw.a1.b()                    the static "is Prime or Prime APK" gate; the patch
+    # Nova Launcher:
+    #   tz.l1.b()                    the static "is Prime or Prime APK" gate; the patch
     #                                replaces its body with return true
-    #   a10.o2.a(SharedPreferences)  derives Prime (a10.o2.h) from the persisted "1" value;
+    #   g40.h2.a(SharedPreferences)  derives Prime (g40.h2.h) from the persisted "1" value;
     #                                the patch overwrites the getInt() result with 0x200
-    #   wx.u0.w(Context)             subscription-on-record check, which also gates the
+    #   x00.v0.x(Context)            subscription-on-record check, which also gates the
     #                                licence revocation path; the patch returns true. 9.0.1
     #                                split 8.9.7's xx.b0.w() in two and every later release
-    #                                keeps that split (9.0.5: w() is the subscription check,
-    #                                x() additionally requires the Plus tier).
-    #   db.t.k0(Context)             "consent NOT granted": 9.0.5 inverted the 9.0.2 consent
-    #                                predicate, so Disable telemetry forces it to true and
-    #                                db.t.r() applies the app's declined state (GA4,
-    #                                Crashlytics, Amplitude, the reporting flag).
-    #   tx.b.b(Context, Z, Ltx/a;)   the Amplitude initialiser; forced to return early.
-    #   i10.b.a(...)Object           the Novalytics raw-data upload (a Kotlin suspend
+    #                                keeps that split (9.0.7: x() is the subscription check,
+    #                                y() additionally requires the Plus tier).
+    #   g40.x2.k0(Context)           "consent NOT granted": 9.0.5 inverted the 9.0.2 consent
+    #                                predicate and 9.0.7 factored the positive form into
+    #                                g40.x2.l() (optIn && !k0), so Disable telemetry forces
+    #                                k0 to true and g40.x2.m() applies the declined state
+    #                                (GA4, Crashlytics, Amplitude, the reporting flag).
+    #   u00.c.b(Context, Z, Lu00/b;, Z)
+    #                                the Amplitude initialiser; forced to return early.
+    #   o40.b.a(...)Object           the Novalytics raw-data upload (a Kotlin suspend
     #                                function, in classes5.dex); returns Boolean.TRUE so the
     #                                worker deletes the local batch instead of retrying.
-    #   yw.c.a()Lyw/l;               the ad-mediation config fetch (classes4.dex); returns null.
+    #   zz.c.a()Lzz/m;               the ad-mediation config fetch (classes3.dex); returns null.
     # The class and method names are obfuscated and change with every release. They are pinned
     # here only as a fast exact-name pre-check; the fingerprints themselves match instruction
     # shapes (field access, literal sequence, string + opcode) or a unique string literal, so
     # re-resolve these anchors when bumping the supported version.
     "Nova Launcher": {
-        ("Lsw/a1;", "b"):
+        ("Ltz/l1;", "b"):
             ("Z", True, "Enable Prime", "static isPrime gate"),
-        ("La10/o2;", "a"):
+        ("Lg40/h2;", "a"):
             ("V", True, "Enable Prime", "prime state initialiser"),
-        ("Lwx/u0;", "w"):
+        ("Lx00/v0;", "x"):
             ("Z", True, "Enable Prime", "subscription-on-record check"),
-        ("Ldb/t;", "k0"):
+        ("Lg40/x2;", "k0"):
             ("Z", True, "Disable telemetry", "consent-not-granted predicate, forced true"),
-        ("Ltx/b;", "b"):
+        ("Lu00/c;", "b"):
             ("V", True, "Disable telemetry", "Amplitude initialiser, early return"),
-        ("Li10/b;", "a"):
+        ("Lo40/b;", "a"):
             ("Ljava/lang/Object;", True, "Disable telemetry", "Novalytics raw upload, returns TRUE"),
-        ("Lyw/c;", "a"):
-            ("Lyw/l;", True, "Disable telemetry", "ad-mediation config fetch, returns null"),
+        ("Lzz/c;", "a"):
+            ("Lzz/m;", True, "Disable telemetry", "ad-mediation config fetch, returns null"),
     },
-    # Duolingo 6.107.4:
+    # Duolingo:
     #   Most Duolingo fingerprints are structural (toString literals, field-usage shapes,
     #   opcode windows) and are validated by building and applying the bundle, not by method
     #   names here. The rows below are the pinned class/method anchors: the login request
@@ -275,7 +281,7 @@ TARGETS = {
         ("Lcom/duolingo/data/session/state/RampupTimerState$Tick;", "<init>"):
             ("V", True, "Unlimited RampUp time", "per-second tick state"),
     },
-    # FolderSync 4.17.0:
+    # FolderSync:
     #   VersionFeaturesConfig(...ZZZ)   the data class holding isPaidVersion, webhooksAllowed
     #                                   and automationAllowed; every premium consumer reads
     #                                   them and the billing flow rebuilds the config, so the
@@ -310,7 +316,7 @@ TARGETS = {
         ("Ldk/tacit/foldersync/ui/screens/settings/SettingsViewModel;", "e"):
             ("Ljava/util/ArrayList;", True, "Disable tracking", "Privacy settings list"),
     },
-    # Projectivy Launcher 4.74:
+    # Projectivy Launcher:
     #   PTApplication.<init>   seeds the Boolean StateFlow with Boolean.TRUE ("locked");
     #                          the patch swaps that one constant for FALSE
     #   PTApplication.d(Z)     the only later writer (billing + startup re-check); the patch
@@ -325,7 +331,7 @@ TARGETS = {
         ("Lcom/spocky/projengmenu/PTApplication;", "d"):
             ("V", True, "Unlock Premium", "licence re-check writer"),
     },
-    # Solid Explorer 3.7.0b:
+    # Solid Explorer:
     #   lc4.<init>(LicenseState, String, Long, Long, String, int)V
     #                          LicenseDetails R8-renamed into the default package (its
     #                          toString still prints "LicenseDetails(...)"); the immutable
@@ -358,13 +364,13 @@ TARGETS = {
         ("Lpl/solidexplorer/SEApp;", "p"):
             ("V", True, "Disable telemetry", "analytics/Crashlytics switch forced off"),
     },
-    # nzb360 25.4:
+    # nzb360:
     #   NZB360LicenseHelper    the singleton that owns both licence states: the All Access
     #                          flag and the per-service status list. isUnlocked(Service, Z)
     #                          combines them, and the two isLocked overloads are its inverted
     #                          delegating wrappers (153 call sites). The patch replaces all
     #                          five boolean bodies, so the exact names are pinned here as the
-    #                          fast pre-check; they are not obfuscated in 25.4.
+    #                          fast pre-check; they are not obfuscated in 25.5.
     #   Contract$UIState       the upgrade-center view state; isSubscribed() picks the paywall
     #                          vs the "already subscribed" UI.
     #   UpgradeCenterKt        SubscriptionSection seeds the plan toggle with "Monthly".
@@ -373,7 +379,7 @@ TARGETS = {
     #                          from the "Crash logs and analytics" toggle. Disable tracking
     #                          forces its boolean to false.
     #   FirebaseAnalytics.logEvent(String, Bundle)V
-    #                          R8 renames the SDK method too (`a` in 25.4). The patch matches
+    #                          R8 renames the SDK method too (`a` in 25.5). The patch matches
     #                          class + shape, not the letter, so a MISS on the name below only
     #                          means the letter moved; the argument list still has to resolve.
     #   SettingsSectionsViewModel.reload
@@ -397,7 +403,7 @@ TARGETS = {
         ("Lcom/kevinforeman/nzb360/settings/common/SettingsSectionsViewModel;", "reload"):
             ("V", True, "Disable tracking", "settings map; analytics toggle forced off"),
     },
-    # Trakt 3.31.0:
+    # Trakt:
     #   User.<init>              the public 15-arg primary constructor; the app's API model is
     #                            mapped to User through it (User.Companion.a / UserKt.a)
     #   User.<init>(I, ...)      the synthetic Kotlinx-serialization constructor used when a
@@ -429,7 +435,7 @@ TARGETS = {
         ("Lm13;", "p"):
             ("Z", True, "Disable tracking", "Crashlytics isCollectionEnabled; the app force-enables collection"),
     },
-    # Sparkle TV 2.4.0:
+    # Sparkle TV:
     #   `LibUtils` is the JNI wrapper; its method names are pinned by the native library and
     #   were identical in 2.3.1 and 2.4.0. The gatekeeper and the sync distributor live in
     #   obfuscated classes (`kh/x` and `MainActivity.K`), so the patch finds them by shape and
@@ -471,7 +477,7 @@ TARGETS = {
         ("Li9/d0;", "a"):
             ("Z", True, "Disable tracking", "Crashlytics collection gate, forced false"),
     },
-    # Chess.com 4.10.33:
+    # Chess.com:
     #   Only the anchors the patches name by class and method are listed; the rest are `custom`
     #   predicates (class shape, parameter types, string literals) that this script cannot
     #   evaluate, so the authoritative check for this app stays a `--validate` apply.
@@ -688,7 +694,10 @@ REQUIRED_PARAMS = {
         ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"): [[]],
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"): [[]],
         ("Lcom/datadog/android/Datadog;", "b"): [
-            ["Landroid/app/Application;", "Lcom/datadog/android/core/configuration/Configuration;"],
+            [
+                "Lcom/nytimes/games/core/ReleaseAppCrosswordApplication;",
+                "Lcom/datadog/android/core/configuration/Configuration;",
+            ],
         ],
         ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"): [
             [],
@@ -723,13 +732,13 @@ REQUIRED_PARAMS = {
         ],
     },
     "Nova Launcher": {
-        ("Lsw/a1;", "b"): [[]],
-        ("La10/o2;", "a"): [["Landroid/content/SharedPreferences;"]],
-        ("Lwx/u0;", "w"): [["Landroid/content/Context;"]],
-        ("Ldb/t;", "k0"): [["Landroid/content/Context;"]],
-        ("Ltx/b;", "b"): [["Landroid/content/Context;", "Z", "L"]],
-        ("Li10/b;", "a"): [["J", "J", "[B", "L"]],
-        ("Lyw/c;", "a"): [[]],
+        ("Ltz/l1;", "b"): [[]],
+        ("Lg40/h2;", "a"): [["Landroid/content/SharedPreferences;"]],
+        ("Lx00/v0;", "x"): [["Landroid/content/Context;"]],
+        ("Lg40/x2;", "k0"): [["Landroid/content/Context;"]],
+        ("Lu00/c;", "b"): [["Landroid/content/Context;", "Z", "L", "Z"]],
+        ("Lo40/b;", "a"): [["J", "J", "[B", "L"]],
+        ("Lzz/c;", "a"): [[]],
     },
     "Duolingo": {
         ("Lcom/duolingo/data/signuplogin/LoginRequest$EmailLoginRequest;", "<init>"): [
@@ -884,20 +893,20 @@ REQUIRED_PARAMS = {
 # only anchor is a string literal: an obfuscated class or method name would not survive an update,
 # so the name tables above cannot check them.
 STRINGS = {
-    # 1Weather 13.2.0: the two CommonPrefManager premium fingerprints anchor only on these
+    # 1Weather: the two CommonPrefManager premium fingerprints anchor only on these
     # literals (the getters are R8-renamed), so the string table is the fast pre-check for
     # them.
     "1Weather": {
         "isPremiumUser": "Unlock Premium: CommonPrefManager premium flag anchor",
         "user_plan": "Unlock Premium: EntitlementsPrefManager stored-plan anchor",
     },
-    # SnoreLab 2.34.0.8791: the premium-status fingerprint finds the class through its
+    # SnoreLab: the premium-status fingerprint finds the class through its
     # `toString()` literal because the obfuscated class name changes with every build.
     "SnoreLab": {
         "SnoreLabPremiumStatus(subscriptionPremium=":
             "Enable Premium: SnoreLabPremiumStatus class anchor",
     },
-    # Projectivy Launcher 4.74: the tracking fingerprints anchor only on these literals (the
+    # Projectivy Launcher: the tracking fingerprints anchor only on these literals (the
     # obfuscated class and method names move with every build), so the string table is the
     # fast pre-check for them.
     "Projectivy Launcher": {
