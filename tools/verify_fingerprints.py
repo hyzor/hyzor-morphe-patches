@@ -185,7 +185,7 @@ TARGETS = {
         ("Lund;", "<init>"):
             ("V", True, "Disable tracking", "user-data model; Third Party Tracking forced off"),
     },
-    # NYT Games 6.51.0:
+    # NYT Games 6.52.0:
     #   SubauthEntitlementClientImpl  the subauth bridge; class is not obfuscated but all of
     #                                 its members are one letter. P() = isSubscribedForGames,
     #                                 D() = isSubscribedAndLinked, J() = isSubscribedViaGooglePlay,
@@ -198,9 +198,13 @@ TARGETS = {
             ("Z", True, "Unlock Subscription", "isSubscribedForGames; only iget-boolean of NYTUserState.f"),
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"):
             ("V", True, "AMOLED Black", "static light/dark palette; dark greys rewritten to #000000"),
-        # Disable tracking (6.51.0 third-party SDKs):
-        #   Datadog.b(Application, Configuration)V   R8-renamed Datadog.initialize; starts RUM,
+        # Disable tracking (6.52.0 third-party SDKs):
+        #   Datadog.b(ReleaseAppCrosswordApplication, Configuration)SdkCore
+        #                                            R8-renamed Datadog.initialize; starts RUM,
         #                                            logs and the OkHttp tracing interceptor.
+        #                                            6.51.0 was b(Application, Configuration)V;
+        #                                            6.52.0 narrowed the parameter to the app's
+        #                                            Application subclass and returns the core.
         #   DataCollectionArbiter.isAutomaticDataCollectionEnabled()Z
         #                                            Crashlytics' upload gate; the app forces the
         #                                            collection flag to true in onCreate.
@@ -210,7 +214,7 @@ TARGETS = {
         #   AFb1tSDK.start(Context)V                 the session that sends attribution events.
         #   AFb1tSDK.getAppsFlyerUID(Context)String  the ID the app stores in its ET2 analytics.
         ("Lcom/datadog/android/Datadog;", "b"):
-            ("V", True, "Disable tracking", "Datadog.initialize; RUM/logs/tracing are no-ops without it"),
+            ("Lcom/datadog/android/api/SdkCore;", True, "Disable tracking", "Datadog.initialize; RUM/logs/tracing are no-ops without it"),
         ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"):
             ("Z", True, "Disable tracking", "Crashlytics upload gate; app force-enables collection"),
         ("Lcom/appsflyer/internal/AFb1tSDK;", "init"):
@@ -220,44 +224,46 @@ TARGETS = {
         ("Lcom/appsflyer/internal/AFb1tSDK;", "getAppsFlyerUID"):
             ("Ljava/lang/String;", True, "Disable tracking", "AppsFlyer device ID read by CrosswordApplication"),
     },
-    # Nova Launcher 9.0.5 (versionName "90500 (9.0.5)"):
-    #   sw.a1.b()                    the static "is Prime or Prime APK" gate; the patch
+    # Nova Launcher 9.0.7 (versionName "90700 (9.0.7)"):
+    #   tz.l1.b()                    the static "is Prime or Prime APK" gate; the patch
     #                                replaces its body with return true
-    #   a10.o2.a(SharedPreferences)  derives Prime (a10.o2.h) from the persisted "1" value;
+    #   g40.h2.a(SharedPreferences)  derives Prime (g40.h2.h) from the persisted "1" value;
     #                                the patch overwrites the getInt() result with 0x200
-    #   wx.u0.w(Context)             subscription-on-record check, which also gates the
+    #   x00.v0.x(Context)            subscription-on-record check, which also gates the
     #                                licence revocation path; the patch returns true. 9.0.1
     #                                split 8.9.7's xx.b0.w() in two and every later release
-    #                                keeps that split (9.0.5: w() is the subscription check,
-    #                                x() additionally requires the Plus tier).
-    #   db.t.k0(Context)             "consent NOT granted": 9.0.5 inverted the 9.0.2 consent
-    #                                predicate, so Disable telemetry forces it to true and
-    #                                db.t.r() applies the app's declined state (GA4,
-    #                                Crashlytics, Amplitude, the reporting flag).
-    #   tx.b.b(Context, Z, Ltx/a;)   the Amplitude initialiser; forced to return early.
-    #   i10.b.a(...)Object           the Novalytics raw-data upload (a Kotlin suspend
+    #                                keeps that split (9.0.7: x() is the subscription check,
+    #                                y() additionally requires the Plus tier).
+    #   g40.x2.k0(Context)           "consent NOT granted": 9.0.5 inverted the 9.0.2 consent
+    #                                predicate and 9.0.7 factored the positive form into
+    #                                g40.x2.l() (optIn && !k0), so Disable telemetry forces
+    #                                k0 to true and g40.x2.m() applies the declined state
+    #                                (GA4, Crashlytics, Amplitude, the reporting flag).
+    #   u00.c.b(Context, Z, Lu00/b;, Z)
+    #                                the Amplitude initialiser; forced to return early.
+    #   o40.b.a(...)Object           the Novalytics raw-data upload (a Kotlin suspend
     #                                function, in classes5.dex); returns Boolean.TRUE so the
     #                                worker deletes the local batch instead of retrying.
-    #   yw.c.a()Lyw/l;               the ad-mediation config fetch (classes4.dex); returns null.
+    #   zz.c.a()Lzz/m;               the ad-mediation config fetch (classes3.dex); returns null.
     # The class and method names are obfuscated and change with every release. They are pinned
     # here only as a fast exact-name pre-check; the fingerprints themselves match instruction
     # shapes (field access, literal sequence, string + opcode) or a unique string literal, so
     # re-resolve these anchors when bumping the supported version.
     "Nova Launcher": {
-        ("Lsw/a1;", "b"):
+        ("Ltz/l1;", "b"):
             ("Z", True, "Enable Prime", "static isPrime gate"),
-        ("La10/o2;", "a"):
+        ("Lg40/h2;", "a"):
             ("V", True, "Enable Prime", "prime state initialiser"),
-        ("Lwx/u0;", "w"):
+        ("Lx00/v0;", "x"):
             ("Z", True, "Enable Prime", "subscription-on-record check"),
-        ("Ldb/t;", "k0"):
+        ("Lg40/x2;", "k0"):
             ("Z", True, "Disable telemetry", "consent-not-granted predicate, forced true"),
-        ("Ltx/b;", "b"):
+        ("Lu00/c;", "b"):
             ("V", True, "Disable telemetry", "Amplitude initialiser, early return"),
-        ("Li10/b;", "a"):
+        ("Lo40/b;", "a"):
             ("Ljava/lang/Object;", True, "Disable telemetry", "Novalytics raw upload, returns TRUE"),
-        ("Lyw/c;", "a"):
-            ("Lyw/l;", True, "Disable telemetry", "ad-mediation config fetch, returns null"),
+        ("Lzz/c;", "a"):
+            ("Lzz/m;", True, "Disable telemetry", "ad-mediation config fetch, returns null"),
     },
     # Duolingo 6.107.4:
     #   Most Duolingo fingerprints are structural (toString literals, field-usage shapes,
@@ -694,7 +700,10 @@ REQUIRED_PARAMS = {
         ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"): [[]],
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"): [[]],
         ("Lcom/datadog/android/Datadog;", "b"): [
-            ["Landroid/app/Application;", "Lcom/datadog/android/core/configuration/Configuration;"],
+            [
+                "Lcom/nytimes/games/core/ReleaseAppCrosswordApplication;",
+                "Lcom/datadog/android/core/configuration/Configuration;",
+            ],
         ],
         ("Lcom/google/firebase/crashlytics/internal/common/DataCollectionArbiter;", "isAutomaticDataCollectionEnabled"): [
             [],
@@ -729,13 +738,13 @@ REQUIRED_PARAMS = {
         ],
     },
     "Nova Launcher": {
-        ("Lsw/a1;", "b"): [[]],
-        ("La10/o2;", "a"): [["Landroid/content/SharedPreferences;"]],
-        ("Lwx/u0;", "w"): [["Landroid/content/Context;"]],
-        ("Ldb/t;", "k0"): [["Landroid/content/Context;"]],
-        ("Ltx/b;", "b"): [["Landroid/content/Context;", "Z", "L"]],
-        ("Li10/b;", "a"): [["J", "J", "[B", "L"]],
-        ("Lyw/c;", "a"): [[]],
+        ("Ltz/l1;", "b"): [[]],
+        ("Lg40/h2;", "a"): [["Landroid/content/SharedPreferences;"]],
+        ("Lx00/v0;", "x"): [["Landroid/content/Context;"]],
+        ("Lg40/x2;", "k0"): [["Landroid/content/Context;"]],
+        ("Lu00/c;", "b"): [["Landroid/content/Context;", "Z", "L", "Z"]],
+        ("Lo40/b;", "a"): [["J", "J", "[B", "L"]],
+        ("Lzz/c;", "a"): [[]],
     },
     "Duolingo": {
         ("Lcom/duolingo/data/signuplogin/LoginRequest$EmailLoginRequest;", "<init>"): [

@@ -27,10 +27,10 @@ conventions the repository follows.
 | Calm | `com.calm.android` | `7.6.1` | `patches/.../calm/` |
 | Sleep as Android | `com.urbandroid.sleep` | `20261125` | `patches/.../sleep/` |
 | SnoreLab | `com.snorelab.app` | `2.34.0.8791` | `patches/.../snorelab/` |
-| NYT Games | `com.nytimes.crossword` | `6.51.0` | `patches/.../nytgames/` |
-| Chess.com | `com.chess` | `4.10.33` | `patches/.../chesscom/` + `extensions/chesscom/` |
+| NYT Games | `com.nytimes.crossword` | `6.52.0` | `patches/.../nytgames/` |
+| Chess.com | `com.chess` | `4.10.36` | `patches/.../chesscom/` + `extensions/chesscom/` |
 | Duolingo | `com.duolingo` | `6.107.4` | `patches/.../duolingo/` |
-| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.5` | `patches/.../nova/` |
+| Nova Launcher | `com.teslacoilsw.launcher` | `9.0.7` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `4.17.0` | `patches/.../foldersync/` |
 | 1Weather | `com.handmark.expressweather` | `13.2.0` | `patches/.../oneweather/` |
 | Notesnook | `com.streetwriters.notesnook` | `3.4.18` | `patches/.../notesnook/` + `extensions/notesnook/` |
@@ -73,7 +73,7 @@ may live there, and it is never committed.
 
 **One directory per app, per version.** New work goes in `.tmp/<app>/<version>/`, where
 `<app>` is one of the folder names below and `<version>` is the exact target version from the
-app's `shared/Constants.kt` (`3.6.5`, `25.5`, `4.10.33-googleplay`). Never mix two versions
+app's `shared/Constants.kt` (`3.6.5`, `25.5`, `4.10.36-googleplay`). Never mix two versions
 in one directory, and never put a new version's files in the previous version's directory.
 
 ```text
@@ -134,8 +134,8 @@ version directories at most. When adding a version would exceed that, delete the
 version's whole directory: the backups cover the last couple of releases, they are not an
 archive.
 
-For example, Nova Launcher on 9.0.5 keeps `9.0.2` and `9.0.1`, and a future 9.0.6 would drop
-`9.0.1` when it is added. Count a directory as retained even if it only holds `in/` (a stock APK
+For example, Nova Launcher on 9.0.7 keeps `9.0.5` and `9.0.2`, and a future release would drop
+`9.0.2` when it is added. Count a directory as retained even if it only holds `in/` (a stock APK
 kept purely as a rollback source).
 
 **Migrating a legacy app folder.** When an app still has files at the top of `.tmp/<app>/`,
@@ -929,7 +929,7 @@ without a token and 302 with one).
 - **Morphe checks `minSdk`:** a target whose `minSdk` is below the APK's (or missing,
   which is treated as below) makes the apply print an `ERROR` line and offers the bundle to
   devices that cannot install the app. Declare `minSdk` in `AppTarget` for every target whose
-  APK sets one (NYT Games 6.51.0 needs `minSdk = 29`).
+  APK sets one (NYT Games 6.52.0 needs `minSdk = 29`).
 - **`ApkFileType` is part of compatibility:** one `Compatibility` cannot cover both APK and
   APKM. Sleep as Android is APK-only today.
 - **Extension refactors break smali:** renaming an extension class/method without updating
