@@ -443,9 +443,10 @@ TARGETS = {
     },
     # Sparkle TV:
     #   `LibUtils` is the JNI wrapper; its method names are pinned by the native library and
-    #   were identical in 2.3.1 and 2.4.0. The gatekeeper and the sync distributor live in
-    #   obfuscated classes (`kh/x` and `MainActivity.K`), so the patch finds them by shape and
-    #   this check cannot pin them — re-resolve those against a new build with the patch itself.
+    #   were identical in 2.3.1, 2.4.0 and 2.4.1. The gatekeeper and the sync distributor live in
+    #   obfuscated classes (`kh/y` and `MainActivity.I` in 2.4.1; `kh/x` and `MainActivity.K` in
+    #   2.4.0), so the patch finds them by shape and this check cannot pin them — re-resolve
+    #   those against a new build with the patch itself.
     "Sparkle TV": {
         ("Lse/hedekonsult/sparkle/MainActivity;", "onCreate"):
             ("V", True, "Enable Plus", "startup_time seed for the native anti-tamper traps"),

@@ -191,7 +191,7 @@ manifest flags.
 
 ### Sparkle TV
 
-Returns `true` at the single `kh.x.e` gatekeeper and pins the license mask, including the
+Returns `true` at the single `kh.y.e` gatekeeper and pins the license mask, including the
 setup wizard's own copy. VOD artwork is capped at 960×540dp so movies and series render on a
 4K/640 dpi TV. Disable tracking silences Firebase Analytics, Crashlytics and Firebase Sessions
 and drops the advertising-ID permissions. Android TV, APK.
