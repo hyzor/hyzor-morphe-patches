@@ -569,7 +569,7 @@ changed three shapes structurally:
 | Path stats | `path/ui/t2` | `path/ui/b3` (same 12-parameter constructor) |
 | Classic puzzle state / graph / point | `n0$a`, `q`, `r` | `r0$a`, `u`, `v` |
 | Puzzles hub state | `home/ui/f0` (path `j0` at 6, user `i0` at 7) | `home/ui/d0` (path `h0` at 6, user `g0` at 7); slots unchanged |
-| Game Review move item | `gamereview/api/d` (`(l, l)`) | `api/c` (`(k, k)`); fingerprint return type and the dummy-move smali updated with it |
+| Game Review move item | `gamereview/api/d` (`(l, l)`) | `api/c` (`(k, k)`); the fingerprint matches by parameter shape plus an `api/` return and the dummy-move hook derives the item type from the matched method, so the next letter rotation needs no edit |
 | Time-control compose file | `gamesetup/compose/f` | `gamesetup/compose/j` (same `i`/`b` shapes) |
 | Old board state | `movesinput/y` | `movesinput/z` (field `a` still the position) |
 | Solution problem id | read as a `J` field in the scoring method | read through the solution's `()J` getter; the patch resolves the getter to the field it reads |
