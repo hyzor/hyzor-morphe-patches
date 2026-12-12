@@ -17,6 +17,8 @@ import app.morphe.patcher.opcode
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import dev.hyzor.patches.nova.shared.Constants.PRIME_GRANT_CLASS
+import dev.hyzor.patches.nova.shared.Constants.PRIME_STATE_CLASS
 
 /**
  * `tz.l1.b()Z` — the static "am I Prime?" gate in 9.0.7.
@@ -41,12 +43,12 @@ object IsPrimeFingerprint : Fingerprint(
         // iget-boolean v0, v0, Lg40/h2;->h:Z
         fieldAccess(
             opcode = Opcode.IGET_BOOLEAN,
-            definingClass = "Lg40/h2;",
+            definingClass = PRIME_STATE_CLASS,
             name = "h",
         ),
         // invoke-static {v2}, Lx00/y0;->a(Landroid/content/Context;)Z
         methodCall(
-            definingClass = "Lx00/y0;",
+            definingClass = PRIME_GRANT_CLASS,
             name = "a",
         ),
     ),

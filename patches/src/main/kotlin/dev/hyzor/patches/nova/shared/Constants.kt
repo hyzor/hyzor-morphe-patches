@@ -25,4 +25,9 @@ object Constants {
             AppTarget(version = "90700 (9.0.7)", versionCode = 90700),
         ),
     )
+
+    // Obfuscated descriptors the premium fingerprints anchor on; they move with every
+    // release and are re-resolved together on a version bump (see premium/Fingerprints.kt).
+    const val PRIME_STATE_CLASS = "Lg40/h2;"
+    const val PRIME_GRANT_CLASS = "Lx00/y0;"
 }
