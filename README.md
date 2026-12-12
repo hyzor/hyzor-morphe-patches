@@ -229,19 +229,18 @@ device checklist is in [AGENTS.md](AGENTS.md#testing-on-a-device).
 Read [AGENTS.md](AGENTS.md) first: it covers the repository layout, how Morphe patches
 work, building, and testing on a phone.
 
-Requires JDK 21+ and a GitHub token with `read:packages`, because the
-`app.morphe.patches` Gradle plugin resolves from GitHub Packages:
+Requires JDK 21+. No GitHub token is needed to build: the
+`software.morphe.patches` Gradle plugin resolves from the Gradle Plugin Portal and
+Morphe Patcher from Maven Central.
 
 ```
-export GITHUB_ACTOR=<your-github-username>
-export GITHUB_TOKEN=<token with read:packages>
 ./gradlew :patches:buildAndroid
 ```
 
 The bundle lands in `patches/build/libs/patches-*.mpp`.
 
 New patching work uses the globally installed Morphe CLI (`morphe --version` →
-Morphe Desktop 2.4.0) and the project signing key kept outside this repository at
+Morphe Desktop 2.7.0+) and the project signing key kept outside this repository at
 `$HOME/Projects/hyzor/.signing/hyzor-morphe-patches.keystore`. Never let Morphe generate a
 key, and never commit the key. The full command, the key's alias and the
 `.tmp/<app>/<version>/` working-directory convention are in
