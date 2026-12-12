@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T14:18:11",
-  "description": "## [1.22.3-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3-dev.2...v1.22.3-dev.3) (2026-12-12)\n\n### 🚀 Updated App Support\n\n* **nzb360:** support 25.5 ([b8f2fc7](https://github.com/hyzor/hyzor-morphe-patches/commit/b8f2fc73c7fa979e535b33c3f80592b9d61fc976))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.22.3-dev.3/patches-1.22.3-dev.3.mpp",
+  "created_at": "2026-12-12T14:24:13",
+  "description": "## [1.22.3-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3-dev.3...v1.22.3-dev.4) (2026-12-12)",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.22.3-dev.4/patches-1.22.3-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.22.3-dev.3"
+  "version": "1.22.3-dev.4"
 }
