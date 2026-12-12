@@ -315,7 +315,7 @@ attribution:
   (GPLv3), re-resolved for 3.6.5 and 3.7.0b.
 - **nzb360:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3),
-  re-resolved for 25.4.
+  re-resolved for 25.5.
 - **Trakt:** port of
   [ineednotitle/Proteus-Patches](https://github.com/ineednotitle/Proteus-Patches) (GPLv3),
   re-resolved for 3.31.0.

@@ -36,7 +36,7 @@ conventions the repository follows.
 | Notesnook | `com.streetwriters.notesnook` | `3.4.18` | `patches/.../notesnook/` + `extensions/notesnook/` |
 | Projectivy Launcher | `com.spocky.projengmenu` | `4.74` | `patches/.../projectivy/` |
 | Solid Explorer | `pl.solidexplorer2` | `3.7.0b` | `patches/.../solidexplorer/` |
-| nzb360 | `com.kevinforeman.nzb360` | `25.4` | `patches/.../nzb360/` |
+| nzb360 | `com.kevinforeman.nzb360` | `25.5` | `patches/.../nzb360/` |
 | Trakt | `tv.trakt.trakt` | `3.31.0` | `patches/.../trakt/` |
 | Sparkle TV | `se.hedekonsult.sparkle` | `2.4.0` | `patches/.../sparkle/` |
 
@@ -73,7 +73,7 @@ may live there, and it is never committed.
 
 **One directory per app, per version.** New work goes in `.tmp/<app>/<version>/`, where
 `<app>` is one of the folder names below and `<version>` is the exact target version from the
-app's `shared/Constants.kt` (`3.6.5`, `25.4`, `4.10.33-googleplay`). Never mix two versions
+app's `shared/Constants.kt` (`3.6.5`, `25.5`, `4.10.33-googleplay`). Never mix two versions
 in one directory, and never put a new version's files in the previous version's directory.
 
 ```text
@@ -280,7 +280,7 @@ already installed build and app data is lost. The key lives **outside this repos
 | Alias | `morphe` (lowercase; **not** Morphe's `Morphe` default) |
 | Passwords | store and key entry are exported by `~/Projects/hyzor/.signing/env` (mode 600, never committed) |
 | Certificate SHA-256 | `07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a` |
-| Used by | installed Duolingo 6.107.4 (previously 6.104.5), nzb360 25.3 (2026-11-24) and 25.4 (2026-12-01), and `com.chess.hyzor` builds |
+| Used by | installed Duolingo 6.107.4 (previously 6.104.5), nzb360 25.3 (2026-11-24), 25.4 (2026-12-01) and 25.5 (2026-12-12), and `com.chess.hyzor` builds |
 
 Existing installs that were signed with one of the older per-app keys (Nova, Trakt, Solid
 Explorer and SnoreLab on the 2026-11-24 device) must be uninstalled once before they can

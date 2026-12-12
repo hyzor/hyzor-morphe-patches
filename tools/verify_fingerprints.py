@@ -360,13 +360,13 @@ TARGETS = {
         ("Lpl/solidexplorer/SEApp;", "p"):
             ("V", True, "Disable telemetry", "analytics/Crashlytics switch forced off"),
     },
-    # nzb360 25.4:
+    # nzb360 25.5:
     #   NZB360LicenseHelper    the singleton that owns both licence states: the All Access
     #                          flag and the per-service status list. isUnlocked(Service, Z)
     #                          combines them, and the two isLocked overloads are its inverted
     #                          delegating wrappers (153 call sites). The patch replaces all
     #                          five boolean bodies, so the exact names are pinned here as the
-    #                          fast pre-check; they are not obfuscated in 25.4.
+    #                          fast pre-check; they are not obfuscated in 25.5.
     #   Contract$UIState       the upgrade-center view state; isSubscribed() picks the paywall
     #                          vs the "already subscribed" UI.
     #   UpgradeCenterKt        SubscriptionSection seeds the plan toggle with "Monthly".
@@ -375,7 +375,7 @@ TARGETS = {
     #                          from the "Crash logs and analytics" toggle. Disable tracking
     #                          forces its boolean to false.
     #   FirebaseAnalytics.logEvent(String, Bundle)V
-    #                          R8 renames the SDK method too (`a` in 25.4). The patch matches
+    #                          R8 renames the SDK method too (`a` in 25.5). The patch matches
     #                          class + shape, not the letter, so a MISS on the name below only
     #                          means the letter moved; the argument list still has to resolve.
     #   SettingsSectionsViewModel.reload
