@@ -21,12 +21,12 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.22.3-dev.4](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.3-dev.4)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.22.3-dev.5](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.3-dev.5)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | <img src="https://publicmetadata.co.uk/com.handmark.expressweather" width="24" height="24" align="absmiddle" alt=""> [**1Weather**](PATCHES.md#1weather-comhandmarkexpressweather) | 4 | `13.2.0` | [`com.handmark.expressweather`](https://play.google.com/store/apps/details?id=com.handmark.expressweather) |
-| 2 | <img src="https://publicmetadata.co.uk/com.calm.android" width="24" height="24" align="absmiddle" alt=""> [**Calm**](PATCHES.md#calm-comcalmandroid) | 1 | `7.6.1` | [`com.calm.android`](https://play.google.com/store/apps/details?id=com.calm.android) |
+| 2 | <img src="https://publicmetadata.co.uk/com.calm.android" width="24" height="24" align="absmiddle" alt=""> [**Calm**](PATCHES.md#calm-comcalmandroid) | 1 | `7.7.2` | [`com.calm.android`](https://play.google.com/store/apps/details?id=com.calm.android) |
 | 3 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 20 | `4.10.36-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
 | 4 | <img src="https://publicmetadata.co.uk/com.duolingo" width="24" height="24" align="absmiddle" alt=""> [**Duolingo**](PATCHES.md#duolingo-comduolingo) | 6 | `6.107.4` | [`com.duolingo`](https://play.google.com/store/apps/details?id=com.duolingo) |
 | 5 | <img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="24" height="24" align="absmiddle" alt=""> [**FolderSync**](PATCHES.md#foldersync-dktacitandroidfoldersynclite) | 2 | `4.17.0` | [`dk.tacit.android.foldersync.lite`](https://play.google.com/store/apps/details?id=dk.tacit.android.foldersync.lite) |
