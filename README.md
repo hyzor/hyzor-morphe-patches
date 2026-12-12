@@ -182,8 +182,10 @@ microphone permission — grant it again after every reinstall. XAPK.
 ### Solid Explorer
 
 Rewrites any non-Pro `LicenseState` to `PREMIUM_PRO` at the `LicenseDetails` constructor, so
-every gate unlocks and the ad views are never created. Telemetry off uses the app's own
-analytics switch plus the Firebase manifest flags.
+every gate unlocks and the ad views are never created, and presets the licensing manager's
+initialized flag so features waiting on it (paid icon packs, storage analyser volumes) stay
+listed instead of hidden. Telemetry off uses the app's own analytics switch plus the Firebase
+manifest flags.
 
 [Port notes, hook map and verification →](docs/apps/solidexplorer.md)
 
@@ -310,7 +312,7 @@ attribution:
   license condition, the à-la-carte product hook and the "Disable telemetry" patch are adapted
   from
   [BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra)
-  (GPLv3), re-resolved for 3.6.5.
+  (GPLv3), re-resolved for 3.6.5 and 3.7.0b.
 - **nzb360:** port of
   [rushiranpise/morphe-patches](https://github.com/rushiranpise/morphe-patches) (GPLv3),
   re-resolved for 25.4.
