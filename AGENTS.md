@@ -38,7 +38,7 @@ conventions the repository follows.
 | Solid Explorer | `pl.solidexplorer2` | `3.7.0b` | `patches/.../solidexplorer/` |
 | nzb360 | `com.kevinforeman.nzb360` | `25.4` | `patches/.../nzb360/` |
 | Trakt | `tv.trakt.trakt` | `3.31.0` | `patches/.../trakt/` |
-| Sparkle TV | `se.hedekonsult.sparkle` | `2.4.0` | `patches/.../sparkle/` |
+| Sparkle TV | `se.hedekonsult.sparkle` | `2.4.1` | `patches/.../sparkle/` |
 
 ## Repository map
 

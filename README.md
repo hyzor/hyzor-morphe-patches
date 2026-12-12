@@ -191,7 +191,7 @@ manifest flags.
 
 ### Sparkle TV
 
-Returns `true` at the single `kh.x.e` gatekeeper and pins the license mask, including the
+Returns `true` at the single `kh.y.e` gatekeeper and pins the license mask, including the
 setup wizard's own copy. VOD artwork is capped at 960×540dp so movies and series render on a
 4K/640 dpi TV. Disable tracking silences Firebase Analytics, Crashlytics and Firebase Sessions
 and drops the advertising-ID permissions. Android TV, APK.
@@ -321,7 +321,7 @@ attribution:
   re-resolved for 3.31.0.
 - **Sparkle TV:** port of the "Unlock Plus" patch in
   [HSlightsteel/slight-patches](https://github.com/HSlightsteel/slight-patches) (GPLv3),
-  re-resolved for 2.4.0.
+  re-resolved for 2.4.1.
 - **Notesnook:** port of the "Unlock pro" and "Material You theme" patches and their Java
   extension in [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches)
   (GPL-3.0-only), re-resolved for 3.4.18 (React Native moved the OkHttp callback out of
