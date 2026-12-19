@@ -57,6 +57,8 @@ patches/src/main/resources/           files bundled into the .mpp (drawables, XM
 extensions/chesscom/                  the chess.com Java extension (compiled to a .mpe and merged)
 extensions/notesnook/                 the Notesnook Java extension (compiled to a .mpe and merged)
 tools/verify_fingerprints.py          offline class/method fingerprint check
+tools/check_updates.py                check APKMirror/APKPure/Uptodown for newer app versions
+tools/download_app.py                 download the stock APK/APKM/XAPK into .tmp/<app>/<version>/in/
 tools/new-workdir.sh                  create .tmp/<app>/<version>/ and print the APK drop path
 tools/check-device.sh                 check that a virtual Android device is ready
 .github/scripts/                      README index + PATCHES.md generator, release push helpers
@@ -172,7 +174,7 @@ migrate it before adding new work:
 | `adb` | device testing | From platform-tools. |
 | Android virtual device | default runtime testing | `tools/check-device.sh` reports the attached emulator; if none is attached, ask the user to start one. |
 | Morphe CLI | applying and testing the bundle | Installed globally with Homebrew as `morphe` (`/home/linuxbrew/.linuxbrew/bin/morphe`). `brew upgrade` moves it often: run `morphe --version` at the start of a round and record that observation; the compatibility that matters to users is the patcher pin in `gradle/libs.versions.toml`, not the CLI build. See [Morphe CLI and signing](#morphe-cli-and-signing). |
-| Python 3 | `tools/verify_fingerprints.py`, README generator | Standard library only. |
+| Python 3 | `tools/verify_fingerprints.py`, `tools/check_updates.py`, `tools/download_app.py`, README generator | Standard library only. |
 | jadx / apktool | re-resolving fingerprints | Optional, but you will need one to read a new APK version. |
 | Node.js + npm | release tooling only | semantic-release runs in CI; local builds don't need it. |
 | An ARM Android phone (optional) | checks an emulator cannot do | Chess.com's Stockfish runs from an engine per ABI, so an x86_64 emulator covers the x86_64 asset and only a phone runs the arm64-v8a or armeabi-v7a one; confirm with the user before switching from the emulator. |
@@ -415,7 +417,10 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
 1. Add `<app>/shared/Constants.kt` with a `Compatibility` (package, target(s), `apkFileType`,
    `formFactor`) and the patch/fingerprint package, following the layout above.
 2. Add the app to `tools/verify_fingerprints.py`: `MARKERS`, `TARGETS` and, for any method
-   name that can be overloaded, `REQUIRED_PARAMS`.
+   name that can be overloaded, `REQUIRED_PARAMS`. Add its APKMirror and/or Uptodown slugs
+   to `LISTINGS` in `tools/check_updates.py` (APKPure needs only the package name), and its
+   `.tmp/` folder name to `TMP_DIRS` in `tools/download_app.py` (plus `GITHUB_REPOS` if the
+   publisher has GitHub releases).
 3. Attribute the port in the source header, `NOTICE`, and the *Credits* section of the root
    `README.md`; the *License* section at the bottom only carries the GPLv3 text and links.
 4. Add `docs/apps/<app>.md`, the app's handbook: how the license/entitlement is decided, the
@@ -433,6 +438,32 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
 
 Keep this list current: if a new app needs another file or step, add it here in the same PR.
 
+### Checking for outdated apps (user request)
+
+The user can ask at any time which apps are outdated or have newer versions available. Run:
+
+```bash
+python3 tools/check_updates.py --updates-only
+```
+
+Report the apps with a newer version (supported -> latest, source, date and links) and stop.
+**Leave the choice of which app to update to the user.** Do not download files, scaffold a
+version directory, start porting or edit `Constants.kt` until the user names the app(s) they
+want.
+
+The checker caches the last source snapshot in `.tmp/_shared/check_updates-cache.json` for
+120 minutes by default (use `--refresh` or `--max-age <minutes>` to force a live check). The
+outdated table itself is always recomputed from the current `Constants.kt`, so when a new
+target is finished and its `Constants.kt` version is bumped, that app drops out of the table
+immediately — there is no separate list to edit and no stale entry to keep. Before a version
+is downloaded, `download_app.py` checks it against the latest version from a fresh cache or
+live check and refuses an older target unless `--allow-older` is passed, so effort is not put
+on a superseded build.
+
+The checker paces requests per host and retries transient failures because APKMirror,
+APKPure and Uptodown rate-limit. Do not loop it, run several instances in parallel, or hammer
+a source that answered 403/429; report the failure and wait or retry later.
+
 ### Supporting a new app version
 
 The default policy is **one solidly supported version per app**. When a newer build arrives,
@@ -446,27 +477,61 @@ Dropping a target is a `Compatibility` change only. The previous version's
 up to two older versions (see the `.tmp` rules above) — so it is still there when a new release
 turns out to be buggy, and the oldest one is deleted when the cap is exceeded.
 
-#### Getting the stock APK (human handoff)
+#### Getting the stock APK (automated, with manual fallback)
 
 APK acquisition is the one step an agent should not burn time on. APKMirror does not always
-carry a plain APK, and the right artefact may be an APKM/XAPK or a split bundle. Unless the
-user has already supplied the file:
+carry the current build (SnoreLab is stale there, 1Weather and Sleep are often newer on
+Uptodown/APKPure), and the right artefact may be an APK, APKM or XAPK with several variants.
 
-1. Scaffold the version directory and hand over the drop path:
-   `tools/new-workdir.sh <app> <new-version>`
-2. Ask the user to put the stock APK/APKM/XAPK in the printed `in/` folder, keeping the
-   original filename. The folder must exist first; never create empty placeholder APKs.
+`tools/download_app.py` handles the usual case. It reads the supported version from
+`Constants.kt` and the last accepted stock file from `.tmp/<app>/<old-version>/in/`, then
+selects the variant matching that file's container, ABI set, DPI splits and language splits.
+Some patterns seen in this repo:
+
+| Pattern | Apps |
+|---|---|
+| arm64-v8a + 480-640dpi APKM (Projectivy: 320dpi) | Calm, Duolingo, FolderSync, NYT Games, Projectivy |
+| universal APKM (all ABI/DPI/language splits) | Chess.com, Notesnook, Trakt |
+| arm64-v8a only (nodpi bundle) | Solid Explorer |
+| arm64(-v8a + armeabi-v7a) or universal nodpi APK | Nova Launcher, Sleep as Android, nzb360, Sparkle TV |
+| APK/XAPK from Uptodown/APKPure | 1Weather, SnoreLab, Sleep as Android |
+
+The script tries APKMirror first (matching the previous variant exactly when possible), then
+Uptodown, then APKPure; Projectivy also gets the GitHub universal APK. It creates
+`.tmp/<app>/<version>/` exactly like `new-workdir.sh` and saves the file in `in/`:
+
+```bash
+python3 tools/download_app.py <app> [<version>]
+python3 tools/download_app.py <app> [<version>] --dry-run   # resolve source/variant only
+python3 tools/download_app.py <app> [<version>] --source uptodown
+python3 tools/download_app.py <app> [<version>] --links     # print manual links only
+python3 tools/download_app.py <app> <older-version> --allow-older   # explicit override
+```
+
+Requests are paced per host with bounded retries. APKMirror is known for rate-limiting, and
+the other mirrors can do it too: never run several downloads/checkers against a host at once,
+and do not loop on a 403/429. If every source fails (or the requested variant is unavailable),
+the script prints the listing links, the expected variant description from the previous
+artifact and the target `in/` folder. That is the manual fallback:
+
+1. Open one of the printed links and choose the variant matching the previous artifact (or
+   the default: arm64-v8a/universal and 480dpi/nodpi).
+2. Save the downloaded file into the printed `.tmp/<app>/<version>/in/` folder, keeping its
+   filename. The folder must exist first; never create empty placeholder APKs.
 3. Wait for the file. Don't substitute a different version, a random mirror, or a repacked
    APK just to keep moving.
-4. When it lands, verify it with `python3 tools/verify_fingerprints.py <path>` before
-   touching `Constants.kt`.
+4. Verify it with `python3 tools/verify_fingerprints.py <path>` before touching `Constants.kt`.
+
+If no previous artifact exists (a new app), or the user has already supplied the file,
+`tools/new-workdir.sh <app> <version>` scaffolds the folder and prints the drop path for the
+same handoff.
 
 `verify_fingerprints.py` accepts APK, APKM and XAPK directly (it opens the nested `base.apk`),
 so the file can stay exactly as downloaded. If the user supplies split APKs instead of a
 bundle, keep them together in `in/` and name the base file in the PR notes.
 
-1. Scaffold `.tmp/<app>/<new-version>/` with `tools/new-workdir.sh` and get the stock
-   APK/APKM/XAPK into `in/` (see the handoff above).
+1. Get the stock APK/APKM/XAPK into `.tmp/<app>/<new-version>/in/` with
+   `python3 tools/download_app.py <app> <new-version>` (or the manual fallback above).
 2. Run `python3 tools/verify_fingerprints.py .tmp/<app>/<new-version>/in/<file>` and note
    every `MISS`.
 3. Re-resolve the broken fingerprints against the new APK; update `Fingerprints.kt` and its

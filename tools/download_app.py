@@ -1,0 +1,1599 @@
+#!/usr/bin/env python3
+"""Download a stock APK/APKM/XAPK into `.tmp/<app>/<version>/in/`.
+
+The target version defaults to the newest one reported by the same sources as
+`tools/check_updates.py`. The downloader reads the last accepted stock artifact for
+the app from `.tmp/<app>/<old-version>/in/` and picks the APKMirror variant with the
+same container, ABI, DPI and language-split layout. Uptodown and APKPure have one
+package per version, so they are used as fallbacks when the same arm64/universal
+shape is available.
+
+Sources, in order:
+    1. APKMirror (variant-matched APK/APKM)
+    2. Uptodown (APK/XAPK via the public app API)
+    3. APKPure (APK/XAPK direct export)
+    4. GitHub releases, for apps published there (Projectivy Launcher)
+
+Requests are paced per host and transient failures are retried with backoff. If a
+source fails or is rate-limited, the request falls back to the next source; if every
+source fails, the script prints the listing links, the previous variant description,
+and the folder to drop a manual download into.
+
+Usage:
+    python3 tools/download_app.py <app> [version]
+    python3 tools/download_app.py <app> [version] --source apkmirror
+    python3 tools/download_app.py <app> [version] --links
+    python3 tools/download_app.py <app> [version] --dry-run
+
+`<app>` accepts the Kotlin folder (`chesscom`), the `.tmp` folder (`chess_com`), the
+display name (`Chess.com`) or the package name (`com.chess`). `--links` skips the
+download and prints the manual links; `--dry-run` resolves the source and variant
+without downloading the file.
+
+Before downloading, the requested version is compared with the latest version known
+from the cached `check_updates.py` snapshot (or a live check if the cache is old/absent).
+If a newer version exists, the download is refused unless `--allow-older` is passed, so
+patch work does not accidentally target an already-superseded build.
+
+Exit codes:
+    0  downloaded (or already present), or --links/--dry-run completed
+    1  automatic download failed (manual links printed) or the requested version is older
+    2  usage / app lookup error
+"""
+
+import argparse
+import functools
+import hashlib
+import hmac
+import html
+import json
+import re
+import secrets
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from check_updates import (
+    LISTINGS,
+    App,
+    Listing,
+    cached_latest_version,
+    compare_versions,
+    discover_apps,
+    format_age,
+    parse_apkmirror_feed,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+TMP_ROOT = ROOT / ".tmp"
+
+DESKTOP_UA = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+)
+MOBILE_UA = (
+    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
+)
+UPTODOWN_API_UA = "Dalvik/2.1.0 (Linux; U; Android 16; Pixel 8 Pro Build/BP4A.260205.001)"
+UPTODOWN_API = "https://www.uptodown.app"
+UPTODOWN_HMAC_KEY = b"MDGMXUMdvHJBG/vjdFgmqX6LUdy7ecfwvYNd0gyfOCs="
+REQUEST_TIMEOUT = 30
+
+APKMIRROR_HEADERS = {
+    "User-Agent": MOBILE_UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+DEFAULT_HEADERS = {
+    "User-Agent": DESKTOP_UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+# Per-host minimum gap between requests, in seconds. APKMirror rate-limits, and the
+# other mirrors can as well, so even a single run stays deliberately slow.
+HOST_DELAYS = (
+    ("apkmirror.com", 1.5),
+    ("apkpure.com", 1.0),
+    ("uptodown.com", 0.8),
+    ("uptodown.app", 0.8),
+    ("api.github.com", 0.5),
+)
+DEFAULT_HOST_DELAY = 0.5
+
+TMP_DIRS = {
+    "calm": "calm",
+    "chesscom": "chess_com",
+    "duolingo": "duolingo",
+    "foldersync": "foldersync",
+    "notesnook": "notesnook",
+    "nova": "nova_launcher",
+    "nytgames": "nyt_games",
+    "nzb360": "nzb360",
+    "oneweather": "1weather",
+    "projectivy": "projectivy_launcher",
+    "sleep": "sleep_as_android",
+    "snorelab": "snorelab",
+    "solidexplorer": "solid_explorer",
+    "sparkle": "sparkle_tv",
+    "trakt": "trakt",
+}
+GITHUB_REPOS = {"projectivy": "spocky/miproja1"}
+
+ALL_ARCHES = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
+ARCH_ORDER = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
+DPI_NAMES = {
+    "ldpi": 120,
+    "mdpi": 160,
+    "tvdpi": 213,
+    "hdpi": 240,
+    "xhdpi": 320,
+    "xxhdpi": 480,
+    "xxxhdpi": 640,
+}
+DPI_SPLITS = set(DPI_NAMES)
+LANG_RE = re.compile(r"^[a-z]{2,3}(?:_[A-Z]{2})?$")
+ANDROID_API = {
+    "2.1": 7,
+    "2.2": 8,
+    "2.3": 9,
+    "3.0": 11,
+    "4.0": 14,
+    "4.1": 16,
+    "4.2": 17,
+    "4.3": 18,
+    "4.4": 19,
+    "5.0": 21,
+    "5.1": 22,
+    "6.0": 23,
+    "7.0": 24,
+    "7.1": 25,
+    "8.0": 26,
+    "8.1": 27,
+    "9.0": 28,
+    "10": 29,
+    "11": 30,
+    "12": 31,
+    "12L": 32,
+    "13": 33,
+    "14": 34,
+    "15": 35,
+    "16": 36,
+    "17": 37,
+}
+
+
+class FetchError(Exception):
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
+
+class SourceUnavailable(Exception):
+    """This source cannot supply the requested version/variant; try the next one."""
+
+
+def _host_delay(host: str) -> float:
+    for suffix, delay in HOST_DELAYS:
+        if host == suffix or host.endswith("." + suffix):
+            return delay
+    return DEFAULT_HOST_DELAY
+
+
+class Fetcher:
+    """Small paced HTTP client with bounded retries and streaming downloads."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._next: dict[str, float] = {}
+
+    def _wait(self, url: str) -> None:
+        host = urllib.parse.urlsplit(url).hostname or ""
+        delay = _host_delay(host)
+        with self._lock:
+            now = time.monotonic()
+            slot = self._next.get(host, 0.0)
+            wait = max(0.0, slot - now)
+            self._next[host] = max(now, slot) + delay
+        if wait:
+            time.sleep(wait)
+
+    def request(
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
+        data: bytes | None = None,
+        method: str | None = None,
+        timeout: float = REQUEST_TIMEOUT,
+    ) -> tuple[bytes, dict[str, str], str]:
+        merged = dict(DEFAULT_HEADERS)
+        if headers:
+            merged.update(headers)
+        last_error: Exception | None = None
+        for attempt in range(3):
+            self._wait(url)
+            request = urllib.request.Request(
+                url,
+                data=data,
+                headers=merged,
+                method=method,
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    body = response.read()
+                    response_headers = {k.lower(): v for k, v in response.headers.items()}
+                    return body, response_headers, response.geturl()
+            except urllib.error.HTTPError as error:
+                if error.code in (429, 500, 502, 503, 504) and attempt < 2:
+                    last_error = error
+                    retry_after = error.headers.get("Retry-After")
+                    delay = 5.0 * (attempt + 1)
+                    if retry_after and retry_after.isdigit():
+                        delay = max(delay, min(float(retry_after), 30.0))
+                    time.sleep(delay)
+                    continue
+                if error.code == 403:
+                    raise FetchError(
+                        "HTTP 403 (blocked or rate-limited)", status=403
+                    ) from error
+                raise FetchError(f"HTTP {error.code}", status=error.code) from error
+            except (urllib.error.URLError, TimeoutError, OSError) as error:
+                last_error = error
+                if attempt < 2:
+                    time.sleep(5.0 * (attempt + 1))
+                    continue
+                raise FetchError(str(error)) from error
+        raise FetchError(str(last_error))
+
+    def text(self, url: str, headers: dict[str, str] | None = None) -> tuple[str, str]:
+        body, response_headers, final = self.request(url, headers=headers)
+        charset = "utf-8"
+        content_type = response_headers.get("content-type", "")
+        match = re.search(r"charset=([^\s;]+)", content_type)
+        if match:
+            charset = match.group(1).strip('"')
+        return body.decode(charset, errors="replace"), final
+
+    def download(
+        self,
+        url: str,
+        destination: Path,
+        headers: dict[str, str] | None = None,
+        expected_sha256: str | None = None,
+    ) -> tuple[int, str, dict[str, str]]:
+        merged = dict(DEFAULT_HEADERS)
+        if headers:
+            merged.update(headers)
+        merged.setdefault("Accept", "*/*")
+        part = destination.with_name(destination.name + ".part")
+        last_error: Exception | None = None
+        for attempt in range(3):
+            self._wait(url)
+            request = urllib.request.Request(url, headers=merged)
+            try:
+                digest = hashlib.sha256()
+                size = 0
+                response_headers: dict[str, str] = {}
+                with urllib.request.urlopen(request, timeout=120) as response:
+                    response_headers = {
+                        k.lower(): v for k, v in response.headers.items()
+                    }
+                    with open(part, "wb") as output:
+                        while True:
+                            chunk = response.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            output.write(chunk)
+                            digest.update(chunk)
+                            size += len(chunk)
+                actual = digest.hexdigest()
+                if expected_sha256 and actual.casefold() != expected_sha256.casefold():
+                    part.unlink(missing_ok=True)
+                    raise FetchError(
+                        f"sha256 mismatch (expected {expected_sha256}, got {actual})"
+                    )
+                part.replace(destination)
+                return size, actual, response_headers
+            except urllib.error.HTTPError as error:
+                part.unlink(missing_ok=True)
+                if error.code in (429, 500, 502, 503, 504) and attempt < 2:
+                    last_error = error
+                    time.sleep(5.0 * (attempt + 1))
+                    continue
+                if error.code == 403:
+                    raise FetchError(
+                        "HTTP 403 (blocked or rate-limited)", status=403
+                    ) from error
+                raise FetchError(f"HTTP {error.code}", status=error.code) from error
+            except (urllib.error.URLError, TimeoutError, OSError) as error:
+                part.unlink(missing_ok=True)
+                last_error = error
+                if attempt < 2:
+                    time.sleep(5.0 * (attempt + 1))
+                    continue
+                raise FetchError(str(error)) from error
+        part.unlink(missing_ok=True)
+        raise FetchError(str(last_error))
+
+
+# ---------------------------------------------------------------------------
+# Artifact classification / previous variant
+
+
+@dataclass(frozen=True)
+class VariantProfile:
+    path: Path
+    kind: str  # "bundle" or "apk"
+    arch: tuple[str, ...]
+    dpis: tuple[int, ...]
+    langs: tuple[str, ...]
+    split_count: int
+    name: str
+
+    def describe(self) -> str:
+        if self.kind == "apk":
+            arch = ", ".join(self.arch) if self.arch else "no native libs"
+            return f"APK, {arch}, nodpi ({self.name})"
+        arches = "universal" if set(self.arch) == ALL_ARCHES else ", ".join(self.arch)
+        dpi = "nodpi" if not self.dpis else "+".join(str(d) for d in self.dpis) + "dpi"
+        langs = f"{len(self.langs)} language splits" if self.langs else "no language splits"
+        return (
+            f"bundle, {arches}, {dpi}, {langs}, "
+            f"{self.split_count} splits ({self.name})"
+        )
+
+
+def classify_artifact(path: Path) -> VariantProfile:
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+    ext = path.suffix.lower()
+    inner_apks = [Path(name).name for name in names if name.lower().endswith(".apk")]
+    if ext in (".apkm", ".xapk", ".apks") or (
+        inner_apks and "AndroidManifest.xml" not in names
+    ):
+        arch: set[str] = set()
+        dpis: set[int] = set()
+        langs: set[str] = set()
+        split_count = 0
+        for name in inner_apks:
+            stem = re.sub(r"^(?:split_)?config[._]", "", name)
+            stem = re.sub(r"\.apk$", "", stem, flags=re.I)
+            if not re.match(r"^(?:split_)?config[._]", name):
+                continue
+            split_count += 1
+            if stem in ("arm64_v8a", "arm64-v8a"):
+                arch.add("arm64-v8a")
+            elif stem in ("armeabi_v7a", "armeabi-v7a"):
+                arch.add("armeabi-v7a")
+            elif stem == "x86_64":
+                arch.add("x86_64")
+            elif stem == "x86":
+                arch.add("x86")
+            elif stem in DPI_SPLITS:
+                dpis.add(DPI_NAMES[stem])
+            elif stem != "nodpi" and LANG_RE.match(stem):
+                langs.add(stem)
+        return VariantProfile(
+            path=path,
+            kind="bundle",
+            arch=tuple(sorted(arch)),
+            dpis=tuple(sorted(dpis)),
+            langs=tuple(sorted(langs)),
+            split_count=split_count,
+            name=path.name,
+        )
+
+    libs = sorted(
+        {
+            name.split("/")[1]
+            for name in names
+            if name.startswith("lib/") and len(name.split("/")) > 2
+        }
+    )
+    return VariantProfile(
+        path=path,
+        kind="apk",
+        arch=tuple(libs),
+        dpis=(),
+        langs=(),
+        split_count=0,
+        name=path.name,
+    )
+
+
+def stock_files(in_dir: Path) -> list[Path]:
+    if not in_dir.is_dir():
+        return []
+    return sorted(
+        path
+        for path in in_dir.iterdir()
+        if path.is_file() and path.suffix.lower() in (".apk", ".apkm", ".xapk", ".apks")
+    )
+
+
+def previous_profiles(tmp_dir: str, target_version: str) -> tuple[str | None, list[VariantProfile]]:
+    app_root = TMP_ROOT / tmp_dir
+    if not app_root.is_dir():
+        return None, []
+    candidates: list[tuple[str, float, list[Path]]] = []
+    for version_dir in app_root.iterdir():
+        if not version_dir.is_dir() or version_dir.name == target_version:
+            continue
+        files = stock_files(version_dir / "in")
+        if not files:
+            continue
+        newest = max(path.stat().st_mtime for path in files)
+        candidates.append((version_dir.name, newest, files))
+    if not candidates:
+        return None, []
+
+    def compare_dirs(left, right) -> int:
+        result = compare_versions(left[0], right[0])
+        if result:
+            return result
+        if left[1] == right[1]:
+            return 0
+        return -1 if left[1] < right[1] else 1
+
+    candidates.sort(key=functools.cmp_to_key(compare_dirs), reverse=True)
+    version, _mtime, files = candidates[0]
+    profiles = [classify_artifact(path) for path in files]
+    profiles.sort(key=lambda profile: (0 if "_apkmirror.com." in profile.name else 1, profile.name))
+    return version, profiles
+
+
+def default_profile_text() -> str:
+    return (
+        "no previous stock artifact; default preference: arm64-v8a + 480-640dpi "
+        "bundle, or arm64-v8a/armeabi-v7a nodpi APK; universal bundle as fallback"
+    )
+
+
+# ---------------------------------------------------------------------------
+# APKMirror
+
+
+def parse_arch_text(text: str) -> set[str]:
+    cleaned = html.unescape(text).strip().casefold()
+    if cleaned == "universal":
+        return set(ALL_ARCHES)
+    aliases = {
+        "arm64-v8a": "arm64-v8a",
+        "arm64_v8a": "arm64-v8a",
+        "arm-v8a": "arm64-v8a",
+        "armeabi-v7a": "armeabi-v7a",
+        "armeabi_v7a": "armeabi-v7a",
+        "arm-v7a": "armeabi-v7a",
+        "x86_64": "x86_64",
+        "x86": "x86",
+    }
+    result = set()
+    for part in re.split(r"\s*(?:,|\+|/)\s*", cleaned):
+        part = part.strip()
+        if part:
+            result.add(aliases.get(part, part))
+    return result
+
+
+def parse_dpi_text(text: str) -> tuple[int | None, int | None]:
+    """Return (low, high) for an APKMirror DPI cell; (None, None) for nodpi."""
+    cleaned = html.unescape(text).strip().casefold().replace(" ", "")
+    if cleaned == "nodpi":
+        return None, None
+    range_match = re.fullmatch(r"(\d+)-(\d+)dpi", cleaned)
+    if range_match:
+        return int(range_match.group(1)), int(range_match.group(2))
+    single_match = re.fullmatch(r"(\d+)dpi", cleaned)
+    if single_match:
+        value = int(single_match.group(1))
+        return value, value
+    return None, None
+
+
+def dpi_text_matches(text: str, desired: tuple[int, ...]) -> bool:
+    low, high = parse_dpi_text(text)
+    if not desired:
+        return low is None and high is None and html.unescape(text).strip().casefold() == "nodpi"
+    if low is None:
+        return False
+    return min(desired) == low and max(desired) == high
+
+
+def parse_android_api(text: str) -> int | None:
+    match = re.search(r"Android\s+([0-9]+(?:\.[0-9]+)?L?)\+?", html.unescape(text))
+    if not match:
+        return None
+    return ANDROID_API.get(match.group(1))
+
+
+def strip_tags(fragment: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+
+
+@dataclass(frozen=True)
+class ApkmVariant:
+    url: str
+    arch_text: str
+    android_text: str
+    dpi_text: str
+    splits_count: int | None
+    version_code: str | None
+
+
+def _table_cell_text(fragment: str) -> str:
+    content = fragment.split(">", 1)[1] if ">" in fragment else ""
+    content = content.split("</div>", 1)[0]
+    return strip_tags(content)
+
+
+def parse_apkmirror_variants(page: str) -> list[ApkmVariant]:
+    variants: list[ApkmVariant] = []
+    for chunk in page.split('<div class="table-row'):
+        href_match = re.search(r'href="([^"]*android-apk-download/)"', chunk)
+        if not href_match:
+            continue
+        cells = chunk.split('<div class="table-cell')
+        if len(cells) < 5:
+            continue
+        href = html.unescape(href_match.group(1))
+        url = urllib.parse.urljoin("https://www.apkmirror.com", href)
+        arch_text = _table_cell_text(cells[2])
+        android_text = _table_cell_text(cells[3])
+        dpi_text = _table_cell_text(cells[4])
+        splits_match = re.search(
+            r"APK bundle with base APK and (\d+) splits?", chunk
+        )
+        if not splits_match:
+            splits_match = re.search(r'data-apkm-tooltip="(\d+) splits?"', chunk)
+        splits_count = int(splits_match.group(1)) if splits_match else None
+        code_match = re.search(r'class="colorLightBlack">(\d+)<', chunk)
+        variants.append(
+            ApkmVariant(
+                url=url,
+                arch_text=arch_text,
+                android_text=android_text,
+                dpi_text=dpi_text,
+                splits_count=splits_count,
+                version_code=code_match.group(1) if code_match else None,
+            )
+        )
+    return variants
+
+
+def score_variant(
+    variant: ApkmVariant,
+    profile: VariantProfile | None,
+    app: App,
+) -> int:
+    arch = parse_arch_text(variant.arch_text)
+    api = parse_android_api(variant.android_text)
+    low, high = parse_dpi_text(variant.dpi_text)
+    score = 0
+    if profile is None:
+        if arch == {"arm64-v8a"}:
+            score += 40
+        elif "arm64-v8a" in arch and len(arch) <= 2:
+            score += 30
+        elif arch == ALL_ARCHES:
+            score += 20
+        if low == 480 and high == 640:
+            score += 25
+        elif html.unescape(variant.dpi_text).strip().casefold() == "nodpi":
+            score += 15
+        elif ((low or 0) <= 480 <= (high or 0)) or low == high == 640:
+            score += 10
+        if variant.splits_count is None and arch:
+            score += 5
+    else:
+        desired_arch = set(profile.arch)
+        if arch == desired_arch:
+            score += 100
+        elif desired_arch and desired_arch <= arch:
+            score += 30
+        if profile.dpis:
+            if low is not None and min(profile.dpis) == low and max(profile.dpis) == high:
+                score += 60
+        elif html.unescape(variant.dpi_text).strip().casefold() == "nodpi":
+            score += 60
+        if profile.kind == "bundle":
+            if variant.splits_count is not None:
+                score += 20
+                if variant.splits_count == profile.split_count:
+                    score += 20
+                else:
+                    score -= min(15, abs(variant.splits_count - profile.split_count))
+            else:
+                score -= 20
+        else:
+            if variant.splits_count is None:
+                score += 20
+            else:
+                score -= 20
+        if app.min_sdk is not None and api == app.min_sdk:
+            score += 10
+    return score
+
+
+def select_apkmirror_variant(
+    variants: list[ApkmVariant],
+    profile: VariantProfile | None,
+    app: App,
+) -> tuple[ApkmVariant, list[str]]:
+    if not variants:
+        raise SourceUnavailable("APKMirror release has no downloadable variants")
+    warnings: list[str] = []
+    if profile is not None:
+        arch_matches = [
+            v for v in variants if parse_arch_text(v.arch_text) == set(profile.arch)
+        ]
+        if not arch_matches and set(profile.arch) == ALL_ARCHES:
+            arch_matches = [
+                v for v in variants if parse_arch_text(v.arch_text) == ALL_ARCHES
+            ]
+        dpi_candidates = [
+            v for v in arch_matches if dpi_text_matches(v.dpi_text, profile.dpis)
+        ]
+        candidates = dpi_candidates or arch_matches
+        if not candidates:
+            available = "; ".join(
+                f"{v.arch_text}, {v.dpi_text}, "
+                f"{v.splits_count if v.splits_count is not None else 'APK'}"
+                for v in variants
+            )
+            raise SourceUnavailable(
+                f"APKMirror has no variant matching {profile.describe()}; "
+                f"available: {available}"
+            )
+        if not dpi_candidates:
+            warnings.append(
+                f"no variant matched the previous DPI set {list(profile.dpis)}; "
+                "using the closest ABI match"
+            )
+        chosen = max(candidates, key=lambda v: score_variant(v, profile, app))
+        if profile.kind == "bundle":
+            if chosen.splits_count is None or chosen.splits_count != profile.split_count:
+                warnings.append(
+                    "split count changed: previous "
+                    f"{profile.split_count}, now {chosen.splits_count}"
+                )
+        elif chosen.splits_count is not None:
+            warnings.append(
+                f"previous artifact was a single APK, selected bundle ({chosen.splits_count} splits)"
+            )
+        return chosen, warnings
+
+    chosen = max(variants, key=lambda v: score_variant(v, None, app))
+    return chosen, warnings
+
+
+def parse_bundle_counts(page: str) -> tuple[int | None, int | None, int | None]:
+    start = page.find("APK bundle contents")
+    if start < 0:
+        return None, None, None
+    segment = page[start : start + 30000]
+
+    def count(label: str) -> int | None:
+        match = re.search(rf"{label}\s*\((\d+)\)", segment)
+        return int(match.group(1)) if match else None
+
+    return count("Architecture"), count("DPI"), count("Language")
+
+
+def variant_filename(
+    app: App,
+    target_version: str,
+    variant: ApkmVariant,
+    counts: tuple[int | None, int | None, int | None],
+    is_bundle: bool,
+) -> str:
+    version_code = variant.version_code or ""
+    version_tag = (
+        f"{target_version}-{version_code}" if version_code else target_version
+    )
+    if is_bundle:
+        arch_count, dpi_count, lang_count = counts
+        if arch_count is None:
+            arch_count = len(parse_arch_text(variant.arch_text)) or 1
+        if dpi_count is None:
+            low, high = parse_dpi_text(variant.dpi_text)
+            if low is None and high is None:
+                dpi_count = 0
+            else:
+                dpi_count = 1 if low == high else 2
+        parts = [app.package, version_tag, f"{arch_count}arch"]
+        if dpi_count:
+            parts.append(f"{dpi_count}dpi")
+        if lang_count:
+            parts.append(f"{lang_count}lang")
+        parts.append("apkmirror.com")
+        return "_".join(parts) + ".apkm"
+
+    arches = parse_arch_text(variant.arch_text)
+    arch_names = [name for name in ARCH_ORDER if name in arches]
+    arch_csv = ",".join(arch_names) if arch_names else variant.arch_text
+    api = parse_android_api(variant.android_text)
+    api_tag = f"minAPI{api}" if api else re.sub(r"[^A-Za-z0-9]+", "", variant.android_text)
+    dpi_tag = html.unescape(variant.dpi_text).strip().casefold()
+    return (
+        f"{app.package}_{version_tag}_{api_tag}"
+        f"({arch_csv})({dpi_tag})_apkmirror.com.apk"
+    )
+
+
+def fetch_apkmirror_stock(
+    ctx: "DownloadContext",
+) -> tuple[Path, str]:
+    listing = LISTINGS.get(ctx.app.folder, Listing())
+    if not listing.apkmirror:
+        raise SourceUnavailable("no APKMirror listing configured")
+    app_page = f"https://www.apkmirror.com/apk/{listing.apkmirror}/"
+    ctx.links.append(app_page)
+    try:
+        feed_body, _final = ctx.fetcher.text(
+            app_page + "feed/", headers=APKMIRROR_HEADERS
+        )
+        releases = parse_apkmirror_feed(feed_body)
+    except FetchError as error:
+        raise SourceUnavailable(f"APKMirror feed: {error}") from error
+    except Exception as error:
+        raise SourceUnavailable(f"APKMirror feed: {error}") from error
+
+    matches = [
+        release
+        for release in releases
+        if compare_versions(release.version, ctx.version) == 0
+    ]
+    if not matches:
+        newest = releases[0].version if releases else "none"
+        raise SourceUnavailable(
+            f"APKMirror feed does not list {ctx.version} (newest feed entry: {newest})"
+        )
+    matches.sort(key=lambda release: release.beta)
+    release = matches[0]
+    ctx.links.append(release.url)
+
+    page = ctx.fetcher.text(release.url, headers=APKMIRROR_HEADERS)[0]
+    variants = parse_apkmirror_variants(page)
+    selected, warnings = select_apkmirror_variant(variants, ctx.profile, ctx.app)
+    ctx.links.append(selected.url)
+    for warning in warnings:
+        ctx.messages.append(f"APKMirror: {warning}")
+
+    variant_page, _final = ctx.fetcher.text(selected.url, headers=APKMIRROR_HEADERS)
+    download_match = re.search(
+        r'class="[^"]*downloadButton[^"]*"[^>]*href="([^"]+)"', variant_page
+    )
+    if not download_match:
+        raise SourceUnavailable(
+            "APKMirror variant page has no download button (listing may be restricted)"
+        )
+    download_page_url = urllib.parse.urljoin(
+        "https://www.apkmirror.com", html.unescape(download_match.group(1))
+    )
+    download_page, _final = ctx.fetcher.text(
+        download_page_url, headers={**APKMIRROR_HEADERS, "Referer": selected.url}
+    )
+    file_match = re.search(
+        r'id="download-link"[^>]*href="([^"]+)"', download_page
+    )
+    if not file_match:
+        raise SourceUnavailable("APKMirror download page has no download link")
+    file_url = urllib.parse.urljoin(
+        "https://www.apkmirror.com", html.unescape(file_match.group(1))
+    )
+    counts = parse_bundle_counts(variant_page)
+    is_bundle = selected.splits_count is not None or (
+        counts[0] is not None and "Download APK Bundle" in variant_page
+    )
+    filename = variant_filename(ctx.app, ctx.version, selected, counts, is_bundle)
+    destination = ctx.in_dir / filename
+
+    title_match = re.search(r"<title[^>]*>(.*?)</title>", variant_page, re.S)
+    label = (
+        " ".join(html.unescape(title_match.group(1)).split())
+        if title_match
+        else "variant"
+    )
+    if ctx.dry_run:
+        ctx.dry_run_result = (
+            "APKMirror",
+            label,
+            file_url,
+            destination,
+        )
+        return destination, "APKMirror"
+
+    print(f"  Source: APKMirror — {label}")
+    size, digest, _headers = ctx.fetcher.download(
+        file_url,
+        destination,
+        headers={**APKMIRROR_HEADERS, "Referer": download_page_url},
+    )
+    ctx.downloaded.append((destination, size, digest, "APKMirror"))
+    return destination, "APKMirror"
+
+
+# ---------------------------------------------------------------------------
+# Uptodown
+
+
+class UptodownClient:
+    def __init__(self, fetcher: Fetcher) -> None:
+        self.fetcher = fetcher
+        self.token: str | None = None
+
+    def _auth(self) -> str:
+        identifier = secrets.token_hex(8)
+        timestamp = str(int(time.time()))
+        signature = hmac.new(
+            UPTODOWN_HMAC_KEY, timestamp.encode(), hashlib.sha256
+        ).hexdigest()
+        body = urllib.parse.urlencode(
+            {
+                "identifier": identifier,
+                "id_plataforma": "13",
+                "lang": "en",
+                "unixtime": timestamp,
+                "hmac": signature,
+            }
+        ).encode()
+        raw, _headers, _final = self.fetcher.request(
+            f"{UPTODOWN_API}/eapi/auth/token?identifier={identifier}",
+            data=body,
+            headers={
+                "User-Agent": UPTODOWN_API_UA,
+                "Identificador": "Uptodown_Android",
+                "Identificador-Version": "739",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+        )
+        try:
+            token = json.loads(raw.decode()).get("token")
+        except (ValueError, UnicodeDecodeError) as error:
+            raise FetchError(f"Uptodown auth response invalid: {error}") from error
+        if not isinstance(token, str) or token.count(".") != 2:
+            raise FetchError("Uptodown auth did not return a token")
+        self.token = token
+        return token
+
+    def resolve_download(self, app_id: str, file_id: str) -> tuple[str, str | None]:
+        for attempt in range(2):
+            token = self._auth() if attempt or not self.token else self.token
+            try:
+                raw, _headers, _final = self.fetcher.request(
+                    f"{UPTODOWN_API}/eapi/apps/{app_id}/file/{file_id}/downloadUrl",
+                    headers={
+                        "User-Agent": UPTODOWN_API_UA,
+                        "Identificador": "Uptodown_Android",
+                        "Identificador-Version": "739",
+                        "Authorization": f"Bearer {token}",
+                    },
+                )
+            except FetchError as error:
+                if error.status == 401 and attempt == 0:
+                    self.token = None
+                    continue
+                raise
+            try:
+                payload = json.loads(raw.decode())
+            except (ValueError, UnicodeDecodeError) as error:
+                raise FetchError(f"Uptodown download response invalid: {error}") from error
+            if payload.get("success") != 1:
+                raise SourceUnavailable(
+                    f"Uptodown downloadUrl failed: {payload.get('errorMsg', payload)}"
+                )
+            data = payload.get("data") or {}
+            url = data.get("downloadURL")
+            if not url:
+                raise SourceUnavailable("Uptodown returned no downloadURL")
+            return url, data.get("sha256")
+        raise FetchError("Uptodown auth failed")
+
+
+def fetch_uptodown_stock(ctx: "DownloadContext") -> tuple[Path, str]:
+    listing = LISTINGS.get(ctx.app.folder, Listing())
+    if not listing.uptodown:
+        raise SourceUnavailable("no Uptodown listing configured")
+    app_url = f"https://{listing.uptodown}.en.uptodown.com/android"
+    ctx.links.append(app_url)
+    download_page_url = app_url + "/download"
+    ctx.links.append(download_page_url)
+    page, _final = ctx.fetcher.text(app_url, headers=DEFAULT_HEADERS)
+    if ctx.app.package not in page:
+        raise SourceUnavailable("Uptodown page does not mention the package")
+    version_match = re.search(r'"softwareVersion"\s*:\s*"([^"]+)"', page)
+    if not version_match:
+        version_match = re.search(
+            r'<div class="version">\s*([^<]+?)\s*</div>', page
+        )
+    if not version_match:
+        raise SourceUnavailable("Uptodown page has no version")
+    page_version = html.unescape(version_match.group(1).strip())
+    if compare_versions(page_version, ctx.version) != 0:
+        raise SourceUnavailable(
+            f"Uptodown has {page_version}, not {ctx.version}"
+        )
+    app_id_match = re.search(
+        r'id="detail-app-name"[^>]*data-code="(\d+)"', page
+    ) or re.search(r'data-code="(\d+)"', page)
+    file_id_match = re.search(
+        r'id="detail-app-name"[^>]*data-file-id="(\d+)"', page
+    ) or re.search(r'data-file-id="(\d+)"', page)
+    if not app_id_match or not file_id_match:
+        raise SourceUnavailable("Uptodown page has no app/file id")
+    file_type_match = re.search(
+        r"File type\s*</th>\s*<td>\s*([^<]+)", page
+    ) or re.search(r"File type\s*</td>\s*<td>\s*([^<]+)", page)
+    ext = ""
+    if file_type_match:
+        file_type = file_type_match.group(1).strip().casefold()
+        ext = "xapk" if "xapk" in file_type else "apk"
+    if not ext:
+        button_match = re.search(
+            r'<button[^>]*id="detail-download-button"[^>]*class="([^"]*)"', page
+        )
+        if button_match:
+            ext = "xapk" if "xapk" in button_match.group(1).casefold() else "apk"
+    if not ext:
+        dl_page, _final = ctx.fetcher.text(
+            download_page_url, headers=DEFAULT_HEADERS
+        )
+        button_match = re.search(
+            r'<button[^>]*id="detail-download-button"[^>]*class="([^"]*)"',
+            dl_page,
+        )
+        button_class = button_match.group(1).casefold() if button_match else ""
+        ext = "xapk" if "xapk" in button_class else "apk"
+
+    if ctx.ud_client is None:
+        ctx.ud_client = UptodownClient(ctx.fetcher)
+    download_url, expected_sha = ctx.ud_client.resolve_download(
+        app_id_match.group(1), file_id_match.group(1)
+    )
+    filename = f"{listing.uptodown}-{ctx.version.replace('.', '-')}.{ext}"
+    destination = ctx.in_dir / filename
+    if ctx.dry_run:
+        ctx.dry_run_result = ("Uptodown", f"{page_version} ({ext.upper()})", download_url, destination)
+        return destination, "Uptodown"
+
+    print(f"  Source: Uptodown — {page_version} ({ext.upper()})")
+    size, digest, _headers = ctx.fetcher.download(
+        download_url,
+        destination,
+        headers={"User-Agent": UPTODOWN_API_UA},
+        expected_sha256=expected_sha,
+    )
+    ctx.downloaded.append((destination, size, digest, "Uptodown"))
+    return destination, "Uptodown"
+
+
+# ---------------------------------------------------------------------------
+# APKPure
+
+
+def fetch_apkpure_stock(ctx: "DownloadContext") -> tuple[Path, str]:
+    app_url = f"https://apkpure.com/x/{ctx.app.package}"
+    ctx.links.append(app_url)
+    page, final = ctx.fetcher.text(app_url, headers=DEFAULT_HEADERS)
+    if ctx.app.package not in page:
+        raise SourceUnavailable("APKPure page does not mention the package")
+    version_match = re.search(r'"versionName"\s*:\s*"([^"]+)"', page)
+    code_match = re.search(r'"versionCode"\s*:\s*(\d+)', page)
+    if not version_match:
+        raise SourceUnavailable("APKPure page has no version")
+    page_version = html.unescape(version_match.group(1).strip())
+    version_code = code_match.group(1) if code_match else None
+    if compare_versions(page_version, ctx.version) != 0:
+        raise SourceUnavailable(f"APKPure has {page_version}, not {ctx.version}")
+    download_page_url = final.rstrip("/") + "/download"
+    ctx.links.append(download_page_url)
+    download_page, _final = ctx.fetcher.text(download_page_url, headers=DEFAULT_HEADERS)
+
+    architecture_match = re.search(
+        r'class="label[^"]*">Architecture</(?:span|div)>\s*'
+        r'<(?:span|div) class="value[^"]*">([^<]+)<',
+        download_page,
+    )
+    architecture_text = (
+        html.unescape(architecture_match.group(1)).strip()
+        if architecture_match
+        else ""
+    )
+    available_arch = parse_arch_text(architecture_text) if architecture_text else set()
+    if ctx.profile is not None and "arm64-v8a" in ctx.profile.arch:
+        if available_arch and "arm64-v8a" not in available_arch:
+            raise SourceUnavailable(
+                f"APKPure only offers {architecture_text}, not arm64-v8a"
+            )
+        if (
+            set(ctx.profile.arch) == ALL_ARCHES
+            and available_arch
+            and available_arch != ALL_ARCHES
+        ):
+            ctx.messages.append(
+                f"APKPure variant is {architecture_text}, not universal"
+            )
+
+    link_match = re.search(
+        r'id="download_link"[^>]*href="([^"]+)"', download_page
+    ) or re.search(
+        r'class="btn download-start-btn"[^>]*href="([^"]+)"', download_page
+    )
+    if not link_match:
+        raise SourceUnavailable("APKPure download page has no download link")
+    export_url = html.unescape(link_match.group(1))
+    type_match = re.search(r"/b/(XAPK|APK)/", export_url)
+    export_type = type_match.group(1) if type_match else "APK"
+    if version_code:
+        export_url = (
+            f"https://d.apkpure.com/b/{export_type}/{ctx.app.package}"
+            f"?versionCode={version_code}"
+        )
+    slug = urllib.parse.urlsplit(final).path.strip("/").split("/")[0] or ctx.app.package
+    version_dashed = ctx.version.replace(".", "-")
+    filename = f"{slug}-{version_dashed}.{export_type.lower()}"
+    destination = ctx.in_dir / filename
+    if ctx.dry_run:
+        ctx.dry_run_result = (
+            "APKPure",
+            f"{page_version} ({export_type})",
+            export_url,
+            destination,
+        )
+        return destination, "APKPure"
+
+    print(f"  Source: APKPure — {page_version} ({export_type})")
+    size, digest, _headers = ctx.fetcher.download(
+        export_url, destination, headers={"User-Agent": DESKTOP_UA}
+    )
+    ctx.downloaded.append((destination, size, digest, "APKPure"))
+    return destination, "APKPure"
+
+
+# ---------------------------------------------------------------------------
+# GitHub releases (Projectivy)
+
+
+def fetch_github_stock(ctx: "DownloadContext") -> tuple[Path, str]:
+    repo = GITHUB_REPOS.get(ctx.app.folder)
+    if not repo:
+        raise SourceUnavailable("no GitHub repository configured")
+    releases_url = f"https://github.com/{repo}/releases"
+    ctx.links.append(releases_url)
+    api_url = f"https://api.github.com/repos/{repo}/releases/latest"
+    raw, _headers, _final = ctx.fetcher.request(
+        api_url,
+        headers={
+            "User-Agent": DESKTOP_UA,
+            "Accept": "application/vnd.github+json",
+        },
+    )
+    try:
+        release = json.loads(raw.decode())
+    except (ValueError, UnicodeDecodeError) as error:
+        raise SourceUnavailable(f"GitHub release JSON invalid: {error}") from error
+    tag = str(release.get("tag_name") or "").lstrip("v")
+    if compare_versions(tag, ctx.version) != 0:
+        raise SourceUnavailable(f"GitHub latest release is {tag}, not {ctx.version}")
+    assets = [
+        asset
+        for asset in release.get("assets", [])
+        if str(asset.get("name", "")).lower().endswith(".apk")
+        and asset.get("browser_download_url")
+    ]
+    if not assets:
+        raise SourceUnavailable("GitHub release has no APK asset")
+    assets.sort(
+        key=lambda asset: (
+            0 if "xda-release" in str(asset.get("name", "")).lower() else 1,
+            str(asset.get("name", "")),
+        )
+    )
+    asset = assets[0]
+    asset_url = str(asset["browser_download_url"])
+    ctx.links.append(str(release.get("html_url") or releases_url))
+    ctx.links.append(asset_url)
+    filename = str(asset["name"])
+    destination = ctx.in_dir / filename
+    if ctx.dry_run:
+        ctx.dry_run_result = (
+            "GitHub",
+            f"{tag} ({filename})",
+            asset_url,
+            destination,
+        )
+        return destination, "GitHub"
+
+    print(f"  Source: GitHub — {tag} ({filename})")
+    size, digest, _headers = ctx.fetcher.download(
+        asset_url, destination, headers={"User-Agent": DESKTOP_UA}
+    )
+    ctx.downloaded.append((destination, size, digest, "GitHub"))
+    return destination, "GitHub"
+
+
+# ---------------------------------------------------------------------------
+# Orchestration / output
+
+
+@dataclass
+class DownloadContext:
+    app: App
+    tmp_dir: str
+    version: str
+    in_dir: Path
+    profile: VariantProfile | None
+    previous_version: str | None
+    fetcher: Fetcher = field(default_factory=Fetcher)
+    ud_client: UptodownClient | None = None
+    links: list[str] = field(default_factory=list)
+    messages: list[str] = field(default_factory=list)
+    downloaded: list[tuple[Path, int, str, str]] = field(default_factory=list)
+    dry_run: bool = False
+    dry_run_result: tuple[str, str, str, Path] | None = None
+
+
+def normalise_name(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", value.casefold())
+
+
+def resolve_app(query: str, apps: list[App]) -> tuple[App, str]:
+    query_norm = normalise_name(query)
+    exact: list[tuple[App, str]] = []
+    for app in apps:
+        tmp_dir = TMP_DIRS.get(app.folder, app.folder)
+        names = [app.folder, app.name, app.package, tmp_dir]
+        if any(normalise_name(name) == query_norm for name in names):
+            exact.append((app, tmp_dir))
+    if len(exact) == 1:
+        return exact[0]
+    if len(exact) > 1:
+        names = ", ".join(sorted(app.name for app, _ in exact))
+        raise ValueError(f"ambiguous app {query!r}: matches {names}")
+    fuzzy = [
+        (app, TMP_DIRS.get(app.folder, app.folder))
+        for app in apps
+        if query_norm in normalise_name(app.folder)
+        or query_norm in normalise_name(app.name)
+        or query_norm in normalise_name(app.package)
+        or query_norm in normalise_name(TMP_DIRS.get(app.folder, app.folder))
+    ]
+    if len(fuzzy) == 1:
+        return fuzzy[0]
+    known = ", ".join(f"{app.name} ({TMP_DIRS.get(app.folder, app.folder)})" for app in apps)
+    if fuzzy:
+        names = ", ".join(sorted(app.name for app, _ in fuzzy))
+        raise ValueError(f"ambiguous app {query!r}: matches {names}")
+    raise ValueError(f"unknown app {query!r}; known apps: {known}")
+
+
+def fetch_latest_version(app: App, fetcher: Fetcher) -> str:
+    listing = LISTINGS.get(app.folder, Listing())
+    versions: list[str] = []
+    errors: list[str] = []
+    if listing.apkmirror:
+        try:
+            feed, _final = fetcher.text(
+                f"https://www.apkmirror.com/apk/{listing.apkmirror}/feed/",
+                headers=APKMIRROR_HEADERS,
+            )
+            versions.extend(release.version for release in parse_apkmirror_feed(feed))
+        except Exception as error:
+            errors.append(f"APKMirror: {error}")
+    try:
+        page, _final = fetcher.text(
+            f"https://apkpure.com/x/{app.package}", headers=DEFAULT_HEADERS
+        )
+        match = re.search(r'"versionName"\s*:\s*"([^"]+)"', page)
+        if match:
+            versions.append(html.unescape(match.group(1).strip()))
+    except Exception as error:
+        errors.append(f"APKPure: {error}")
+    if listing.uptodown:
+        try:
+            page, _final = fetcher.text(
+                f"https://{listing.uptodown}.en.uptodown.com/android",
+                headers=DEFAULT_HEADERS,
+            )
+            match = re.search(r'"softwareVersion"\s*:\s*"([^"]+)"', page)
+            if match:
+                versions.append(html.unescape(match.group(1).strip()))
+        except Exception as error:
+            errors.append(f"Uptodown: {error}")
+    if app.folder in GITHUB_REPOS:
+        try:
+            raw, _headers, _final = fetcher.request(
+                f"https://api.github.com/repos/{GITHUB_REPOS[app.folder]}/releases/latest",
+                headers={
+                    "User-Agent": DESKTOP_UA,
+                    "Accept": "application/vnd.github+json",
+                },
+            )
+            tag = str(json.loads(raw.decode()).get("tag_name") or "").lstrip("v")
+            if tag:
+                versions.append(tag)
+        except Exception as error:
+            errors.append(f"GitHub: {error}")
+    if not versions:
+        raise FetchError("could not determine latest version: " + "; ".join(errors))
+    newest = versions[0]
+    for version in versions[1:]:
+        if compare_versions(version, newest) > 0:
+            newest = version
+    return newest
+
+
+def make_workdir(tmp_dir: str, version: str) -> Path:
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", tmp_dir):
+        raise ValueError(f"invalid app folder: {tmp_dir}")
+    if not re.fullmatch(r"[A-Za-z0-9._+-]+", version):
+        raise ValueError(f"invalid version: {version}")
+    base = TMP_ROOT / tmp_dir / version
+    for name in ("in", "out", "decompiled", "harness", "screenshots"):
+        (base / name).mkdir(parents=True, exist_ok=True)
+    return base / "in"
+
+
+def manual_links_for(app: App, ctx_links: list[str]) -> list[str]:
+    listing = LISTINGS.get(app.folder, Listing())
+    links: list[str] = []
+    for link in ctx_links:
+        if link not in links:
+            links.append(link)
+    if listing.apkmirror:
+        links.append(f"https://www.apkmirror.com/apk/{listing.apkmirror}/")
+    links.append(f"https://apkpure.com/x/{app.package}")
+    if listing.uptodown:
+        links.append(f"https://{listing.uptodown}.en.uptodown.com/android/download")
+    if app.folder in GITHUB_REPOS:
+        links.append(f"https://github.com/{GITHUB_REPOS[app.folder]}/releases")
+    deduped: list[str] = []
+    for link in links:
+        if link not in deduped:
+            deduped.append(link)
+    return deduped
+
+
+def print_manual_help(
+    app: App,
+    version: str,
+    in_dir: Path,
+    profile: VariantProfile | None,
+    previous_version: str | None,
+    links: list[str],
+    errors: list[str] | None = None,
+) -> None:
+    if errors:
+        print("Automatic download failed:")
+        for error in errors:
+            print(f"  {error}")
+        print()
+    print(f"Manual download needed for {app.name} {version}.")
+    print(f"Target folder: {in_dir}")
+    if profile is not None:
+        print(
+            f"Expected variant (from {previous_version}/in/{profile.name}): "
+            f"{profile.describe()}"
+        )
+    else:
+        print(f"Expected variant: {default_profile_text()}")
+    print("Download links:")
+    for link in links:
+        print(f"  {link}")
+    print()
+    print("Open a link, choose the matching variant, and save the file into the target folder.")
+    print("Then run:")
+    print(f"  python3 tools/verify_fingerprints.py '{in_dir}/<downloaded-file>'")
+
+
+def verify_downloaded(ctx: DownloadContext, path: Path) -> None:
+    if not path.is_file() or path.stat().st_size == 0:
+        path.unlink(missing_ok=True)
+        raise FetchError(f"downloaded file is missing or empty: {path}")
+    try:
+        profile = classify_artifact(path)
+    except zipfile.BadZipFile as error:
+        path.unlink(missing_ok=True)
+        raise FetchError(f"downloaded file is not a valid archive: {error}") from error
+    if ctx.profile is not None and "arm64-v8a" in ctx.profile.arch:
+        if "arm64-v8a" not in profile.arch and set(profile.arch) != ALL_ARCHES:
+            path.unlink(missing_ok=True)
+            raise FetchError(
+                f"variant mismatch: previous needs arm64-v8a, got {profile.describe()}"
+            )
+    if ctx.profile is not None and ctx.profile.arch and profile.arch:
+        if profile.arch != ctx.profile.arch and not (
+            "arm64-v8a" in profile.arch and "arm64-v8a" in ctx.profile.arch
+        ):
+            ctx.messages.append(
+                f"ABI differs from previous: wanted {list(ctx.profile.arch)}, got {list(profile.arch)}"
+            )
+    ctx.messages.append(f"Downloaded artifact: {profile.describe()}")
+
+
+def source_order(app: App) -> list[str]:
+    if app.folder in GITHUB_REPOS:
+        return ["apkmirror", "github", "uptodown", "apkpure"]
+    return ["apkmirror", "uptodown", "apkpure"]
+
+
+def guard_requested_version(
+    app: App,
+    version: str,
+    allow_older: bool,
+    fetcher: Fetcher,
+    latest_hint: str | None,
+) -> tuple[bool, list[str]]:
+    notes: list[str] = []
+    latest = latest_hint
+    origin = "resolved from sources" if latest_hint else None
+    if latest is None:
+        cached_latest, age = cached_latest_version(app)
+        if cached_latest is not None:
+            latest = cached_latest
+            origin = f"cached check, {format_age(age or 0)} old"
+        else:
+            try:
+                latest = fetch_latest_version(app, fetcher)
+                origin = "live check"
+            except Exception as error:
+                notes.append(f"could not verify the latest version: {error}")
+                return True, notes
+    comparison = compare_versions(version, latest)
+    if comparison < 0:
+        message = (
+            f"requested {version} is older than the latest version {latest} ({origin})"
+        )
+        if not allow_older:
+            print(f"error: {message}", file=sys.stderr)
+            print(
+                "No download was attempted. Pick the latest version, or pass "
+                "--allow-older to override.",
+                file=sys.stderr,
+            )
+            return False, notes
+        notes.append(message + " (proceeding because --allow-older was passed)")
+    elif comparison > 0:
+        notes.append(
+            f"requested {version} is newer than the latest version reported by the "
+            f"sources ({latest}, {origin})"
+        )
+    return True, notes
+
+
+def run_download(
+    app: App,
+    tmp_dir: str,
+    version: str,
+    source_override: str | None,
+    links_only: bool,
+    dry_run: bool,
+    allow_older: bool,
+    latest_hint: str | None,
+) -> int:
+    fetcher = Fetcher()
+    fresh, fresh_notes = guard_requested_version(
+        app, version, allow_older, fetcher, latest_hint
+    )
+    if not fresh:
+        return 1
+    if dry_run:
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", tmp_dir):
+            raise ValueError(f"invalid app folder: {tmp_dir}")
+        if not re.fullmatch(r"[A-Za-z0-9._+-]+", version):
+            raise ValueError(f"invalid version: {version}")
+        in_dir = TMP_ROOT / tmp_dir / version / "in"
+    else:
+        in_dir = make_workdir(tmp_dir, version)
+    print(f"{app.name} {version}")
+    print(f"Workdir: {in_dir.parent}")
+
+    existing = stock_files(in_dir)
+    if existing and not links_only and not dry_run:
+        print("Already present:")
+        for path in existing:
+            print(f"  {path}")
+        print("Remove the existing file first if you want to download it again.")
+        return 0
+
+    previous_version, profiles = previous_profiles(tmp_dir, version)
+    profile = profiles[0] if profiles else None
+    if profile is not None:
+        print(f"Previous artifact: {previous_version}/in/{profile.name}")
+        print(f"Variant to match: {profile.describe()}")
+    else:
+        print(f"Variant to match: {default_profile_text()}")
+
+    ctx = DownloadContext(
+        app=app,
+        tmp_dir=tmp_dir,
+        version=version,
+        in_dir=in_dir,
+        profile=profile,
+        previous_version=previous_version,
+        fetcher=fetcher,
+        messages=list(fresh_notes),
+        dry_run=dry_run,
+    )
+
+    if links_only:
+        print()
+        print_manual_help(
+            app,
+            version,
+            in_dir,
+            profile,
+            previous_version,
+            manual_links_for(app, []),
+        )
+        return 0
+
+    if source_override:
+        order = [source_override.casefold()]
+    else:
+        order = source_order(app)
+
+    errors: list[str] = []
+    primary_ok = False
+    primary_source = None
+    for source in order:
+        try:
+            if source == "apkmirror":
+                path, label = fetch_apkmirror_stock(ctx)
+            elif source == "uptodown":
+                path, label = fetch_uptodown_stock(ctx)
+            elif source == "apkpure":
+                path, label = fetch_apkpure_stock(ctx)
+            elif source == "github":
+                path, label = fetch_github_stock(ctx)
+            else:
+                raise SourceUnavailable(f"unknown source {source!r}")
+            if dry_run:
+                primary_ok = True
+                primary_source = source
+                break
+            verify_downloaded(ctx, path)
+            primary_ok = True
+            primary_source = source
+            break
+        except (SourceUnavailable, FetchError) as error:
+            errors.append(f"{source}: {error}")
+            continue
+        except Exception as error:
+            errors.append(f"{source}: {error}")
+            continue
+
+    if not primary_ok:
+        print()
+        print_manual_help(
+            app,
+            version,
+            in_dir,
+            profile,
+            previous_version,
+            manual_links_for(app, ctx.links),
+            errors,
+        )
+        return 1
+
+    if dry_run and ctx.dry_run_result:
+        source, label, url, destination = ctx.dry_run_result
+        print(f"  Source: {source} — {label}")
+        print(f"  Dry run: would save to {destination}")
+        print(f"  URL: {url}")
+        for message in ctx.messages:
+            print(f"  Note: {message}")
+        return 0
+
+    # Projectivy ships both an APKMirror APKM and a GitHub universal APK; fetch the
+    # other container as a best-effort extra when the primary source succeeded.
+    if (
+        app.folder == "projectivy"
+        and source_override is None
+        and order
+        and order[0] != "github"
+    ):
+        try:
+            path, label = fetch_github_stock(ctx)
+            verify_downloaded(ctx, path)
+        except Exception as error:
+            print(f"  GitHub universal APK not downloaded: {error}")
+            print(
+                "  Manual GitHub link: "
+                f"https://github.com/{GITHUB_REPOS['projectivy']}/releases"
+            )
+
+    for destination, size, digest, source in ctx.downloaded:
+        print(f"  Saved: {destination} ({size:,} bytes, sha256 {digest})")
+    for message in ctx.messages:
+        print(f"  Note: {message}")
+    print()
+    if ctx.downloaded:
+        first = ctx.downloaded[0][0]
+        print("Next:")
+        print(f"  python3 tools/verify_fingerprints.py '{first}'")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        description="Download the stock APK/APKM/XAPK for an app into .tmp/<app>/<version>/in/."
+    )
+    parser.add_argument(
+        "app",
+        help="app folder, .tmp folder, display name or package (e.g. trakt, chess_com, com.chess)",
+    )
+    parser.add_argument(
+        "version",
+        nargs="?",
+        help="target version (default: newest version reported by the listing sources)",
+    )
+    parser.add_argument(
+        "--source",
+        choices=["apkmirror", "uptodown", "apkpure", "github"],
+        help="force one source instead of trying the normal order",
+    )
+    parser.add_argument(
+        "--links",
+        action="store_true",
+        help="skip downloading and print the manual download links and target folder",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="resolve the source and variant but do not download the file",
+    )
+    parser.add_argument(
+        "--allow-older",
+        action="store_true",
+        help="download even when the requested version is older than the latest known one",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        apps = discover_apps()
+        app, tmp_dir = resolve_app(args.app, apps)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+    fetcher = Fetcher()
+    version = args.version
+    latest_hint = None
+    if not version:
+        try:
+            version = fetch_latest_version(app, fetcher)
+        except Exception as error:
+            print(f"error: could not resolve latest version for {app.name}: {error}", file=sys.stderr)
+            return 1
+        latest_hint = version
+        print(f"Latest version: {version}")
+
+    try:
+        return run_download(
+            app,
+            tmp_dir,
+            version,
+            args.source,
+            args.links,
+            args.dry_run,
+            args.allow_older,
+            latest_hint,
+        )
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("interrupted", file=sys.stderr)
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
