@@ -153,24 +153,46 @@ jobs:
           git config user.name "semantic-release-bot"
           git config user.email "semantic-release-bot@martynus.net"
           git switch -c "repair-${version}" "origin/${BRANCH}"
-          if ! jq -e --arg version "$version" '.version == $version' patches-bundle.json > /dev/null 2>&1; then
-            # The branch does not carry this release yet: rebuild the file from the release,
-            # in the shape @MorpheApp/changelog writes.
+          current_version="$(jq -r '.version // empty' patches-bundle.json 2>/dev/null || true)"
+          skip_metadata=false
+          if [ "$current_version" = "$version" ]; then
+            echo "patches-bundle.json already records ${version}"
+          else
             gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" > release.json
-            jq --arg version "$version" '{
-              created_at: (.created_at | sub("Z$"; "")),
-              description: (.body // ""),
-              download_url: ([.assets[] | select(.name | endswith(".mpp")) | .browser_download_url] | first),
-              signature_download_url: "",
-              version: $version
-            }' release.json > patches-bundle.json
+            requested_created="$(jq -r '.created_at // empty | sub("Z$"; "")' release.json)"
+            current_created="$(jq -r '.created_at // empty' patches-bundle.json 2>/dev/null || true)"
+            if [ -n "$current_version" ] && [ -n "$current_created" ] \
+              && [[ "$current_created" > "$requested_created" ]]; then
+              echo "patches-bundle.json records newer release ${current_version}; keeping it"
+              skip_metadata=true
+            else
+              # The branch does not carry this release yet: rebuild the file from the release,
+              # in the shape @MorpheApp/changelog writes.
+              jq --arg version "$version" '{
+                created_at: (.created_at | sub("Z$"; "")),
+                description: (.body // ""),
+                download_url: ([.assets[] | select(.name | endswith(".mpp")) | .browser_download_url] | first),
+                signature_download_url: "",
+                version: $version
+              }' release.json > patches-bundle.json
+            fi
             rm release.json
           fi
-          bash "$RUNNER_TEMP/scripts/publish_bundle_json.sh" "$BRANCH" "$version"
+          if [ "$skip_metadata" = false ]; then
+            bash "$RUNNER_TEMP/scripts/publish_bundle_json.sh" "$BRANCH" "$version"
+          fi
           git fetch --quiet origin "${BRANCH}"
           published="$(git show "FETCH_HEAD:patches-bundle.json" | jq -r '.version // "none"')"
-          if [ "$published" != "$version" ]; then
-            echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${version}'"
-            exit 1
+          if [ "$skip_metadata" = true ]; then
+            if [ "$published" != "$current_version" ]; then
+              echo "::error::patches-bundle.json on ${BRANCH} changed from '${current_version}' to '${published}' while preserving newer metadata"
+              exit 1
+            fi
+            echo "kept newer patches-bundle.json ${published} (repairing ${TAG} attestation only)"
+          else
+            if [ "$published" != "$version" ]; then
+              echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${version}'"
+              exit 1
+            fi
+            echo "patches-bundle.json on ${BRANCH} is ${version}"
           fi
-          echo "patches-bundle.json on ${BRANCH} is ${version}"
