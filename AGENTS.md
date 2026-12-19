@@ -682,7 +682,7 @@ force-stop the app so the next test starts cold.
 
   ```bash
   gh event listen --resource <pr-url> \
-    --event com.github.pull_request.review.submitted.v1,com.github.pull_request.check_suite.status.changed.v1 \
+    --event com.github.pull_request.review.submitted.v1,com.github.pull_request.check_suite.status.changed.v1,com.github.pull_request.state.changed.v1 \
     --timeout 30m
   ```
 
