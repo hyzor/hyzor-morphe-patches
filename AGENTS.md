@@ -689,8 +689,8 @@ force-stop the app so the next test starts cold.
   This needs a GitHub CLI that supports `gh event listen` (2.108.0 works; run
   `brew upgrade gh` if it reports `unknown command "event"`). After each listener connects —
   and after every event, re-running the listener if another app's suite completes first — run
-  `gh pr view <pr-url> --json headRefOid,reviews,statusCheckRollup` in another terminal. Stop
-  waiting once the current head commit has a CodeRabbit review (`coderabbitai[bot]`) or its
+  `gh pr view <pr-url> --json headRefOid,reviews,state,statusCheckRollup` in another terminal.
+  Stop waiting once the current head commit has a CodeRabbit review (`coderabbitai[bot]`) or its
   `CodeRabbit` check has conclusion `SUCCESS` (CodeRabbit can green a commit without
   submitting a new review when there are no findings), or the PR is merged/closed. Re-run the
   listener if another event arrives first without satisfying that condition.
