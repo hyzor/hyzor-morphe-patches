@@ -168,7 +168,7 @@ permissions. APK only.
 
 ### SnoreLab
 
-2.34.0 restructured the premium decision, so the patch now stores the `remotePremiumActive`
+The premium decision was restructured, so the patch now stores the `remotePremiumActive`
 flag, fakes the expiry date and forces the merged `SnoreLabPremiumStatus` object — every
 premium surface reports Premium while the backend still sees the real account. *Disable
 tracking* stops AppsFlyer, Google Analytics for Firebase, Crashlytics, Performance/Sessions and
@@ -300,7 +300,7 @@ attribution:
 - **FolderSync:** port of
   [arandomhooman/hoomans-morphe-patches](https://github.com/arandomhooman/hoomans-morphe-patches)
   (GPLv3).
-- **Projectivy Launcher:** port of the 4.71 "Unlock Premium" patch in
+- **Projectivy Launcher:** port of the "Unlock Premium" patch in
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
   (GPLv3); the "Disable tracking" patch is ported from
   [hxreborn/revanced-patches](https://gitlab.com/hxreborn/revanced-patches) (GPL-3.0-only)
