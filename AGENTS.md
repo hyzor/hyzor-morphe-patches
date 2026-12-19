@@ -682,7 +682,9 @@ force-stop the app so the next test starts cold.
   and wait for `coderabbitai`/`coderabbitai[bot]`'s review before addressing findings or
   merging. This needs a GitHub CLI that supports `gh event listen` (2.108.0 works; run
   `brew upgrade gh` if it reports `unknown command "event"`). Re-run the listener if another
-  review event arrives first.
+  review event arrives first. After each listener connects, run
+  `gh pr view <pr-url> --json reviews` in another terminal; if the required CodeRabbit review
+  already exists, stop waiting.
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
 [docs/archive/release-incidents.md](docs/archive/release-incidents.md); the current recovery
