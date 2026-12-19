@@ -42,7 +42,8 @@ the release step, and a `Verify patches-bundle.json` step fails the run if the f
 missing. An already-published release with a missing attestation or bundle JSON is completed
 with the `Release` workflow's repair lane
 (`gh workflow run release.yml --ref <branch> -f branch=<branch> -f attest_tag=v<version>`,
-where `<branch>` is `dev` for a pre-release and `main` for a stable release).
+where `<branch>` is `dev` for a pre-release and `main` for a stable release); it preserves
+`patches-bundle.json` when the branch already carries a newer release.
 
 ## 2026-12-06 and 2026-12-12: failure before publication
 

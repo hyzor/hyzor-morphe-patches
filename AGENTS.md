@@ -293,7 +293,7 @@ BUNDLE="$(ls -t patches/build/libs/patches-*.mpp | head -1)"   # newest by mtime
 
 morphe patch \
   --patches "$BUNDLE" \
-  --exclusive -e "Enable Pro" \
+  --exclusive -e "<patch name from docs/apps/<app>.md>" \
   --validate \
   --keystore "$MORPHE_KEYSTORE" \
   --keystore-entry-alias "$MORPHE_KEYSTORE_ALIAS" \
@@ -680,7 +680,9 @@ force-stop the app so the next test starts cold.
 - **Add a listener for each PR that waits for CodeRabbit's review.** After opening a PR, run
   `gh event listen --resource <pr-url> --event com.github.pull_request.review.submitted.v1 --timeout 30m`
   and wait for `coderabbitai`/`coderabbitai[bot]`'s review before addressing findings or
-  merging. Re-run it if another review event arrives first.
+  merging. This needs a GitHub CLI that supports `gh event listen` (2.108.0 works; run
+  `brew upgrade gh` if it reports `unknown command "event"`). Re-run the listener if another
+  review event arrives first.
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
 [docs/archive/release-incidents.md](docs/archive/release-incidents.md); the current recovery
@@ -695,7 +697,8 @@ paths follow. `<branch>` below is `dev` for a pre-release and `main` for a stabl
   ```
 
   It downloads the tag's asset, attests it only if that digest has none, and writes
-  `patches-bundle.json` only if the branch lacks that version. Verify with the asset digest:
+  `patches-bundle.json` only if the branch lacks that version or carries an older one; metadata
+  for a newer release already on the branch is preserved. Verify with the asset digest:
 
   ```bash
   digest="$(gh api repos/<owner>/<repo>/releases/tags/v<version> \
