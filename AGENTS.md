@@ -677,14 +677,23 @@ force-stop the app so the next test starts cold.
   `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -F make_latest=true`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
-- **Add a listener for each PR that waits for CodeRabbit's review.** After opening a PR, run
-  `gh event listen --resource <pr-url> --event com.github.pull_request.review.submitted.v1 --timeout 30m`
-  and wait for `coderabbitai`/`coderabbitai[bot]`'s review before addressing findings or
-  merging. This needs a GitHub CLI that supports `gh event listen` (2.108.0 works; run
-  `brew upgrade gh` if it reports `unknown command "event"`). Re-run the listener if another
-  review event arrives first. After each listener connects, run
-  `gh pr view <pr-url> --json reviews` in another terminal; if the required CodeRabbit review
-  already exists, stop waiting.
+- **Add a listener for each PR that waits for CodeRabbit's review or green check.**
+  After opening a PR, run:
+
+  ```bash
+  gh event listen --resource <pr-url> \
+    --event com.github.pull_request.review.submitted.v1,com.github.pull_request.check_suite.status.changed.v1 \
+    --timeout 30m
+  ```
+
+  This needs a GitHub CLI that supports `gh event listen` (2.108.0 works; run
+  `brew upgrade gh` if it reports `unknown command "event"`). After each listener connects —
+  and after every event, re-running the listener if another app's suite completes first — run
+  `gh pr view <pr-url> --json headRefOid,reviews,statusCheckRollup` in another terminal. Stop
+  waiting once the current head commit has a CodeRabbit review (`coderabbitai[bot]`) or its
+  `CodeRabbit` check has conclusion `SUCCESS` (CodeRabbit can green a commit without
+  submitting a new review when there are no findings), or the PR is merged/closed. Re-run the
+  listener if another event arrives first without satisfying that condition.
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
 [docs/archive/release-incidents.md](docs/archive/release-incidents.md); the current recovery
