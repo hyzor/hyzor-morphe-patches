@@ -677,16 +677,21 @@ force-stop the app so the next test starts cold.
   `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -F make_latest=true`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
+- **Add a listener for each PR that waits for CodeRabbit's review.** After opening a PR, run
+  `gh event listen --resource <pr-url> --event com.github.pull_request.review.submitted.v1 --timeout 30m`
+  and wait for `coderabbitai`/`coderabbitai[bot]`'s review before addressing findings or
+  merging. Re-run it if another review event arrives first.
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
 [docs/archive/release-incidents.md](docs/archive/release-incidents.md); the current recovery
-paths follow.
+paths follow. `<branch>` below is `dev` for a pre-release and `main` for a stable release.
 
 - **Published without an attestation or `patches-bundle.json`:** run the `Release` workflow's
-  repair lane, which skips semantic-release and only finishes that tag:
+  repair lane on the failed release's branch, which skips semantic-release and only finishes
+  that tag:
 
   ```bash
-  gh workflow run release.yml --ref dev -f attest_tag=v<version>
+  gh workflow run release.yml --ref <branch> -f branch=<branch> -f attest_tag=v<version>
   ```
 
   It downloads the tag's asset, attests it only if that digest has none, and writes
@@ -698,17 +703,18 @@ paths follow.
   gh api "repos/<owner>/<repo>/attestations/${digest}" --jq '.attestations | length'
   ```
 
-- **Tag pushed, nothing published (rejected notes push):** drop the unpublished tag and re-run;
-  the next run recomputes the same version from the same commits:
+- **Tag pushed, nothing published (rejected notes push):** drop the unpublished tag and re-run
+  on the failed release's branch; the next run recomputes the same version from the same
+  commits:
 
   ```bash
   gh release view v<version>                 # 404
   git push origin :refs/tags/v<version> && git tag -d v<version>
-  gh workflow run release.yml --ref dev
+  gh workflow run release.yml --ref <branch>
   ```
 
   Then confirm the release, `.mpp` asset, attestation and `Publish v<version> in
-  patches-bundle.json` commit exist. Two `chore: Release v<version>` commits on `dev` are
+  patches-bundle.json` commit exist. Two `chore: Release v<version>` commits on `<branch>` are
   normal after a re-run; leave them, don't force-push to tidy history.
 
 - **Failed before publishing (Gradle/plugin resolution):** nothing was published; re-run the

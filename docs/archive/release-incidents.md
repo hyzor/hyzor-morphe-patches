@@ -7,7 +7,7 @@ and the reasoning is easier to re-read than to rediscover.
 
 ## Pre-2.3.0 GitHub Packages plugin
 
-Before the 2026-12-09 plugin upgrade, `settings.gradle.kts` used `app.morphe.patches` 2.1.2 from
+Before the 2026-12-12 plugin upgrade, `settings.gradle.kts` used `app.morphe.patches` 2.1.2 from
 MorpheApp's GitHub Packages registry. Even public packages there needed authentication: a
 `read:packages` PAT (`gpr.user` / `gpr.key`), not just a `gh auth token`. The registry also
 refused or timed out intermittently, producing fast "plugin not found" release failures.
@@ -40,7 +40,9 @@ The pipeline was hardened against it: `publish_bundle_json.sh` and `git_push_ret
 the metadata push, a push whose ref landed counts as success, the metadata commit cannot fail
 the release step, and a `Verify patches-bundle.json` step fails the run if the file is really
 missing. An already-published release with a missing attestation or bundle JSON is completed
-with the `Release` workflow's repair lane (`-f attest_tag=v<version>`).
+with the `Release` workflow's repair lane
+(`gh workflow run release.yml --ref <branch> -f branch=<branch> -f attest_tag=v<version>`,
+where `<branch>` is `dev` for a pre-release and `main` for a stable release).
 
 ## 2026-12-06 and 2026-12-12: failure before publication
 
