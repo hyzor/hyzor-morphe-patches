@@ -786,8 +786,10 @@ force-stop the app so the next test starts cold.
   `gh pr checks <n>` and the reviews. Repeat until every check has finished and the round is handled —
   the latest review on the current head read, or a completed clean pass (defined under Reading reviews).
   Needs a `gh` with `event listen` (2.106+; if it
-  reports `unknown command "event"`, upgrade). Without it, poll
-  `gh pr view <n> --json reviews,state` and `gh pr checks <n>` every few minutes.
+  reports `unknown command "event"`, upgrade). Without it, poll `gh pr view <n> --json reviews,state`,
+  `gh pr checks <n>`, and issue comments (`gh api --paginate repos/<owner>/<repo>/issues/<n>/comments`)
+  every few minutes — the comment poll catches a "Reviews paused" notice (below) that the other two
+  cannot, so polling never waits indefinitely for a review that will not arrive.
 - **Reading reviews.** Inspect the **latest CodeRabbit review for the current head commit**, not just the
   check conclusion — the `CodeRabbit` check can conclude `SUCCESS` while the review is still `COMMENTED`:
   green is not clean, and a clean pass submits no review, only completes its check. A clean pass is
@@ -817,7 +819,8 @@ force-stop the app so the next test starts cold.
   forever and CodeRabbit leaves a comment "Review comment publication is unconfirmed" with the review.
   Once `CodeRabbit` is the last pending check, restart the listener with `--timeout 15m`; when that
   times out (exit status 8) with it still pending, look for that comment (the same `gh api` command with
-  "publication is unconfirmed"), read it, and comment `@coderabbitai review`; then confirm the new
+  "publication is unconfirmed"). Without a listener, poll the pending check for 15 minutes instead, then
+  look for that comment the same way. Then read it, and comment `@coderabbitai review`; then confirm the new
   review supersedes the stuck run on the current head before treating the round as handled.
 <!-- END SHARED: pr-listener -->
 
