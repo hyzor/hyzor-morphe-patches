@@ -756,6 +756,13 @@ force-stop the app so the next test starts cold.
   `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -F make_latest=true`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
+<!-- BEGIN SHARED: local-review source=DevNotes/_shared/agent-workflow/local-review.md base=dev -->
+- **Local CodeRabbit review before the first push.** Before the first push of a PR branch, run
+  `coderabbit review --base dev --deep --agent -c AGENTS.md` in the background (it takes a
+  few minutes; `git add` new files first because it skips untracked ones), then fix or answer its
+  findings. Fix pushes skip this local review. If the CLI is unavailable, say so in the PR;
+  `coderabbit usage` shows the remaining allowance.
+<!-- END SHARED: local-review -->
 <!-- BEGIN SHARED: review-policy source=DevNotes/_shared/agent-workflow/review-policy.md -->
 - **Review policy: one push per review round.** Every push costs a CI run and a review round, so batch the
   round's fixes, docs and measurements into one commit:
