@@ -13,8 +13,8 @@ on:
   push:
 
 jobs:
-  # Docs-only pushes (only *.md or docs/**) do not run the release job at all; they
-  # still need the backmerge on main. This job makes that decision without invoking
+  # Docs-only pushes (only *.md or docs/**) do not run the release or verify jobs at all;
+  # they still need the backmerge on main. This job makes that decision without invoking
   # Gradle, so a docs push can never fail on Maven Central rate limits.
   changes:
     name: Detect changes
@@ -76,8 +76,9 @@ jobs:
   release:
     name: Release
     needs: changes
-    # Docs-only pushes never pay for Gradle; this job does not start at all.
-    if: ${{ !inputs.attest_tag && needs.changes.outputs.docs_only != 'true' }}
+    # Only main/dev pushes with release-triggering commits run semantic-release; docs and
+    # non-release commits never start this job (see the verify job below).
+    if: ${{ !inputs.attest_tag && needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true' && needs.changes.outputs.docs_only != 'true' }}
     permissions:
       contents: write
       packages: write
@@ -98,28 +99,23 @@ jobs:
           cache: 'gradle'
 
       - name: Setup Node.js
-        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
           cache: 'npm'
 
       - name: Install dependencies
-        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true'
         run: npm install
 
       # Semantic release runs its own Gradle build command.
-      # Only dev and main with release-triggering commits run semantic-release; other
-      # branches and non-release commits only verify compilation below.
       - name: Release
-        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true'
         uses: cycjimmy/semantic-release-action@v8
         id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Attest
-        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true' && steps.release.outputs.new_release_published == 'true'
+        if: steps.release.outputs.new_release_published == 'true'
         uses: actions/attest-build-provenance@v4
         with:
           subject-name: 'Hyzor Patches ${{ steps.release.outputs.new_release_git_tag }}'
@@ -130,7 +126,7 @@ jobs:
       # already public and skip the attestation above. It is allowed to fail there; this step
       # is what makes a missing patches-bundle.json red, and it names the repair.
       - name: Verify patches-bundle.json
-        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true' && steps.release.outputs.new_release_published == 'true'
+        if: steps.release.outputs.new_release_published == 'true'
         env:
           VERSION: ${{ steps.release.outputs.new_release_version }}
           BRANCH: ${{ github.ref_name }}
@@ -144,11 +140,35 @@ jobs:
           echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${VERSION}'; run the Repair release workflow for v${VERSION}"
           exit 1
 
-      # Verify compilation whenever semantic-release did not publish a release: non-main/dev
-      # branches, non-release commit types, and code changes without a release commit. Docs-only
-      # pushes skipped the whole job above.
+      # Fallback when semantic-release found nothing to publish despite a release-shaped commit.
       - name: Verify project compiles
-        if: ${{ needs.changes.outputs.release_branch != 'true' || needs.changes.outputs.release_commits != 'true' || steps.release.outputs.new_release_published != 'true' }}
+        if: steps.release.outputs.new_release_published != 'true'
+        run: ./gradlew :patches:buildAndroid clean --no-daemon
+
+  # Everything that is not a release-triggering commit (docs-only pushes skip both jobs)
+  # only needs a compile check. This keeps the release path off Maven Central for chores,
+  # CI changes and feature branches.
+  verify:
+    name: Verify project compiles
+    needs: changes
+    if: ${{ !inputs.attest_tag && needs.changes.outputs.docs_only != 'true' && (needs.changes.outputs.release_branch != 'true' || needs.changes.outputs.release_commits != 'true') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Verify project compiles
         run: ./gradlew :patches:buildAndroid clean --no-daemon
 
   # Finishes a release that was published but not completed: attests the asset when the run
