@@ -1,3 +1,9 @@
+## [1.22.5](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.4...v1.22.5) (2026-12-20)
+
+### 🐛 Bug Fixes
+
+* **nova:** enable internet-removal patch by default ([#167](https://github.com/hyzor/hyzor-morphe-patches/issues/167)) ([5d6bf17](https://github.com/hyzor/hyzor-morphe-patches/commit/5d6bf1742bd5fbdf83510b4c55353db9c7e489b3))
+
 ## [1.22.5-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.4...v1.22.5-dev.1) (2026-12-20)
 
 ### 🐛 Bug Fixes
