@@ -634,6 +634,97 @@ def read_manifest_attrs(path: Path, kind: str) -> dict[str, str]:
     return parse_android_manifest(manifest)
 
 
+def _apk_signer_sha256_from_bytes(data: bytes) -> str | None:
+    """Return the SHA-256 of the first APK v2/v3 signing certificate, if present."""
+    try:
+        eocd = data.rfind(b"PK\x05\x06")
+        if eocd < 0 or eocd + 22 > len(data):
+            return None
+        central_offset = struct.unpack_from("<I", data, eocd + 16)[0]
+        if central_offset < 24 or central_offset > len(data):
+            return None
+        if data[central_offset - 16 : central_offset] != b"APK Sig Block 42":
+            return None
+        footer_size = struct.unpack_from("<Q", data, central_offset - 24)[0]
+        block_start = central_offset - footer_size - 8
+        if block_start < 0 or block_start + 8 > len(data):
+            return None
+        if struct.unpack_from("<Q", data, block_start)[0] != footer_size:
+            return None
+        pos = block_start + 8
+        end = central_offset - 24
+        while pos + 12 <= end:
+            pair_length = struct.unpack_from("<Q", data, pos)[0]
+            if pair_length < 4 or pos + 8 + pair_length > end:
+                break
+            block_id = struct.unpack_from("<I", data, pos + 8)[0]
+            value = data[pos + 12 : pos + 8 + pair_length]
+            if block_id in (0x7109871A, 0xF05368C0):
+                cert = _first_signer_certificate(value)
+                if cert:
+                    return hashlib.sha256(cert).hexdigest()
+            pos += 8 + pair_length
+    except (IndexError, struct.error):
+        return None
+    return None
+
+
+def _first_signer_certificate(value: bytes) -> bytes | None:
+    try:
+        offset = 0
+        signers_length = struct.unpack_from("<I", value, offset)[0]
+        offset += 4
+        if signers_length == 0 or offset + 4 > len(value):
+            return None
+        signer_length = struct.unpack_from("<I", value, offset)[0]
+        offset += 4
+        signer_end = min(len(value), offset + signer_length)
+        if offset + 4 > signer_end:
+            return None
+        signed_data_length = struct.unpack_from("<I", value, offset)[0]
+        offset += 4
+        signed_end = min(signer_end, offset + signed_data_length)
+        if offset + 4 > signed_end:
+            return None
+        digests_length = struct.unpack_from("<I", value, offset)[0]
+        offset += 4 + digests_length
+        if offset + 4 > signed_end:
+            return None
+        certs_length = struct.unpack_from("<I", value, offset)[0]
+        offset += 4
+        certs_end = min(signed_end, offset + certs_length)
+        if offset + 4 > certs_end:
+            return None
+        cert_length = struct.unpack_from("<I", value, offset)[0]
+        offset += 4
+        if cert_length == 0 or offset + cert_length > certs_end:
+            return None
+        return value[offset : offset + cert_length]
+    except (IndexError, struct.error):
+        return None
+
+
+def signer_sha256(path: Path, kind: str) -> str | None:
+    with zipfile.ZipFile(path) as archive:
+        if kind == "bundle":
+            names = archive.namelist()
+            base_apks = [
+                name
+                for name in names
+                if name.lower().endswith(".apk")
+                and not re.match(r"^(?:split_)?config[._]", Path(name).name)
+            ]
+            if not base_apks:
+                return None
+            base_apks.sort(
+                key=lambda name: (Path(name).name.casefold() != "base.apk", len(name), name)
+            )
+            data = archive.read(base_apks[0])
+        else:
+            data = path.read_bytes()
+    return _apk_signer_sha256_from_bytes(data)
+
+
 def classify_artifact(
     path: Path, expected_kind: str | None = None
 ) -> VariantProfile:
@@ -1805,6 +1896,35 @@ def verify_downloaded(
                 f"variant mismatch: previous needs arm64-v8a, got {profile.describe()}",
             )
     notes: list[str] = []
+    try:
+        previous_signer = (
+            signer_sha256(ctx.profile.path, ctx.profile.kind)
+            if ctx.profile is not None
+            else None
+        )
+        new_signer = signer_sha256(path, profile.kind)
+    except (zipfile.BadZipFile, OSError, ValueError) as error:
+        _reject_artifact(path, f"could not read signing certificate: {error}")
+    if previous_signer:
+        if not new_signer:
+            _reject_artifact(
+                path,
+                "downloaded APK has no readable v2/v3 signing certificate to compare with previous artifact",
+            )
+        if new_signer != previous_signer:
+            _reject_artifact(
+                path,
+                "signer certificate mismatch: expected "
+                f"{previous_signer[:16]}…, got {new_signer[:16]}…",
+            )
+        notes.append(f"Signer certificate matches previous artifact ({new_signer[:16]}…)")
+    elif new_signer:
+        notes.append(
+            "No previous signer certificate available to compare "
+            f"(downloaded signer {new_signer[:16]}…)"
+        )
+    else:
+        notes.append("No APK signing certificate found; publisher identity not verified")
     if ctx.profile is not None and ctx.profile.arch and profile.arch:
         if profile.arch != ctx.profile.arch and not (
             "arm64-v8a" in profile.arch and "arm64-v8a" in ctx.profile.arch

@@ -72,6 +72,7 @@ docs/apps/                            per-app handbooks: architecture, decisions
                                       verification, port notes
 docs/architecture.md                  patch lifecycle, fingerprints, extensions, signing effects
 docs/device-checks.md                 per-app on-device verification checklist
+docs/BUGS.md                          deferred minor/trivial findings and their checkbox backlog
 docs/archive/                         superseded docs and historical incident records
 .tmp/<app>/<version>/                 working dir for one app version (gitignored)
 .tmp/_shared/                         shared state: Morphe CLI data, tooling (gitignored)
@@ -744,7 +745,16 @@ force-stop the app so the next test starts cold.
   `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -F make_latest=true`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
-- **Add a listener for each PR that waits for CodeRabbit's review or green check.**
+- **Review policy: fix non-minor findings, defer minor/trivial bugs to `docs/BUGS.md`.**
+  Every CodeRabbit finding carries a severity (`Major`/`Critical`, `Minor`,
+  `Trivial`/`Nitpick`). Major, security, and data-loss findings must be fixed before merge
+  (or the reason for declining written in the PR). Minor/trivial findings that are not worth
+  blocking the PR go into [`docs/BUGS.md`](docs/BUGS.md) in the same change as an unchecked
+  item with the source PR/commit/review, severity, file/location, and failure description.
+  Check items off (`- [x]` plus the fixing commit/PR) continuously as they are fixed; revisit
+  open items on later review rounds. Do not silently drop a finding and do not loop on minor
+  findings in the PR branch.
+- **Add a listener for each PR and read the last CodeRabbit review, all pages, with severity.**
   After opening a PR, run:
 
   ```bash
@@ -754,13 +764,25 @@ force-stop the app so the next test starts cold.
   ```
 
   This needs a GitHub CLI that supports `gh event listen` (2.108.0 works; run
-  `brew upgrade gh` if it reports `unknown command "event"`). After each listener connects —
-  and after every event, re-running the listener if another app's suite completes first — run
-  `gh pr view <pr-url> --json headRefOid,reviews,state,statusCheckRollup` in another terminal.
-  Stop waiting once the current head commit has a CodeRabbit review (`coderabbitai[bot]`) or its
-  `CodeRabbit` check has conclusion `SUCCESS` (CodeRabbit can green a commit without
-  submitting a new review when there are no findings), or the PR is merged/closed. Re-run the
-  listener if another event arrives first without satisfying that condition.
+  `brew upgrade gh` if it reports `unknown command "event"`). After the listener connects and
+  after every event, inspect the **latest CodeRabbit review for the current head commit**,
+  not just the check conclusion:
+
+  ```bash
+  gh pr view <pr-url> --json headRefOid,state,reviews,statusCheckRollup
+  gh api "repos/<owner>/<repo>/pulls/<pr>/reviews" --paginate
+  gh api "repos/<owner>/<repo>/pulls/<pr>/reviews/<review-id>/comments" --paginate
+  ```
+
+  Always pass `--paginate` to the comment endpoints; a first page can silently hide findings.
+  Read the review body and **every** inline comment for that review, and record each
+  finding's severity from its header/summary (`Major`/`Minor`/`Trivial`, or embedded
+  `severity:` markers). The `CodeRabbit` check can have conclusion `SUCCESS` while the review
+  is still `COMMENTED` with findings — green is not the same as clean. Process findings per
+  the policy above, then re-run the listener if another event arrived first and the current
+  head lacks a reviewed/handled CodeRabbit result; stop when the latest review on the
+  current head has been read and its findings fixed or recorded in `docs/BUGS.md` (or the PR
+  is merged/closed).
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
 [docs/archive/release-incidents.md](docs/archive/release-incidents.md); the current recovery
