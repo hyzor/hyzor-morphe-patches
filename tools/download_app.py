@@ -51,6 +51,7 @@ import io
 import json
 import re
 import secrets
+import shlex
 import struct
 import sys
 import threading
@@ -68,12 +69,14 @@ from check_updates import (
     App,
     Listing,
     SourceError,
+    apkpure_version_from_page,
     cached_latest_version,
     cached_versions,
     compare_versions,
     discover_apps,
     format_age,
     parse_apkmirror_feed,
+    split_version,
     uptodown_version_from_page,
 )
 
@@ -363,7 +366,10 @@ class Fetcher:
         match = re.search(r"charset=([^\s;]+)", content_type)
         if match:
             charset = match.group(1).strip('"')
-        return body.decode(charset, errors="replace"), final
+        try:
+            return body.decode(charset, errors="replace"), final
+        except LookupError as error:
+            raise FetchError(f"unknown response charset {charset!r}") from error
 
     def download(
         self,
@@ -498,6 +504,9 @@ def _parse_string_pool(data: bytes, chunk_pos: int, header_size: int, chunk_size
     string_count, _style_count, flags, strings_start, _styles_start = struct.unpack_from(
         "<IIIII", data, base + 8
     )
+    offsets_end = base + header_size + 4 * string_count
+    if offsets_end > base + chunk_size or offsets_end > len(data):
+        raise ValueError("Android string pool offset table is truncated")
     offsets = [
         struct.unpack_from("<I", data, base + header_size + 4 * index)[0]
         for index in range(string_count)
@@ -604,10 +613,20 @@ def read_manifest_attrs(path: Path, kind: str) -> dict[str, str]:
             base_apks.sort(
                 key=lambda name: (Path(name).name.casefold() != "base.apk", len(name), name)
             )
-            with zipfile.ZipFile(io.BytesIO(archive.read(base_apks[0]))) as base:
-                if "AndroidManifest.xml" not in base.namelist():
-                    raise ValueError("bundle base APK has no AndroidManifest.xml")
-                manifest = base.read("AndroidManifest.xml")
+            base_name = base_apks[0]
+            manifest = None
+            for name in inner_apks:
+                raw = archive.read(name)
+                try:
+                    with zipfile.ZipFile(io.BytesIO(raw)) as member:
+                        if not member.namelist():
+                            raise ValueError(f"split APK {name} is empty")
+                        if name == base_name and "AndroidManifest.xml" in member.namelist():
+                            manifest = member.read("AndroidManifest.xml")
+                except zipfile.BadZipFile as error:
+                    raise ValueError(f"unreadable split APK {name}: {error}") from error
+            if manifest is None:
+                raise ValueError("bundle base APK has no AndroidManifest.xml")
         else:
             if "AndroidManifest.xml" not in names:
                 raise ValueError("APK has no AndroidManifest.xml")
@@ -692,19 +711,16 @@ def stock_files(in_dir: Path) -> list[Path]:
 
 
 def previous_profiles(
-    tmp_dir: str, target_version: str
+    tmp_dir: str, target_version: str, app_package: str
 ) -> tuple[str | None, list[VariantProfile], list[str]]:
     app_root = TMP_ROOT / tmp_dir
     if not app_root.is_dir():
         return None, [], []
     candidates: list[tuple[str, float, list[Path]]] = []
-    target_component = version_dir_name(target_version)
     for version_dir in app_root.iterdir():
         if not version_dir.is_dir():
             continue
-        if version_dir.name == target_component or compare_versions(
-            version_dir.name, target_version
-        ) == 0:
+        if compare_versions(version_dir.name, target_version) >= 0:
             continue
         files = stock_files(version_dir / "in")
         if not files:
@@ -728,9 +744,25 @@ def previous_profiles(
         profiles: list[VariantProfile] = []
         for path in files:
             try:
-                profiles.append(classify_artifact(path))
-            except (zipfile.BadZipFile, OSError, ValueError) as error:
+                profile = classify_artifact(path)
+                manifest = read_manifest_attrs(path, profile.kind)
+            except (zipfile.BadZipFile, OSError, ValueError, struct.error) as error:
                 notes.append(f"skipping unreadable previous artifact {path}: {error}")
+                continue
+            if manifest.get("package", "").strip() != app_package:
+                notes.append(
+                    f"skipping previous artifact {path}: package "
+                    f"{manifest.get('package', '<missing>')} != {app_package}"
+                )
+                continue
+            manifest_version = manifest.get("versionName", "").strip()
+            if not manifest_version or split_version(manifest_version)[0] != split_version(version)[0]:
+                notes.append(
+                    f"skipping previous artifact {path}: version "
+                    f"{manifest_version or '<missing>'} does not match folder {version}"
+                )
+                continue
+            profiles.append(profile)
         if not profiles:
             continue
         profiles.sort(
@@ -741,6 +773,32 @@ def previous_profiles(
         )
         return version, profiles, notes
     return None, [], notes
+
+
+def _existing_artifacts_valid(
+    files: list[Path], app: App, version: str
+) -> tuple[list[Path], list[str]]:
+    valid: list[Path] = []
+    bad: list[str] = []
+    for path in files:
+        try:
+            profile = classify_artifact(path)
+            manifest = read_manifest_attrs(path, profile.kind)
+        except (zipfile.BadZipFile, OSError, ValueError, struct.error) as error:
+            bad.append(f"{path}: {error}")
+            continue
+        package = manifest.get("package", "").strip()
+        manifest_version = manifest.get("versionName", "").strip()
+        if package != app.package:
+            bad.append(f"{path}: package {package or '<missing>'} != {app.package}")
+        elif (
+            manifest_version != version.strip()
+            and compare_versions(manifest_version, version) != 0
+        ):
+            bad.append(f"{path}: version {manifest_version or '<missing>'} != {version}")
+        else:
+            valid.append(path)
+    return valid, bad
 
 
 def default_profile_text() -> str:
@@ -1133,8 +1191,11 @@ def fetch_apkmirror_stock(
     )
     if not file_match:
         raise SourceUnavailable("APKMirror download page has no download link")
-    file_url = urllib.parse.urljoin(
-        "https://www.apkmirror.com", html.unescape(file_match.group(1))
+    file_url = validate_url(
+        urllib.parse.urljoin(
+            "https://www.apkmirror.com", html.unescape(file_match.group(1))
+        ),
+        allowed,
     )
     counts = parse_bundle_counts(variant_page)
     is_bundle = selected.splits_count is not None or (
@@ -1218,9 +1279,12 @@ class UptodownClient:
             allow_redirects=False,
         )
         try:
-            token = json.loads(raw.decode()).get("token")
+            decoded = json.loads(raw.decode())
         except (ValueError, UnicodeDecodeError) as error:
             raise FetchError(f"Uptodown auth response invalid: {error}") from error
+        if not isinstance(decoded, dict):
+            raise FetchError("Uptodown auth response is not an object")
+        token = decoded.get("token")
         if not isinstance(token, str) or token.count(".") != 2:
             raise FetchError("Uptodown auth did not return a token")
         self.token = token
@@ -1250,16 +1314,21 @@ class UptodownClient:
                 payload = json.loads(raw.decode())
             except (ValueError, UnicodeDecodeError) as error:
                 raise FetchError(f"Uptodown download response invalid: {error}") from error
+            if not isinstance(payload, dict):
+                raise FetchError("Uptodown download response is not an object")
             if payload.get("success") != 1:
                 raise SourceUnavailable(
                     f"Uptodown downloadUrl failed: {payload.get('errorMsg', payload)}"
                 )
-            data = payload.get("data") or {}
+            data = payload.get("data")
+            if not isinstance(data, dict):
+                data = {}
             url = data.get("downloadURL")
-            if not url:
+            if not isinstance(url, str) or not url:
                 raise SourceUnavailable("Uptodown returned no downloadURL")
-            validate_url(str(url), ALLOWED_HOSTS["uptodown"])
-            return str(url), data.get("sha256")
+            validate_url(url, ALLOWED_HOSTS["uptodown"])
+            sha256 = data.get("sha256")
+            return url, sha256 if isinstance(sha256, str) else None
         raise FetchError("Uptodown auth failed")
 
 
@@ -1351,11 +1420,10 @@ def fetch_apkpure_stock(ctx: "DownloadContext") -> tuple[Path, str]:
     )
     if ctx.app.package not in page:
         raise SourceUnavailable("APKPure page does not mention the package")
-    version_match = re.search(r'"versionName"\s*:\s*"([^"]+)"', page)
+    page_version = apkpure_version_from_page(page)
     code_match = re.search(r'"versionCode"\s*:\s*(\d+)', page)
-    if not version_match:
+    if not page_version:
         raise SourceUnavailable("APKPure page has no version")
-    page_version = html.unescape(version_match.group(1).strip())
     version_code = code_match.group(1) if code_match else None
     if compare_versions(page_version, ctx.version) != 0:
         raise SourceUnavailable(f"APKPure has {page_version}, not {ctx.version}")
@@ -1405,6 +1473,7 @@ def fetch_apkpure_stock(ctx: "DownloadContext") -> tuple[Path, str]:
             f"https://d.apkpure.com/b/{export_type}/{ctx.app.package}"
             f"?versionCode={version_code}"
         )
+    export_url = validate_url(export_url, ALLOWED_HOSTS["apkpure_download"])
     slug = safe_filename(
         urllib.parse.urlsplit(final).path.strip("/").split("/")[0] or ctx.app.package
     )
@@ -1456,28 +1525,35 @@ def fetch_github_stock(ctx: "DownloadContext") -> tuple[Path, str]:
         release = json.loads(raw.decode())
     except (ValueError, UnicodeDecodeError) as error:
         raise SourceUnavailable(f"GitHub release JSON invalid: {error}") from error
+    if not isinstance(release, dict):
+        raise SourceUnavailable("GitHub release response is not an object")
     tag = str(release.get("tag_name") or "").lstrip("v")
     if compare_versions(tag, ctx.version) != 0:
         raise SourceUnavailable(f"GitHub latest release is {tag}, not {ctx.version}")
+    raw_assets = release.get("assets")
+    if not isinstance(raw_assets, list):
+        raise SourceUnavailable("GitHub release has no assets list")
     assets = [
         asset
-        for asset in release.get("assets", [])
-        if str(asset.get("name", "")).lower().endswith(".apk")
-        and asset.get("browser_download_url")
+        for asset in raw_assets
+        if isinstance(asset, dict)
+        and isinstance(asset.get("name"), str)
+        and asset["name"].lower().endswith(".apk")
+        and isinstance(asset.get("browser_download_url"), str)
     ]
     if not assets:
         raise SourceUnavailable("GitHub release has no APK asset")
     assets.sort(
         key=lambda asset: (
-            0 if "xda-release" in str(asset.get("name", "")).lower() else 1,
-            str(asset.get("name", "")),
+            0 if "xda-release" in asset["name"].lower() else 1,
+            asset["name"],
         )
     )
     asset = assets[0]
-    asset_url = str(asset["browser_download_url"])
+    asset_url = validate_url(asset["browser_download_url"], ALLOWED_HOSTS["github"])
     ctx.links.append(str(release.get("html_url") or releases_url))
     ctx.links.append(asset_url)
-    filename = safe_filename(Path(str(asset["name"])).name)
+    filename = safe_filename(Path(asset["name"]).name)
     destination = ctx.in_dir / filename
     if ctx.dry_run:
         ctx.dry_run_result = (
@@ -1578,9 +1654,11 @@ def fetch_latest_version(app: App, fetcher: Fetcher) -> str:
             headers=DEFAULT_HEADERS,
             allowed_hosts=ALLOWED_HOSTS["apkpure"],
         )
-        match = re.search(r'"versionName"\s*:\s*"([^"]+)"', page)
-        if match:
-            versions.append(html.unescape(match.group(1).strip()))
+        if app.package not in page:
+            raise SourceError("APKPure page does not mention the package")
+        version = apkpure_version_from_page(page)
+        if version:
+            versions.append(version)
     except source_errors as error:
         errors.append(f"APKPure: {error}")
     if listing.uptodown:
@@ -1607,7 +1685,10 @@ def fetch_latest_version(app: App, fetcher: Fetcher) -> str:
                 },
                 allowed_hosts=ALLOWED_HOSTS["github_api"],
             )
-            tag = str(json.loads(raw.decode()).get("tag_name") or "").lstrip("v")
+            payload = json.loads(raw.decode())
+            if not isinstance(payload, dict):
+                raise SourceError("GitHub release response is not an object")
+            tag = str(payload.get("tag_name") or "").lstrip("v")
             if tag:
                 versions.append(tag)
         except source_errors as error:
@@ -1679,7 +1760,8 @@ def print_manual_help(
     print()
     print("Open a link, choose the matching variant, and save the file into the target folder.")
     print("Then run:")
-    print(f"  python3 tools/verify_fingerprints.py '{in_dir}/<downloaded-file>'")
+    placeholder = shlex.quote(str(in_dir / "<downloaded-file>"))
+    print(f"  python3 tools/verify_fingerprints.py {placeholder}")
 
 
 def _reject_artifact(path: Path, message: str) -> None:
@@ -1698,7 +1780,7 @@ def verify_downloaded(
     try:
         profile = classify_artifact(path, expected_kind)
         manifest = read_manifest_attrs(path, profile.kind)
-    except (zipfile.BadZipFile, OSError, ValueError) as error:
+    except (zipfile.BadZipFile, OSError, ValueError, struct.error) as error:
         _reject_artifact(path, f"downloaded file is not a valid Android archive: {error}")
     package = manifest.get("package", "").strip()
     version_name = manifest.get("versionName", "").strip()
@@ -1709,10 +1791,7 @@ def verify_downloaded(
         )
     if not version_name:
         _reject_artifact(path, "AndroidManifest.xml has no versionName")
-    if (
-        version_name != ctx.version.strip()
-        and compare_versions(version_name, ctx.version) != 0
-    ):
+    if version_name != ctx.version.strip():
         _reject_artifact(
             path,
             f"version mismatch: expected {ctx.version}, got {version_name}",
@@ -1733,6 +1812,16 @@ def verify_downloaded(
             notes.append(
                 f"ABI differs from previous: wanted {list(ctx.profile.arch)}, got {list(profile.arch)}"
             )
+    if (
+        ctx.profile is not None
+        and ctx.profile.kind == "bundle"
+        and profile.kind == "bundle"
+        and set(ctx.profile.langs) != set(profile.langs)
+    ):
+        notes.append(
+            f"language splits differ from previous: wanted {sorted(ctx.profile.langs)}, "
+            f"got {sorted(profile.langs)}"
+        )
     notes.append(
         f"Downloaded artifact: {profile.describe()} "
         f"(package {package}, version {version_name})"
@@ -1773,7 +1862,9 @@ def download_and_publish(
     allowed_hosts: tuple[str, ...],
     expected_sha256: str | None = None,
 ) -> VariantProfile:
-    staging = destination.with_name(destination.name + ".part")
+    staging = destination.with_name(
+        f".{destination.name}.{secrets.token_hex(4)}.part"
+    )
     try:
         size, digest, _headers = ctx.fetcher.download(
             url,
@@ -1867,13 +1958,22 @@ def run_download(
 
     existing = stock_files(in_dir)
     if existing and not links_only and not dry_run:
+        valid, bad = _existing_artifacts_valid(existing, app, version)
+        if bad:
+            print("Existing file(s) failed validation:")
+            for message in bad:
+                print(f"  {message}")
+            print("Remove or replace them before downloading again.")
+            return 1
         print("Already present:")
-        for path in existing:
+        for path in valid:
             print(f"  {path}")
         print("Remove the existing file first if you want to download it again.")
         return 0
 
-    previous_version, profiles, previous_notes = previous_profiles(tmp_dir, version)
+    previous_version, profiles, previous_notes = previous_profiles(
+        tmp_dir, version, app.package
+    )
     profile = profiles[0] if profiles else None
     for note in previous_notes:
         print(f"  Note: {note}")
@@ -1984,7 +2084,7 @@ def run_download(
     if ctx.downloaded:
         first = ctx.downloaded[0][0]
         print("Next:")
-        print(f"  python3 tools/verify_fingerprints.py '{first}'")
+        print(f"  python3 tools/verify_fingerprints.py {shlex.quote(str(first))}")
     return 0
 
 
@@ -2040,6 +2140,13 @@ def main(argv: list[str]) -> int:
             print(
                 f"error: could not resolve latest version for {app.name}: {error}",
                 file=sys.stderr,
+            )
+            print("Manual download links:")
+            for link in manual_links_for(app, []):
+                print(f"  {link}")
+            print(
+                "Pick a version from one of those pages, then re-run with: "
+                f"python3 tools/download_app.py {shlex.quote(args.app)} <version>"
             )
             return 1
         latest_hint = version

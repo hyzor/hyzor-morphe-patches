@@ -452,7 +452,8 @@ version directory, start porting or edit `Constants.kt` until the user names the
 want.
 
 The checker caches the last source snapshot in `.tmp/_shared/check_updates-cache.json` for
-120 minutes by default (use `--refresh` or `--max-age <minutes>` to force a live check). The
+120 minutes by default (use `--refresh` or `--max-age 0` to force a live check; positive
+`--max-age` values set the cache lifetime). The
 outdated table itself is always recomputed from the current `Constants.kt`, so when a new
 target is finished and its `Constants.kt` version is bumped, that app drops out of the table
 immediately — there is no separate list to edit and no stale entry to keep. Before a version

@@ -248,24 +248,53 @@ def discover_apps() -> list[App]:
 # Version comparison
 
 
-def split_version(version: str) -> tuple[tuple[int, ...], str]:
+PRERELEASE_RANK = {
+    "dev": 0,
+    "alpha": 1,
+    "a": 1,
+    "beta": 2,
+    "b": 2,
+    "pre": 3,
+    "preview": 3,
+    "rc": 4,
+}
+
+
+def split_version(version: str) -> tuple[tuple[int, ...], tuple[int, str, int]]:
+    """Return a comparable, grouping key for a version string.
+
+    Trailing zero components are dropped so `1.0` and `1.0.0` share a group. A
+    parenthesised Nova marketing version (`90700 (9.0.7)`) compares by `9.0.7`.
+    Recognised prerelease suffixes sort before the corresponding final release, and
+    their numeric qualifier stays out of the core version tuple.
+    """
     text = version.strip().casefold()
-    numbers = tuple(int(part) for part in re.findall(r"\d+", text))
-    suffix = "".join(re.findall(r"[a-z]+", text))
-    return numbers, suffix
+    nova = re.fullmatch(r"\d+\s*\((\d+(?:\.\d+)+)\)", text)
+    if nova:
+        text = nova.group(1)
+    core_match = re.match(r"^([0-9]+(?:\.[0-9]+)*)", text)
+    if not core_match:
+        return (), (2, text, 0)
+    numbers = tuple(int(part) for part in core_match.group(1).split("."))
+    while len(numbers) > 1 and numbers[-1] == 0:
+        numbers = numbers[:-1]
+    rest = text[core_match.end() :].strip(" ._-")
+    if not rest:
+        return numbers, (1, "", 0)
+    pre_match = re.fullmatch(r"(dev|alpha|a|beta|b|preview|pre|rc)(\d*)", rest)
+    if pre_match:
+        rank = PRERELEASE_RANK[pre_match.group(1)]
+        number = int(pre_match.group(2) or 0)
+        return numbers, (0, pre_match.group(1), number)
+    return numbers, (2, rest, 0)
 
 
 def compare_versions(left: str, right: str) -> int:
-    left_numbers, left_suffix = split_version(left)
-    right_numbers, right_suffix = split_version(right)
-    width = max(len(left_numbers), len(right_numbers))
-    left_numbers += (0,) * (width - len(left_numbers))
-    right_numbers += (0,) * (width - len(right_numbers))
-    if left_numbers != right_numbers:
-        return -1 if left_numbers < right_numbers else 1
-    if left_suffix != right_suffix:
-        return -1 if left_suffix < right_suffix else 1
-    return 0
+    left_key = split_version(left)
+    right_key = split_version(right)
+    if left_key == right_key:
+        return 0
+    return -1 if left_key < right_key else 1
 
 
 # ---------------------------------------------------------------------------
@@ -319,7 +348,10 @@ def fetch(url: str) -> tuple[str, str]:
             with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
                 body = response.read()
                 charset = response.headers.get_content_charset() or "utf-8"
-                return body.decode(charset, errors="replace"), response.geturl()
+                try:
+                    return body.decode(charset, errors="replace"), response.geturl()
+                except LookupError as error:
+                    raise SourceError(f"unknown response charset {charset!r}") from error
         except urllib.error.HTTPError as error:
             if error.code in (429, 500, 502, 503, 504) and attempt < 2:
                 last_error = error
@@ -422,19 +454,26 @@ def fetch_apkmirror(slug: str) -> list[Release]:
     return parse_apkmirror_feed(body)
 
 
+def apkpure_version_from_page(body: str) -> str | None:
+    version_match = re.search(r'"versionName"\s*:\s*"([^"]+)"', body)
+    if not version_match:
+        return None
+    return html.unescape(version_match.group(1).strip())
+
+
 def fetch_apkpure(package: str) -> list[Release]:
     url = f"https://apkpure.com/x/{package}"
     body, final = fetch(url)
     if package not in body:
         raise SourceError("page does not mention the package name")
-    version_match = re.search(r'"versionName"\s*:\s*"([^"]+)"', body)
-    if not version_match:
+    version = apkpure_version_from_page(body)
+    if not version:
         raise SourceError("versionName not found")
     date_match = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})"', body)
     return [
         Release(
             source="APKPure",
-            version=html.unescape(version_match.group(1).strip()),
+            version=version,
             beta=False,
             date=date_match.group(1) if date_match else None,
             url=final,
@@ -483,11 +522,13 @@ def fetch_uptodown(slug: str, package: str) -> list[Release]:
 
 def fetch_github(repo: str) -> list[Release]:
     url = f"https://api.github.com/repos/{repo}/releases/latest"
-    body, final = fetch(url)
+    body, _final = fetch(url)
     try:
         payload = json.loads(body)
     except ValueError as error:
         raise SourceError(f"invalid GitHub release JSON: {error}") from error
+    if not isinstance(payload, dict):
+        raise SourceError("GitHub release response is not an object")
     tag = str(payload.get("tag_name") or "").lstrip("v")
     if not tag:
         raise SourceError("GitHub release has no tag_name")
