@@ -743,23 +743,21 @@ force-stop the app so the next test starts cold.
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
   a stable release. `chore`, `docs` and `ci` commits never publish. Use a merge commit for
   `dev` → `main` as well — never squash or rebase; the history is what semantic-release reads.
-- A preflight job skips both the release and compile jobs for docs-only pushes (all
-  changed paths are `*.md` or under `docs/`), unless an earlier patch release is still
-  pending since the last release commit — that pending release always runs. The release job
-  runs semantic-release only on
-  `main`/`dev` when the work pending since the last release commit contains a
-  release-triggering commit **and** touches a patch-relevant path (`patches/**`,
-  `extensions/**`, `gradle/**`, `buildSrc/**`, root
-  `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`); every other non-docs push
-  (feature branches, `chore`/`ci` commits, or a `fix:` touching only `tools/` etc.) runs only
-  the separate `Verify project compiles` job. The backmerge still runs on `main`, and
-  `setup-java` keeps the Gradle cache. The release job runs `gradle-semantic-release-plugin`,
-  regenerates `patches-list.json`, the README bundle index and `PATCHES.md`, commits them
-  with `[skip ci]`, publishes and attests the bundle, commits `patches-bundle.json` once the
-  asset exists, and backmerges `main` into `dev`. The metadata push retries via
-  `.github/scripts/git_push_retry.sh`, treats a push
+- A `scope` job runs `Detect push scope` before any Gradle: docs-only pushes
+  (`*.md` or `docs/**`) skip the build jobs; `main`/`dev` pushes touching patch-relevant
+  paths (`patches/**`, `extensions/**`, `gradle/**`, `buildSrc/**`, root
+  `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`) run the `release` job;
+  everything else (feature branches, `tools/`, CI files) runs the read-only `verify`
+  compile job. Push runs on the same ref serialize via `concurrency`; manual dispatches get
+  their own group. `setup-java` keeps the Gradle cache. The release job runs
+  `gradle-semantic-release-plugin`, regenerates `patches-list.json`, the README bundle
+  index and `PATCHES.md`, commits them with `[skip ci]`, publishes and attests the bundle,
+  commits `patches-bundle.json` once the asset exists, and backmerges `main` into `dev`.
+  The metadata push retries via `.github/scripts/git_push_retry.sh`, treats a push
   whose ref landed as success, and cannot abort the job: a metadata hiccup never costs the
   attestation because the run's `Verify patches-bundle.json` step fails afterwards instead.
+  The local workflow deltas from the upstream template and the upstream sync checklist are
+  in [docs/release-workflow.md](docs/release-workflow.md).
   `downloadUrlTemplate` uses `${host}` (substituted by `@MorpheApp/changelog`), so the domain
   follows the repository; on GitLab the path becomes
   `https://${host}/${owner}/${repo}/-/releases/v${version}/downloads/patches-${version}.mpp`.
@@ -965,6 +963,7 @@ paths follow. `<branch>` below is `dev` for a pre-release and `main` for a stabl
 - [Morphe Patcher docs](https://github.com/MorpheApp/morphe-patcher/tree/main/docs) — patcher
   API, patch anatomy, fingerprinting and advanced APIs.
 - [Morphe patcher template](https://github.com/MorpheApp/morphe-patches-template) — the
-  project this repository was generated from.
+  project this repository was generated from; local release-workflow deltas are mapped in
+  [docs/release-workflow.md](docs/release-workflow.md).
 - [docs/apps/](docs/apps/) — per-app handbooks: mechanics, hook maps, known issues, port
   notes and verification records.
