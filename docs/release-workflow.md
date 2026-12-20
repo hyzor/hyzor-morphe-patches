@@ -7,7 +7,7 @@ and `.releaserc` intentionally diverge. This page is the merge map for syncing u
 without losing those local fixes.
 
 Fetched upstream state: `release.yml` is 95 lines and `open_pull_request.yml` is unchanged
-from ours. Our `release.yml` is 267 lines. Most of that difference predates the scope check:
+from ours. Our `release.yml` is 304 lines. Most of that difference predates the scope check:
 it is the repair lane and patches-bundle hardening described below.
 
 ## Local deltas and why
@@ -18,8 +18,8 @@ it is the repair lane and patches-bundle hardening described below.
 | Bundle metadata | `.releaserc` success command commits and pushes `patches-bundle.json` directly | `publish_bundle_json.sh` + `git_push_retry.sh`, plus the workflow's `Verify patches-bundle.json` step | Retries the push, treats a landed ref as success, and keeps a metadata push failure from aborting semantic-release before attestation. The workflow step makes a genuinely missing bundle file red afterwards. |
 | Bundle signing | Passes `MORPHE_SIGNING_KEY` to semantic-release; `.releaserc` has `publicKeyPath: morphe-signing.pub` | No signing key env; no `publicKeyPath`; empty `signatureUrlTemplate` | This repo has no Morphe signing secret configured; the bundle is unsigned. Do not copy upstream's signing lines unless a key is set up. |
 | Attestation name | `Morphe Patches …` | `Hyzor Patches …` | Repository-specific artifact name. |
-| Scope check + Gradle cache | Every push runs semantic-release and (unless it publishes) `Verify project compiles`; no Gradle cache | `Detect scope` step in the release job: docs-only pushes (`*.md`, `docs/**`) skip Gradle; `main`/`dev` pushes touching patch-relevant paths (`patches/**`, `extensions/**`, `gradle/**`, `buildSrc/**`, root `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`) run semantic-release; all other pushes run only `Verify project compiles`. `setup-java` caches Gradle. | Upstream's `semantic-release` runs `gradle-semantic-release-plugin`'s `verifyConditions` before analysing commits, so docs, `tools/` and feature-branch pushes were resolving Maven dependencies (and hit Maven Central 429s) for no release. The cache and scope gate keep the optimization without adding separate jobs or concurrency machinery. |
-| Backmerge | Fast-forward or merge `main` into `dev` on every main push | Same job, with `!inputs.attest_tag` in the guard | Repair dispatches must not backmerge. The backmerge job itself came from upstream commit `9518741`. |
+| Scope check + Gradle cache | Every push runs semantic-release and (unless it publishes) `Verify project compiles`; no Gradle cache | A `scope` job classifies the push: docs-only pushes (`*.md`, `docs/**`) skip the build jobs; `main`/`dev` pushes touching patch-relevant paths (`patches/**`, `extensions/**`, `gradle/**`, `buildSrc/**`, root `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`) run the write-enabled `release` job; all other pushes run only the read-only `verify` compile job. Push runs serialize per ref via `concurrency`; manual dispatches use their own group. `setup-java` caches Gradle. | Upstream's `semantic-release` runs `gradle-semantic-release-plugin`'s `verifyConditions` before analysing commits, so docs, `tools/` and feature-branch pushes were resolving Maven dependencies (and hit Maven Central 429s) for no release. The scope gate keeps the optimization with a small preflight job and a read-only compile job. |
+| Backmerge | Fast-forward or merge `main` into `dev` on every main push | Same job, with `!inputs.attest_tag` in the guard and a dependency on `scope`/`release` so it still runs when `release` is skipped | Repair dispatches must not backmerge; docs-only/verify main pushes skip `release` but still sync dev. The backmerge job itself came from upstream commit `9518741`. |
 
 `open_pull_request.yml` matches upstream and needs no local mapping.
 
@@ -29,9 +29,10 @@ it is the repair lane and patches-bundle hardening described below.
    and `.github/workflows/open_pull_request.yml`.
 2. Take upstream-managed changes (action versions, Java/Node versions, semantic-release
    action, shared job steps) while preserving the local deltas in the table above:
-   - `Detect scope`, the step `if:` guards, and `cache: 'gradle'`
+   - the `scope` job and the `release`/`verify` job split, including `cache: 'gradle'`
+   - the simple push `concurrency` group
    - `Verify patches-bundle.json` and the `repair` job + its workflow inputs/guard
-   - `!inputs.attest_tag` in the backmerge guard
+   - `!inputs.attest_tag` and the skipped-release result check in the backmerge guard
    - the `Hyzor Patches` attestation name
    - `publish_bundle_json.sh` / `git_push_retry.sh` in `.releaserc`
 3. Do not copy upstream's `MORPHE_SIGNING_KEY` / `publicKeyPath` lines unless this repo's
@@ -40,7 +41,8 @@ it is the repair lane and patches-bundle hardening described below.
 
    ```bash
    go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/release.yml
-   bash -n .github/scripts/git_push_retry.sh .github/scripts/publish_bundle_json.sh
+   bash -n .github/scripts/git_push_retry.sh
+   bash -n .github/scripts/publish_bundle_json.sh
    ```
 
 5. Update this page if a delta is added, dropped, or adopted from upstream.

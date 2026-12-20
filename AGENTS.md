@@ -743,12 +743,13 @@ force-stop the app so the next test starts cold.
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
   a stable release. `chore`, `docs` and `ci` commits never publish. Use a merge commit for
   `dev` → `main` as well — never squash or rebase; the history is what semantic-release reads.
-- The release job checks the pushed scope before doing anything: docs-only pushes
-  (`*.md` or `docs/**`) skip Gradle entirely; `main`/`dev` pushes touching patch-relevant
+- A `scope` job runs `Detect push scope` before any Gradle: docs-only pushes
+  (`*.md` or `docs/**`) skip the build jobs; `main`/`dev` pushes touching patch-relevant
   paths (`patches/**`, `extensions/**`, `gradle/**`, `buildSrc/**`, root
-  `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`) run semantic-release;
-  everything else (feature branches, `tools/`, CI/docs-only files) runs only
-  `Verify project compiles`. `setup-java` keeps the Gradle cache. The release job runs
+  `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`) run the `release` job;
+  everything else (feature branches, `tools/`, CI files) runs the read-only `verify`
+  compile job. Push runs on the same ref serialize via `concurrency`; manual dispatches get
+  their own group. `setup-java` keeps the Gradle cache. The release job runs
   `gradle-semantic-release-plugin`, regenerates `patches-list.json`, the README bundle
   index and `PATCHES.md`, commits them with `[skip ci]`, publishes and attests the bundle,
   commits `patches-bundle.json` once the asset exists, and backmerges `main` into `dev`.
