@@ -285,7 +285,7 @@ def split_version(version: str) -> tuple[tuple[int, ...], tuple[int, str, int]]:
     if pre_match:
         rank = PRERELEASE_RANK[pre_match.group(1)]
         number = int(pre_match.group(2) or 0)
-        return numbers, (0, pre_match.group(1), number)
+        return numbers, (0, rank, number)
     return numbers, (2, rest, 0)
 
 

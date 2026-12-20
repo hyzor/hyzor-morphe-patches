@@ -484,10 +484,11 @@ APK acquisition is the one step an agent should not burn time on. APKMirror does
 carry the current build (SnoreLab is stale there, 1Weather and Sleep are often newer on
 Uptodown/APKPure), and the right artefact may be an APK, APKM or XAPK with several variants.
 
-`tools/download_app.py` handles the usual case. It reads the supported version from
-`Constants.kt` and the last accepted stock file from `.tmp/<app>/<old-version>/in/`, then
-selects the variant matching that file's container, ABI set, DPI splits and language splits.
-Some patterns seen in this repo:
+`tools/download_app.py` handles the usual case. It reads the supported targets from
+`Constants.kt`, downloads the version passed as an argument (or the newest version reported by
+the listing sources if omitted), and uses the last accepted stock file from
+`.tmp/<app>/<old-version>/in/` to select the variant matching that file's container, ABI set,
+DPI splits and language splits. Some patterns seen in this repo:
 
 | Pattern | Apps |
 |---|---|
