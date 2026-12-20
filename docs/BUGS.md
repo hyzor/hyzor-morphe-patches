@@ -90,3 +90,16 @@ Rules:
       scope check; restore pending-release awareness only if this becomes frequent.
       (`.github/workflows/release.yml` `scope` job; CodeRabbit architecture review
       `6431431541`, Minor)
+
+## Deferred from PR #172 (Nova 9.0.8)
+
+- [ ] APKMirror's R2 download handoff is trusted on archive, package and
+      version checks plus a certificate-identifier comparison, not on APK
+      signature verification over the delivered bytes. A tampered object
+      delivered from APKMirror's pinned R2 account could be accepted as
+      stock; base refused the R2 hop. Bind the handoff to APKMirror's
+      delivery account (done in `932ba5c`) and verify the APK signature
+      over the delivered content before publication, or pin an expected
+      digest. (`tools/download_app.py` `fetch_apkmirror_stock` /
+      `verify_downloaded`; CodeRabbit architecture review `6431903383`,
+      Minor)
