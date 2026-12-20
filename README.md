@@ -21,7 +21,7 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.22.5](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.5)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.22.6-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.6-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ is in [PATCHES.md](PATCHES.md).
 | 4 | <img src="https://publicmetadata.co.uk/com.duolingo" width="24" height="24" align="absmiddle" alt=""> [**Duolingo**](PATCHES.md#duolingo-comduolingo) | 6 | `6.107.4` | [`com.duolingo`](https://play.google.com/store/apps/details?id=com.duolingo) |
 | 5 | <img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="24" height="24" align="absmiddle" alt=""> [**FolderSync**](PATCHES.md#foldersync-dktacitandroidfoldersynclite) | 2 | `4.17.0` | [`dk.tacit.android.foldersync.lite`](https://play.google.com/store/apps/details?id=dk.tacit.android.foldersync.lite) |
 | 6 | <img src="https://publicmetadata.co.uk/com.streetwriters.notesnook" width="24" height="24" align="absmiddle" alt=""> [**Notesnook**](PATCHES.md#notesnook-comstreetwritersnotesnook) | 2 | `3.4.18` | [`com.streetwriters.notesnook`](https://play.google.com/store/apps/details?id=com.streetwriters.notesnook) |
-| 7 | <img src="https://publicmetadata.co.uk/com.teslacoilsw.launcher" width="24" height="24" align="absmiddle" alt=""> [**Nova Launcher**](PATCHES.md#nova-launcher-comteslacoilswlauncher) | 3 | `90700 (9.0.7)` | [`com.teslacoilsw.launcher`](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher) |
+| 7 | <img src="https://publicmetadata.co.uk/com.teslacoilsw.launcher" width="24" height="24" align="absmiddle" alt=""> [**Nova Launcher**](PATCHES.md#nova-launcher-comteslacoilswlauncher) | 3 | `90800 (9.0.8)` | [`com.teslacoilsw.launcher`](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher) |
 | 8 | <img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="24" height="24" align="absmiddle" alt=""> [**NYT Games**](PATCHES.md#nyt-games-comnytimescrossword) | 3 | `6.52.0` | [`com.nytimes.crossword`](https://play.google.com/store/apps/details?id=com.nytimes.crossword) |
 | 9 | <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="24" height="24" align="absmiddle" alt=""> [**nzb360**](PATCHES.md#nzb360-comkevinforemannzb360) | 2 | `25.5` | [`com.kevinforeman.nzb360`](https://play.google.com/store/apps/details?id=com.kevinforeman.nzb360) |
 | 10 | <img src="https://publicmetadata.co.uk/com.spocky.projengmenu" width="24" height="24" align="absmiddle" alt=""> [**Projectivy Launcher (Android TV)**](PATCHES.md#projectivy-launcher-android-tv-comspockyprojengmenu) | 2 | `4.74` | [`com.spocky.projengmenu`](https://play.google.com/store/apps/details?id=com.spocky.projengmenu) |
