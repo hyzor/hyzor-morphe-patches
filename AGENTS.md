@@ -801,7 +801,7 @@ force-stop the app so the next test starts cold.
 
   ```bash
   gh pr view <pr-url> --json headRefOid,state,reviews,statusCheckRollup
-  gh api --paginate repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[].body'
+  gh api --paginate repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[] | {id, submitted_at, commit_id, state, body}'
   gh api --paginate "repos/<owner>/<repo>/pulls/<pr>/reviews/<review-id>/comments"
   ```
 
