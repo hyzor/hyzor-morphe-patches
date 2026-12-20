@@ -12,9 +12,10 @@ on:
         default: dev
   push:
 
-# Serialize workflow runs per branch so overlapping pushes cannot race the release step.
+# Serialize push runs per branch so overlapping pushes cannot race the release step.
+# Manual repair runs get their own group so a push cannot replace a queued repair.
 concurrency:
-  group: release-${{ github.ref }}
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.attest_tag && format('repair-{0}', github.ref) || format('release-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
