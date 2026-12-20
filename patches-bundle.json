@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-20T01:12:22",
-  "description": "## [1.22.4-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3...v1.22.4-dev.1) (2026-12-20)\n\n### 🐛 Bug Fixes\n\n* address follow-up review findings ([75182ec](https://github.com/hyzor/hyzor-morphe-patches/commit/75182ecf8c695de406d694e577d1635b329dfa06))\n* harden update tools ([331de4c](https://github.com/hyzor/hyzor-morphe-patches/commit/331de4c6402c31ed04bd0022847e2c9b3be908e0))\n* rank prerelease qualifiers and document download default ([14441ba](https://github.com/hyzor/hyzor-morphe-patches/commit/14441ba4df153220dd74a05462d35b33ad52de1a))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.22.4-dev.1/patches-1.22.4-dev.1.mpp",
+  "created_at": "2026-12-20T01:15:24",
+  "description": "## [1.22.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.3...v1.22.4) (2026-12-20)\n\n### 🐛 Bug Fixes\n\n* address follow-up review findings ([75182ec](https://github.com/hyzor/hyzor-morphe-patches/commit/75182ecf8c695de406d694e577d1635b329dfa06))\n* harden update tools ([331de4c](https://github.com/hyzor/hyzor-morphe-patches/commit/331de4c6402c31ed04bd0022847e2c9b3be908e0))\n* rank prerelease qualifiers and document download default ([14441ba](https://github.com/hyzor/hyzor-morphe-patches/commit/14441ba4df153220dd74a05462d35b33ad52de1a))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.22.4/patches-1.22.4.mpp",
   "signature_download_url": "",
-  "version": "1.22.4-dev.1"
+  "version": "1.22.4"
 }
