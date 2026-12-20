@@ -783,14 +783,17 @@ force-stop the app so the next test starts cold.
   It exits on the first review, merge/close or completed check suite (each workflow and the CodeRabbit
   report separately). Events before it attaches, or during a reconnect, are lost: (re)start it first,
   wait for its "Listening for events." line (printed again after each reconnect), and only then read
-  `gh pr checks <n>` and the reviews. Repeat until every check has finished and the latest review on the
-  current head has been read and the round handled. Needs a `gh` with `event listen` (2.106+; if it
+  `gh pr checks <n>` and the reviews. Repeat until every check has finished and the round is handled —
+  the latest review on the current head read, or a completed clean pass (defined under Reading reviews).
+  Needs a `gh` with `event listen` (2.106+; if it
   reports `unknown command "event"`, upgrade). Without it, poll
   `gh pr view <n> --json reviews,state` and `gh pr checks <n>` every few minutes.
 - **Reading reviews.** Inspect the **latest CodeRabbit review for the current head commit**, not just the
   check conclusion — the `CodeRabbit` check can conclude `SUCCESS` while the review is still `COMMENTED`:
-  green is not clean, and a clean pass submits no review, only completes its check. Read every review
-  body in full and every inline thread (`coderabbit pullrequest <n> --show-threads --agent`, or
+  green is not clean, and a clean pass submits no review, only completes its check. A clean pass is
+  recognized only when the `CodeRabbit` check concluded `SUCCESS` on the current head **and** no review
+  exists for that head; if a review exists, read it even when the check is green. Read every review body
+  in full and every inline thread (`coderabbit pullrequest <n> --show-threads --agent`, or
   `gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`), plus:
 
   ```bash
@@ -801,7 +804,8 @@ force-stop the app so the next test starts cold.
 
   Always pass `--paginate`: a first page can silently hide comments, and some comments exist only in a
   review body. If another event arrived before you finished, re-run the listener: stop only when the
-  latest review on the current head has been read and the round handled (or the PR is merged/closed).
+  latest review on the current head has been read and the round handled, or the clean-pass condition
+  above is met (or the PR is merged/closed).
 - **Paused reviews:** after enough reviewed commits CodeRabbit pauses automatic reviews, saying "Reviews
   paused" in a PR comment (not a usage limit). The listener doesn't fire on comments, so after every push
   and every listener timeout check with
@@ -813,7 +817,8 @@ force-stop the app so the next test starts cold.
   forever and CodeRabbit leaves a comment "Review comment publication is unconfirmed" with the review.
   Once `CodeRabbit` is the last pending check, restart the listener with `--timeout 15m`; when that
   times out (exit status 8) with it still pending, look for that comment (the same `gh api` command with
-  "publication is unconfirmed"), read it, and comment `@coderabbitai review`.
+  "publication is unconfirmed"), read it, and comment `@coderabbitai review`; then confirm the new
+  review supersedes the stuck run on the current head before treating the round as handled.
 <!-- END SHARED: pr-listener -->
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
