@@ -6,6 +6,9 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 # END SHARED: editorconfig-core
 
+[*.bat]
+end_of_line = crlf
+
 [*.{kt,kts}]
 ktlint_code_style = intellij_idea
 ktlint_standard_no-wildcard-imports = disabled
