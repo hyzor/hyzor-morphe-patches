@@ -821,11 +821,14 @@ force-stop the app so the next test starts cold.
   Once `CodeRabbit` is the last pending check, restart the listener with `--timeout 15m`; when that
   times out (exit status 8) with it still pending, look for that comment (the same `gh api` command with
   "publication is unconfirmed"). Without a listener, poll the pending check for 15 minutes instead, then
-  look for that comment the same way. Then read it, and comment `@coderabbitai review`; then confirm
-  recovery using the Reading reviews commands above — either a review now exists for the current head (it
-  supersedes the stuck run; the stuck run itself may stay listed pending and is exempt per Waiting above),
-  or the rerun completed as a clean pass (`SUCCESS` on the current head, no review for that head) — re-arm
-  the listener to catch the rerun's events, and only then treat the round as handled.
+  look for that comment the same way. Before requesting the replacement, note the latest review id on the
+  current head (or that none exists): a review already there from before the request does not count as the
+  replacement. Then read the comment it leaves, and comment `@coderabbitai review`; then confirm recovery
+  using the Reading reviews commands above — a result newer than your request: either a review for the
+  current head with an id higher than the one noted (it supersedes the stuck run; the stuck run itself may
+  stay listed pending and is exempt per Waiting above), or a `CodeRabbit` run started after the request
+  concluded `SUCCESS` with no newer review (clean pass) — re-arm the listener to catch the rerun's events,
+  and only then treat the round as handled.
 <!-- END SHARED: pr-listener -->
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
