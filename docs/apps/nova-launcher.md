@@ -8,7 +8,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/nova/`](../../patches/src/ma
 |---|---|---|
 | Enable Prime | on | Unlocks the features gated on Nova Prime. |
 | Disable telemetry | on | Stops the analytics consent path, Amplitude, the Novalytics upload and the ad-mediation fetch. |
-| Remove internet & tracking permissions | off | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
+| Remove internet & tracking permissions | on | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
 
 ## Why 8.9.5 is not supported
 
@@ -133,8 +133,8 @@ account.
 
 The two privacy patches from [issue #71](https://github.com/hyzor/hyzor-morphe-patches/issues/71)
 are independent: one edits DEX, the other the manifest, and neither declares a
-dependency on the other. The telemetry patch is on by default; the internet-removal patch is
-opt-in because it changes what the launcher can do.
+dependency on the other. Both patches are on by default. The internet-removal patch also
+removes network access, so users who need Nova's online features can deselect it.
 
 ### Disable telemetry (default on)
 
@@ -187,9 +187,11 @@ so it never runs.
 Every hook above silences a reporter; none of them changes what the launcher does. That rule is
 why Firebase's own Remote Config fetch is deliberately **not** touched — Nova reads feature
 flags from it, so forcing it to fail would pin those flags to the bundled defaults — and why the
-offline mode is a separate, opt-in patch instead of a side effect of this one.
+offline mode is a separate patch instead of a side effect of this one. The internet-removal patch
+is enabled by default, but can be deselected when Nova's online features are needed.
 
-The cost of staying functional is that the Firebase SDK's own plumbing still runs:
+When the internet-removal patch is deselected to keep Nova online, the Firebase SDK's own
+plumbing still runs:
 `FirebaseInitProvider` initialises `FirebaseApp`, Crashlytics logs
 `Initializing Firebase Crashlytics 20.1.0`, and the Remote Config fetch plus its Firebase
 Installations registration still reach Google. Those are infrastructure calls, not analytics:
@@ -209,7 +211,7 @@ argument does use `l()`, so that part is covered by the consent hook directly.
 
 Making the app silent on the wire is what the internet patch is for.
 
-### Remove internet & tracking permissions (default off)
+### Remove internet & tracking permissions (default on)
 
 A manifest-only patch. It removes seven permissions — `INTERNET`, `AD_ID`,
 `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, both
@@ -224,8 +226,8 @@ Services. The core launcher keeps working — home screen, drawer, gestures, wid
 backup/restore and local search are all local.
 
 The cost is the internet-facing surface: weather, Nova Now promo cards, Sesame integrations,
-Nova AI and update checks stay empty. That is why the patch is `default = false` and has to be
-selected explicitly.
+Nova AI and update checks stay empty. The patch is enabled by default; deselect it if those
+online features are needed.
 
 ## First-run onboarding
 
@@ -255,7 +257,48 @@ Nothing in this flow needs an account.
 
 ## Verification
 
+The earlier 9.0.7 record below predates the default change: in that run “default set” means the
+previous Prime + telemetry selection, and internet removal was checked separately. The
+all-default combination was re-tested on PR #167 and passes.
+
 ### 9.0.7 (current target)
+
+#### All-default set (PR #167)
+
+Toolchain: Morphe CLI **2.7.0** (2.8.0 update offered, not installed), bundle
+`patches-1.22.4.mpp` (built from PR #167 `d2f984f`), JDK 21, Pixel_9 AVD
+(`sdk_gphone64_x86_64`, Android 16 / API 36).
+
+- `./gradlew :patches:buildAndroid` passed, including `checkAndroidApi`.
+- The default set applied with `--validate` (`Changed 7 of 54822 classes to mutable`), applying
+  `Disable telemetry`, `Enable Prime` and `Remove internet & tracking permissions` together.
+- Patched manifest (`aapt2`): `enabled=false` count 12 → 32 (all 20 target components) and none
+  of the seven removed permissions is declared; `dumpsys package` confirms no `INTERNET`, `AD_ID`
+  or `CHECK_LICENSE`. Signer on the build is the project key (`07c15a63…`).
+- Emulator: clean install opens the welcome card; **Skip setup** → role dialog → **Set as
+  default** lands on the home screen. Home, drawer, local search (Gmail result with Compose
+  shortcut and search providers; no web suggestions), Settings (version row reads `Nova Prime
+  90700 (9.0.7)`) and the Themes page all render. Nova Now is off by default; after enabling
+  **Show before first page** it opens to its local onboarding (Calendar/Contact cards) and stays
+  up. Settings still shows the Theme promo; **Browse themes** opens the Themes page with AI theme
+  creation locked behind Nova Plus and built-in/import themes available; logcat notes
+  `nova_themes_catalog_url` is absent from Remote Config.
+- Cold start after force-stop: no fatal exception, **0** `Amplitude` lines, 9 network-denial
+  lines (`SecurityException: Permission denied (missing INTERNET permission?)`,
+  `android_getaddrinfo failed: EAI_NODATA`/`EPERM`). Firebase Crashlytics and Remote Config still
+  initialise and log their warnings as expected.
+- Screenshots: `13-90700-defaults-all-welcome.png`, `14-90700-defaults-all-after-skip.png`,
+  `15-90700-defaults-all-home.png`, `16-90700-defaults-all-drawer.png`,
+  `17-90700-defaults-all-search.png`, `18-90700-defaults-all-settings.png`,
+  `19-90700-defaults-all-themes.png`, `20-90700-defaults-all-settings-bottom.png`,
+  `22-90700-defaults-all-settings-search-novanow.png`,
+  `23-90700-defaults-all-novanow-toggle.png`, `24-90700-defaults-all-novanow.png`,
+  `25-90700-defaults-all-novanow-addcard.png`, `26-90700-defaults-all-cold-home.png` (all under
+  `screenshots/`). Log: `harness/log-defaults-all.txt`.
+- Not exercised: weather card fetch, Nova Now cloud cards, Nova AI, Sesame, widgets, local
+  backup/restore, the Plus tier and the Korean consent flow; no packet capture.
+
+#### Earlier 9.0.7 record (pre-default change)
 
 Toolchain: Morphe CLI **2.6.3**, bundle `patches-1.22.2.mpp` (built from `dev`), JDK 21.
 
