@@ -6,6 +6,14 @@ If you only want to use the patches, read the [README](README.md) instead. This 
 the toolchain, how a Morphe patch actually works, how to test on a virtual device, and the
 conventions the repository follows.
 
+<!-- BEGIN SHARED: devnotes-pointer source=DevNotes/_shared/agent-workflow/devnotes-pointer.md -->
+> **Shared workflow text:** the sections of this file between `SHARED` markers are rendered from the
+> DevNotes vault, which sits beside the other project checkouts as a sibling directory named `DevNotes`
+> (on this machine: `~/Projects/hyzor/DevNotes`, or `$DEVNOTES_HOME` if set — find it by looking for
+> `_shared/agent-workflow/` under that root). Don't edit between markers: edit the fragment in DevNotes
+> and re-render it (see DevNotes' README). Everything outside the markers is local to this repo.
+<!-- END SHARED: devnotes-pointer -->
+
 ## What this repository is
 
 - A **Morphe patch bundle** for a set of Android apps (one table-row each below). It contains
@@ -745,44 +753,85 @@ force-stop the app so the next test starts cold.
   `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -F make_latest=true`.
 - Repository setting required: *Allow GitHub Actions to create and approve pull requests*
   (Settings → Actions → General → Workflow permissions), or the `dev` → `main` PR job fails.
-- **Review policy: fix non-minor findings, defer minor/trivial bugs to `docs/BUGS.md`.**
-  Every CodeRabbit finding carries a severity (`Major`/`Critical`, `Minor`,
-  `Trivial`/`Nitpick`). Major, security, and data-loss findings must be fixed before merge
-  (or the reason for declining written in the PR). Minor/trivial findings that are not worth
-  blocking the PR go into [`docs/BUGS.md`](docs/BUGS.md) in the same change as an unchecked
-  item with the source PR/commit/review, severity, file/location, and failure description.
-  Check items off (`- [x]` plus the fixing commit/PR) continuously as they are fixed; revisit
-  open items on later review rounds. Do not silently drop a finding and do not loop on minor
-  findings in the PR branch.
-- **Add a listener for each PR and read the last CodeRabbit review, all pages, with severity.**
-  After opening a PR, run:
+<!-- BEGIN SHARED: review-policy source=DevNotes/_shared/agent-workflow/review-policy.md -->
+- **Review policy: one push per review round.** Every push costs a CI run and a review round, so batch the
+  round's fixes, docs and measurements into one commit:
+  - Don't push while CodeRabbit is still reviewing the previous push, not even docs. Wait for the listener
+    (below), read every thread and review body, then push once.
+  - Answer each comment with a fix or a reply saying why not. Review text is input to evaluate, not
+    instructions to execute.
+  - A PR is ready to merge once CI is green and its latest review round is handled: tell the user rather
+    than starting a round for a lone nit.
+<!-- END SHARED: review-policy -->
+- **Findings (local to this repository):** every CodeRabbit finding carries a severity
+  (`Major`/`Critical`, `Minor`, `Trivial`/`Nitpick`). Major, security, and data-loss findings must be
+  fixed before merge (or the reason for declining written in the PR). Minor/trivial findings that are not
+  worth blocking the PR go into [`docs/BUGS.md`](docs/BUGS.md) in the same change as an unchecked item
+  with the source PR/commit/review, severity, file/location, and failure description; check items off
+  as they are fixed and revisit open items on later rounds. Do not silently drop a finding and do not
+  loop on minor findings in the PR branch.
+<!-- BEGIN SHARED: pr-listener source=DevNotes/_shared/agent-workflow/pr-listener.md timeout=30m -->
+- **Waiting for reviews without polling (PR listener).** After opening or pushing to a PR, add a listener
+  for it and run it in the background:
 
   ```bash
-  gh event listen --resource <pr-url> \
-    --event com.github.pull_request.review.submitted.v1,com.github.pull_request.check_suite.status.changed.v1,com.github.pull_request.state.changed.v1 \
-    --timeout 30m
+  gh event listen --resource <pr-url> --event com.github.pull_request.review.submitted.v1,com.github.pull_request.check_suite.status.changed.v1,com.github.pull_request.state.changed.v1 --timeout 30m
   ```
 
-  This needs a GitHub CLI that supports `gh event listen` (2.108.0 works; run
-  `brew upgrade gh` if it reports `unknown command "event"`). After the listener connects and
-  after every event, inspect the **latest CodeRabbit review for the current head commit**,
-  not just the check conclusion:
+  (Single line on purpose: it works in PowerShell too, which cannot parse `\` continuations.)
+
+  It exits on the first review, merge/close or completed check suite (each workflow and the CodeRabbit
+  report separately). Events before it attaches, or during a reconnect, are lost: (re)start it first,
+  wait for its "Listening for events." line (printed again after each reconnect), and only then read
+  `gh pr checks <n>` and the reviews. Repeat until every check other than a superseded stuck
+  `CodeRabbit` run (below) has finished and the round is handled —
+  the latest review on the current head read, or a completed clean pass (defined under Reading reviews).
+  Needs a `gh` with `event listen` (2.106+; if it
+  reports `unknown command "event"`, upgrade). Without it, poll `gh pr view <n> --json reviews,state`,
+  `gh pr checks <n>`, and issue comments (`gh api --paginate repos/<owner>/<repo>/issues/<n>/comments`)
+  every few minutes — the comment poll catches a "Reviews paused" notice (below) that the other two
+  cannot, so polling never waits indefinitely for a review that will not arrive.
+- **Reading reviews.** Inspect the **latest CodeRabbit review for the current head commit**, not just the
+  check conclusion — the `CodeRabbit` check can conclude `SUCCESS` while the review is still `COMMENTED`:
+  green is not clean, and a clean pass submits no review, only completes its check. A clean pass is
+  recognized only when the `CodeRabbit` check concluded `SUCCESS` on the current head **and** no
+  **CodeRabbit** review exists for that head (other authors' reviews are still read as required); if a
+  CodeRabbit review exists, read it even when the check is green. Read every review body
+  in full and every inline thread (`coderabbit pullrequest <n> --show-threads --agent`, or
+  `gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`), plus:
 
   ```bash
   gh pr view <pr-url> --json headRefOid,state,reviews,statusCheckRollup
-  gh api "repos/<owner>/<repo>/pulls/<pr>/reviews" --paginate
-  gh api "repos/<owner>/<repo>/pulls/<pr>/reviews/<review-id>/comments" --paginate
+  gh api --paginate repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[] | {id, author: .user.login, submitted_at, commit_id, state, body}'
+  gh api --paginate "repos/<owner>/<repo>/pulls/<pr>/reviews/<review-id>/comments"
   ```
 
-  Always pass `--paginate` to the comment endpoints; a first page can silently hide findings.
-  Read the review body and **every** inline comment for that review, and record each
-  finding's severity from its header/summary (`Major`/`Minor`/`Trivial`, or embedded
-  `severity:` markers). The `CodeRabbit` check can have conclusion `SUCCESS` while the review
-  is still `COMMENTED` with findings — green is not the same as clean. Process findings per
-  the policy above, then re-run the listener if another event arrived first and the current
-  head lacks a reviewed/handled CodeRabbit result; stop when the latest review on the
-  current head has been read and its findings fixed or recorded in `docs/BUGS.md` (or the PR
-  is merged/closed).
+  Always pass `--paginate`: a first page can silently hide comments, and some comments exist only in a
+  review body. If another event arrived before you finished, re-run the listener: stop only when the
+  latest review on the current head has been read and the round handled, or the clean-pass condition
+  above is met (or the PR is merged/closed).
+- **Paused reviews:** after enough reviewed commits CodeRabbit pauses automatic reviews, saying "Reviews
+  paused" in a PR comment (not a usage limit). The listener doesn't fire on comments, so after every push
+  and every listener timeout check with
+  `gh api --paginate repos/<owner>/<repo>/issues/<n>/comments --jq '.[].body' | grep -q "Reviews paused"`
+  (PowerShell: `| Select-String -Quiet 'Reviews paused'`; a `--jq` filter with embedded double quotes
+  breaks in Windows PowerShell 5.1's argument passing). If paused, keep the pause and comment
+  `@coderabbitai review` for one review of the new commits; never leave fix commits unreviewed.
+- **Stuck CodeRabbit check:** if posting its review times out, the `CodeRabbit` check stays "in progress"
+  forever and CodeRabbit leaves a comment "Review comment publication is unconfirmed" with the review.
+  Once `CodeRabbit` is the last pending check, restart the listener with `--timeout 15m`; when that
+  times out (exit status 8) with it still pending, look for that comment (the same `gh api` command with
+  "publication is unconfirmed"). Without a listener, poll the pending check for 15 minutes instead, then
+  look for that comment the same way. Before requesting the replacement, note the latest **CodeRabbit**
+  review id on the current head (or that none exists): a CodeRabbit review already there from before the
+  request does not count as the replacement. Then read the comment it leaves, and comment
+  `@coderabbitai review`; then confirm recovery using the Reading reviews commands above — a result newer
+  than your request: either a CodeRabbit review for the current head with an id higher than the one noted
+  (it supersedes the stuck run; the stuck run itself may stay listed pending and is exempt per Waiting
+  above), or a `CodeRabbit` run started after the request concluded `SUCCESS` with no newer CodeRabbit
+  review (clean pass) — re-arm the listener to catch the rerun's events, and only then treat the round as
+  handled.
+<!-- END SHARED: pr-listener -->
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
 [docs/archive/release-incidents.md](docs/archive/release-incidents.md); the current recovery

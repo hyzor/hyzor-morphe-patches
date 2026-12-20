@@ -21,7 +21,7 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.22.4](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.4)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.22.5-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.22.5-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**57 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ There is deliberately no tracking patch: the telemetry audit found nothing to di
 Returns `true` from the static Prime gate and the subscription-on-record check, and seeds the
 app's own direct-license state; the newer Plus tier stays gated. Telemetry off forces the
 app's own "consent not granted" state and stops Amplitude and the ad fetch; the internet patch
-removes `INTERNET` outright and is off by default.
+removes `INTERNET` outright and is enabled by default.
 
 [Port notes, hook map and on-device verification →](docs/apps/nova-launcher.md)
 
