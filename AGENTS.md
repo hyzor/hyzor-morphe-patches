@@ -723,6 +723,9 @@ force-stop the app so the next test starts cold.
 
 - Work on `dev` (or a feature branch that merges into it). `main` is stable; documentation-only
   changes may go straight to `main` with a `docs:` commit.
+- **PRs into `dev` are squash-merged** — one commit per PR. Keep the PR title in
+  conventional-commit form (`type(scope): summary`): it becomes the commit subject. Rebase
+  merging is disabled in the repository settings; merge commits are reserved for `dev` → `main`.
 - **Fetch before you branch and again before you open a PR.** `git status` compares against
   the cached `origin/dev` ref, not the server, so a clean tree can still be hours behind.
   Run `git fetch origin` and check `git log --oneline HEAD..origin/dev` first; a stale base is
@@ -735,8 +738,8 @@ force-stop the app so the next test starts cold.
   `oneweather`, `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
-  a stable release. `chore`, `docs` and `ci` commits never publish. Merge `dev` into `main`
-  with a merge commit — don't squash, the history is what semantic-release reads.
+  a stable release. `chore`, `docs` and `ci` commits never publish. Use a merge commit for
+  `dev` → `main` — never squash or rebase that PR; the history is what semantic-release reads.
 - The release job runs `gradle-semantic-release-plugin`, regenerates `patches-list.json`, the
   README bundle index and `PATCHES.md`, commits them with `[skip ci]`, publishes and attests
   the bundle, commits `patches-bundle.json` once the asset exists, and backmerges `main` into

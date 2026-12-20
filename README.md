@@ -269,9 +269,10 @@ source fails it prints manual download links, the expected variant and the targe
 Before downloading, it checks the requested version against the latest known one and
 refuses an older build unless `--allow-older` is passed.
 
-- Make changes on `dev`. `fix:` / `feat:` / `bump:` commits produce pre-releases;
-  `chore:`, `docs:` and `ci:` commits do not.
-- Merge `dev` into `main` (merge, don't squash) for a stable release. Documentation-only
+- Make changes on `dev`; PRs into `dev` are squash-merged, so keep the PR title in
+  conventional-commit form (`type(scope): summary`). `fix:` / `feat:` / `bump:` commits produce
+  pre-releases; `chore:`, `docs:` and `ci:` commits do not.
+- Merge `dev` into `main` (merge commit, don't squash) for a stable release. Documentation-only
   changes may go straight to `main` with a `docs:` commit.
 - Enable *Allow GitHub Actions to create and approve pull requests* in
   Settings → Actions → General → Workflow permissions, or the `dev` → `main` PR
