@@ -138,9 +138,13 @@ TMP_DIRS = {
 
 ALLOWED_HOSTS = {
     "apkmirror": ("apkmirror.com",),
-    # APKMirror's download.php redirects the final file download to a presigned Cloudflare
-    # R2 URL; metadata requests stay on apkmirror.com.
-    "apkmirror_download": ("apkmirror.com", "r2.cloudflarestorage.com"),
+    # APKMirror's download.php redirects the final file download to a presigned URL in
+    # APKMirror's Cloudflare R2 account; metadata requests stay on apkmirror.com. Pin the
+    # account host (the R2 subdomain) rather than all of r2.cloudflarestorage.com.
+    "apkmirror_download": (
+        "apkmirror.com",
+        "eb5e7388c3df147b74dd2379b7cf8323.r2.cloudflarestorage.com",
+    ),
     "apkpure": ("apkpure.com",),
     "apkpure_download": ("apkpure.com", "winudf.com"),
     "uptodown": ("uptodown.com", "uptodown.net"),
