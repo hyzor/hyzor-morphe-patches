@@ -13,9 +13,71 @@ on:
   push:
 
 jobs:
+  # Docs-only pushes (only *.md or docs/**) do not run the release job at all; they
+  # still need the backmerge on main. This job makes that decision without invoking
+  # Gradle, so a docs push can never fail on Maven Central rate limits.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.detect.outputs.docs_only }}
+      release_branch: ${{ steps.detect.outputs.release_branch }}
+      release_commits: ${{ steps.detect.outputs.release_commits }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect push scope
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          docs_only=false
+          release_commits=true
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            if [[ "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]] \
+              && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
+              && git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+              files="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")"
+              if [[ -n "$files" ]] && ! grep -vE '^(docs/|.*\.md$)' <<< "$files" | grep -q .; then
+                docs_only=true
+              fi
+              subjects="$(git log --no-merges --format=%s "$BEFORE_SHA..$HEAD_SHA")"
+              bodies="$(git log --no-merges --format=%B "$BEFORE_SHA..$HEAD_SHA")"
+              release_commits=false
+              if grep -qE '^(feat|fix|perf|bump|revert)(\([^)]*\))?!?:|^build\(Needs bump\)!?:|^[A-Za-z0-9_-]+(\([^)]*\))?!:' <<< "$subjects"; then
+                release_commits=true
+              fi
+              if [[ "$release_commits" == "false" ]] && grep -qE '^BREAKING[ -]CHANGE:' <<< "$bodies"; then
+                release_commits=true
+              fi
+              if [[ "$docs_only" == "true" && "$release_commits" == "true" ]]; then
+                # A docs-path change whose commit itself is release-triggering still runs
+                # semantic-release, so keep the job instead of silently suppressing a release.
+                docs_only=false
+              fi
+            else
+              echo "::warning::Cannot inspect ${BEFORE_SHA}..${HEAD_SHA}; treating as a non-docs push with release-triggering commits"
+            fi
+          fi
+          release_branch=false
+          if [[ "$REF_NAME" == "main" || "$REF_NAME" == "dev" ]]; then
+            release_branch=true
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "release_branch=$release_branch" >> "$GITHUB_OUTPUT"
+          echo "release_commits=$release_commits" >> "$GITHUB_OUTPUT"
+
   release:
     name: Release
-    if: ${{ !inputs.attest_tag }}
+    needs: changes
+    # Docs-only pushes never pay for Gradle; this job does not start at all.
+    if: ${{ !inputs.attest_tag && needs.changes.outputs.docs_only != 'true' }}
     permissions:
       contents: write
       packages: write
@@ -33,26 +95,31 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
 
       - name: Setup Node.js
+        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
           cache: 'npm'
 
       - name: Install dependencies
+        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true'
         run: npm install
 
       # Semantic release runs its own Gradle build command.
-      # Only dev and main branch will generate a release as specified by .releaserc
+      # Only dev and main with release-triggering commits run semantic-release; other
+      # branches and non-release commits only verify compilation below.
       - name: Release
+        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true'
         uses: cycjimmy/semantic-release-action@v8
         id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Attest
-        if: steps.release.outputs.new_release_published == 'true'
+        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true' && steps.release.outputs.new_release_published == 'true'
         uses: actions/attest-build-provenance@v4
         with:
           subject-name: 'Hyzor Patches ${{ steps.release.outputs.new_release_git_tag }}'
@@ -63,7 +130,7 @@ jobs:
       # already public and skip the attestation above. It is allowed to fail there; this step
       # is what makes a missing patches-bundle.json red, and it names the repair.
       - name: Verify patches-bundle.json
-        if: steps.release.outputs.new_release_published == 'true'
+        if: needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true' && steps.release.outputs.new_release_published == 'true'
         env:
           VERSION: ${{ steps.release.outputs.new_release_version }}
           BRANCH: ${{ github.ref_name }}
@@ -77,10 +144,11 @@ jobs:
           echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${VERSION}'; run the Repair release workflow for v${VERSION}"
           exit 1
 
-      # Always verify compilation when semantic-release did not publish a release.
-      # This covers non-main/dev branches, chore commits, docs commits, etc.
+      # Verify compilation whenever semantic-release did not publish a release: non-main/dev
+      # branches, non-release commit types, and code changes without a release commit. Docs-only
+      # pushes skipped the whole job above.
       - name: Verify project compiles
-        if: steps.release.outputs.new_release_published != 'true'
+        if: ${{ needs.changes.outputs.release_branch != 'true' || needs.changes.outputs.release_commits != 'true' || steps.release.outputs.new_release_published != 'true' }}
         run: ./gradlew :patches:buildAndroid clean --no-daemon
 
   # Finishes a release that was published but not completed: attests the asset when the run
@@ -201,9 +269,10 @@ jobs:
   # This must run after the release job, because release commits do not trigger workflows.
   backmerge:
     name: Back merge main to dev
-    needs: release
-    # Runs even if the release failed, so the branches stay in sync.
-    if: ${{ !cancelled() && !inputs.attest_tag && github.ref == 'refs/heads/main' }}
+    needs: [changes, release]
+    # Runs even if the release job failed or was skipped (docs-only push on main), so the
+    # branches stay in sync.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'failure' || needs.release.result == 'skipped') && !inputs.attest_tag && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

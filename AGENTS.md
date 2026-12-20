@@ -740,10 +740,13 @@ force-stop the app so the next test starts cold.
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
   a stable release. `chore`, `docs` and `ci` commits never publish. Use a merge commit for
   `dev` → `main` as well — never squash or rebase; the history is what semantic-release reads.
-- The release job runs `gradle-semantic-release-plugin`, regenerates `patches-list.json`, the
-  README bundle index and `PATCHES.md`, commits them with `[skip ci]`, publishes and attests
-  the bundle, commits `patches-bundle.json` once the asset exists, and backmerges `main` into
-  `dev`. The metadata push retries via `.github/scripts/git_push_retry.sh`, treats a push
+- A preflight job skips the release job for docs-only pushes (all changed paths are `*.md`
+  or under `docs/`), runs semantic-release only on `main`/`dev` when the pushed range has a
+  release-triggering commit, and leaves other pushes to `Verify project compiles`; the
+  backmerge still runs on `main`, and `setup-java` keeps the Gradle cache. The release job
+  runs `gradle-semantic-release-plugin`, regenerates `patches-list.json`, the README bundle
+  index and `PATCHES.md`, commits them with `[skip ci]`, publishes and attests the bundle,
+  commits `patches-bundle.json` once the asset exists, and backmerges `main` into `dev`. The metadata push retries via `.github/scripts/git_push_retry.sh`, treats a push
   whose ref landed as success, and cannot abort the job: a metadata hiccup never costs the
   attestation because the run's `Verify patches-bundle.json` step fails afterwards instead.
   `downloadUrlTemplate` uses `${host}` (substituted by `@MorpheApp/changelog`), so the domain
