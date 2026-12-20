@@ -418,9 +418,9 @@ section, `docs/apps/` or this file, it is only half-added. Work through all of:
    `formFactor`) and the patch/fingerprint package, following the layout above.
 2. Add the app to `tools/verify_fingerprints.py`: `MARKERS`, `TARGETS` and, for any method
    name that can be overloaded, `REQUIRED_PARAMS`. Add its APKMirror and/or Uptodown slugs
-   to `LISTINGS` in `tools/check_updates.py` (APKPure needs only the package name), and its
-   `.tmp/` folder name to `TMP_DIRS` in `tools/download_app.py` (plus `GITHUB_REPOS` if the
-   publisher has GitHub releases).
+   to `LISTINGS` in `tools/check_updates.py` (APKPure needs only the package name; add the
+   publisher repo to `GITHUB_REPOS` there if it has GitHub releases), and its `.tmp/` folder
+   name to `TMP_DIRS` in `tools/download_app.py`.
 3. Attribute the port in the source header, `NOTICE`, and the *Credits* section of the root
    `README.md`; the *License* section at the bottom only carries the GPLv3 text and links.
 4. Add `docs/apps/<app>.md`, the app's handbook: how the license/entitlement is decided, the

@@ -62,8 +62,9 @@ HOST_DELAYS = (
 )
 DEFAULT_HOST_DELAY = 0.4
 CACHE_PATH = ROOT / ".tmp" / "_shared" / "check_updates-cache.json"
-CACHE_SCHEMA = 1
+CACHE_SCHEMA = 2
 DEFAULT_MAX_AGE_MINUTES = 120
+GITHUB_REPOS = {"projectivy": "spocky/miproja1"}
 
 
 @dataclass(frozen=True)
@@ -141,8 +142,20 @@ class App:
     folder: str
     name: str
     package: str
-    version: str
+    targets: tuple[str, ...]
     min_sdk: int | None = None
+
+    @property
+    def version(self) -> str:
+        newest = self.targets[0]
+        for target in self.targets[1:]:
+            if compare_versions(target, newest) > 0:
+                newest = target
+        return newest
+
+    @property
+    def supported_label(self) -> str:
+        return " / ".join(self.targets) if len(self.targets) > 1 else self.targets[0]
 
 
 @dataclass(frozen=True)
@@ -212,15 +225,13 @@ def parse_constants(path: Path) -> App:
 
     if not versions:
         raise ValueError(f"{path}: no AppTarget(version = ...) found")
-    if len(versions) != 1:
-        raise ValueError(f"{path}: multiple AppTarget versions found: {', '.join(versions)}")
 
     min_sdk = next(iter(min_sdks)) if len(min_sdks) == 1 else None
     return App(
         folder=folder,
         name=name,
         package=package,
-        version=versions[0],
+        targets=tuple(versions),
         min_sdk=min_sdk,
     )
 
@@ -431,15 +442,22 @@ def fetch_apkpure(package: str) -> list[Release]:
     ]
 
 
+def uptodown_version_from_page(body: str) -> str | None:
+    version_match = re.search(r'"softwareVersion"\s*:\s*"([^"]+)"', body)
+    if not version_match:
+        version_match = re.search(r'<div class="version">\s*([^<]+?)\s*</div>', body)
+    if not version_match:
+        return None
+    return html.unescape(version_match.group(1).strip())
+
+
 def fetch_uptodown(slug: str, package: str) -> list[Release]:
     url = f"https://{slug}.en.uptodown.com/android"
     body, final = fetch(url)
     if package not in body:
         raise SourceError("page does not mention the package name")
-    version_match = re.search(r'"softwareVersion"\s*:\s*"([^"]+)"', body)
-    if not version_match:
-        version_match = re.search(r'<div class="version">\s*([^<]+?)\s*</div>', body)
-    if not version_match:
+    version = uptodown_version_from_page(body)
+    if not version:
         raise SourceError("version not found")
     date_match = re.search(r'"datePublished"\s*:\s*"(\d+)"', body)
     date = None
@@ -455,12 +473,28 @@ def fetch_uptodown(slug: str, package: str) -> list[Release]:
     return [
         Release(
             source="Uptodown",
-            version=html.unescape(version_match.group(1).strip()),
+            version=version,
             beta=False,
             date=date,
             url=final,
         )
     ]
+
+
+def fetch_github(repo: str) -> list[Release]:
+    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    body, final = fetch(url)
+    try:
+        payload = json.loads(body)
+    except ValueError as error:
+        raise SourceError(f"invalid GitHub release JSON: {error}") from error
+    tag = str(payload.get("tag_name") or "").lstrip("v")
+    if not tag:
+        raise SourceError("GitHub release has no tag_name")
+    published = str(payload.get("published_at") or "")
+    date = published[:10] if len(published) >= 10 else None
+    page = str(payload.get("html_url") or f"https://github.com/{repo}/releases")
+    return [Release(source="GitHub", version=tag, beta=False, date=date, url=page)]
 
 
 # ---------------------------------------------------------------------------
@@ -554,19 +588,19 @@ def save_cache(checks: list[AppCheck], path: Path = CACHE_PATH) -> None:
     temp.replace(path)
 
 
-def cached_latest_version(
+def cached_versions(
     app: App, max_age_minutes: int = DEFAULT_MAX_AGE_MINUTES
-) -> tuple[str | None, int | None]:
-    """Return (latest_version, age_seconds) from a fresh cache, if available."""
+) -> tuple[list[Release], int | None]:
+    """Return (cached_releases, age_seconds) from a fresh cache, if available."""
     cache = load_cache()
     if cache is None:
-        return None, None
+        return [], None
     age = int(time.time() - float(cache["fetched_at"]))
     if age < 0 or age > max_age_minutes * 60:
-        return None, age
+        return [], age
     entry = cache.get("apps", {}).get(app.folder)
     if not isinstance(entry, dict):
-        return None, age
+        return [], age
     releases: list[Release] = []
     for raw in entry.get("releases", []):
         if not isinstance(raw, dict):
@@ -583,7 +617,15 @@ def cached_latest_version(
             )
         except (KeyError, TypeError):
             continue
-    newest = newest_group(group_releases(releases))
+    return releases, age
+
+
+def cached_latest_version(
+    app: App, max_age_minutes: int = DEFAULT_MAX_AGE_MINUTES
+) -> tuple[str | None, int | None]:
+    """Return (latest_version, age_seconds) from a fresh cache, if available."""
+    releases, age = cached_versions(app, max_age_minutes)
+    newest = newest_group(group_releases(releases)) if releases else None
     return (newest[0] if newest else None), age
 
 
@@ -625,6 +667,16 @@ def run_checks(apps: list[App]) -> list[AppCheck]:
                     ),
                 )
             )
+        if app.folder in GITHUB_REPOS:
+            repo = GITHUB_REPOS[app.folder]
+            tasks.append(
+                (
+                    app.folder,
+                    "GitHub",
+                    f"https://github.com/{repo}/releases",
+                    lambda repo=repo: fetch_github(repo),
+                )
+            )
 
     def run_one(task):
         folder, source, _url, func = task
@@ -652,6 +704,9 @@ def group_releases(releases: list[Release]) -> dict[tuple[tuple[int, ...], str],
     return groups
 
 
+SOURCE_ORDER = {"APKMirror": 0, "Uptodown": 1, "APKPure": 2, "GitHub": 3}
+
+
 def newest_group(
     groups: dict[tuple[tuple[int, ...], str], list[Release]],
 ) -> tuple[str, list[Release]] | None:
@@ -665,9 +720,9 @@ def newest_group(
     if best_key is None:
         return None
     group = groups[best_key]
-    # Keep a stable display spelling: prefer APKMirror's, then APKPure's, then Uptodown's.
-    order = {"APKMirror": 0, "APKPure": 1, "Uptodown": 2}
-    version = sorted(group, key=lambda release: order.get(release.source, 9))[0].version
+    version = sorted(
+        group, key=lambda release: SOURCE_ORDER.get(release.source, 9)
+    )[0].version
     return version, group
 
 
@@ -676,17 +731,18 @@ def group_is_beta(group: list[Release]) -> bool:
 
 
 def group_preferred_date(group: list[Release]) -> str | None:
-    order = {"APKMirror": 0, "APKPure": 1, "Uptodown": 2}
     dated = [release for release in group if release.date]
     if not dated:
         return None
-    return sorted(dated, key=lambda release: (order.get(release.source, 9), release.date))[0].date
+    return sorted(
+        dated,
+        key=lambda release: (SOURCE_ORDER.get(release.source, 9), release.date),
+    )[0].date
 
 
 def group_sources(group: list[Release]) -> list[str]:
-    order = {"APKMirror": 0, "APKPure": 1, "Uptodown": 2}
     names: list[str] = []
-    for release in sorted(group, key=lambda release: order.get(release.source, 9)):
+    for release in sorted(group, key=lambda release: SOURCE_ORDER.get(release.source, 9)):
         if release.source not in names:
             names.append(release.source)
     return names
@@ -694,8 +750,9 @@ def group_sources(group: list[Release]) -> list[str]:
 
 def group_primary_link(group: list[Release]) -> str:
     # Prefer the source the downloader would try first for a manual hand-off.
-    order = {"APKMirror": 0, "Uptodown": 1, "APKPure": 2}
-    return sorted(group, key=lambda release: order.get(release.source, 9))[0].url
+    return sorted(
+        group, key=lambda release: SOURCE_ORDER.get(release.source, 9)
+    )[0].url
 
 
 # ---------------------------------------------------------------------------
@@ -714,7 +771,7 @@ def print_update_rows(updates: list[tuple[AppCheck, str, list[Release]]], verbos
         rows.append((check, latest, detail, link))
 
     name_width = max(len(check.app.name) for check, _, _, _ in rows)
-    supported_width = max(len(check.app.version) for check, _, _, _ in rows)
+    supported_width = max(len(check.app.supported_label) for check, _, _, _ in rows)
     latest_width = max(len(latest) for _, latest, _, _ in rows)
 
     if verbose:
@@ -725,7 +782,7 @@ def print_update_rows(updates: list[tuple[AppCheck, str, list[Release]]], verbos
         for check, latest, _detail, link in rows:
             print(
                 f"  {check.app.name:<{name_width}}  "
-                f"{check.app.version:<{supported_width}}  "
+                f"{check.app.supported_label:<{supported_width}}  "
                 f"{latest:<{latest_width}}  {link}"
             )
             print_sources(check)
@@ -739,7 +796,7 @@ def print_update_rows(updates: list[tuple[AppCheck, str, list[Release]]], verbos
     for check, latest, detail, link in rows:
         print(
             f"  {check.app.name:<{name_width}}  "
-            f"{check.app.version:<{supported_width}}  "
+            f"{check.app.supported_label:<{supported_width}}  "
             f"{latest:<{latest_width}}  "
             f"{detail:<{detail_width}}  {link}"
         )
@@ -780,11 +837,15 @@ def print_report(checks: list[AppCheck], updates_only: bool, verbose: bool) -> i
             name_width = max(len(check.app.name) for check in current)
             if verbose:
                 for check in current:
-                    print(f"  {check.app.name:<{name_width}}  {check.app.version}")
+                    print(
+                        f"  {check.app.name:<{name_width}}  {check.app.supported_label}"
+                    )
                     print_sources(check)
             else:
                 for check in current:
-                    print(f"  {check.app.name:<{name_width}}  {check.app.version}")
+                    print(
+                        f"  {check.app.name:<{name_width}}  {check.app.supported_label}"
+                    )
             print()
 
         if ahead:
@@ -793,7 +854,7 @@ def print_report(checks: list[AppCheck], updates_only: bool, verbose: bool) -> i
             name_width = max(len(check.app.name) for check, _ in ahead)
             for check, version in ahead:
                 print(
-                    f"  {check.app.name:<{name_width}}  {check.app.version}  "
+                    f"  {check.app.name:<{name_width}}  {check.app.supported_label}  "
                     f"(listings: {version})"
                 )
                 if verbose:
@@ -801,7 +862,7 @@ def print_report(checks: list[AppCheck], updates_only: bool, verbose: bool) -> i
             print()
     else:
         if not updates:
-            print("All apps are up to date.")
+            print("No newer versions were found.")
         else:
             print_update_rows(updates, verbose)
             print()
@@ -820,7 +881,7 @@ def print_report(checks: list[AppCheck], updates_only: bool, verbose: bool) -> i
         for source, message in check.errors
         if check.releases
     ]
-    if warnings and not verbose:
+    if warnings and (not verbose or updates_only):
         print("Source warnings:")
         for name, source, message in warnings:
             print(f"  {name}: {source}: {message}")
