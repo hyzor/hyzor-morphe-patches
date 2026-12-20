@@ -12,10 +12,101 @@ on:
         default: dev
   push:
 
+# Serialize release-branch push runs so overlapping pushes cannot race the release
+# step. Manual dispatches use their own groups (per repair tag) and feature branches run
+# in unique groups, so pushes never replace a pending manual run or compile check.
+concurrency:
+  group: ${{ (github.ref_name != 'main' && github.ref_name != 'dev') && format('run-{0}', github.run_id) || (github.event_name == 'workflow_dispatch' && (inputs.attest_tag && format('repair-{0}-{1}', github.ref, inputs.attest_tag) || format('manual-{0}', github.ref))) || format('release-{0}', github.ref) }}
+  cancel-in-progress: false
+
 jobs:
+  # Docs-only pushes (only *.md or docs/**) do not run the release or verify jobs at all;
+  # they still need the backmerge on main. This job makes that decision without invoking
+  # Gradle, so a docs push can never fail on Maven Central rate limits.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.detect.outputs.docs_only }}
+      release: ${{ steps.detect.outputs.release }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect push scope
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          docs_only=false
+          release_commits=true
+          patch_changes=true
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            if [[ "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]] \
+              && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
+              && git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+              files="$(git diff --name-only --no-renames "$BEFORE_SHA" "$HEAD_SHA")"
+              if [[ -n "$files" ]] && ! grep -vE '^(docs/|.*\.md$)' <<< "$files" | grep -q .; then
+                docs_only=true
+              fi
+
+              # Re-check everything since the last release commit on this branch, not only
+              # this push, so a fix whose release run was interrupted by a later non-release
+              # push is still published on that push.
+              last_release=""
+              while IFS=$'\t' read -r sha subject; do
+                if [[ "$subject" == "chore: Release v"* ]]; then
+                  version="${subject#chore: Release v}"
+                  version="${version%% *}"
+                  if [[ "$REF_NAME" == "main" && "$version" == *-* ]]; then
+                    continue
+                  fi
+                  last_release="$sha"
+                  break
+                fi
+              done < <(git log --format='%H%x09%s' "$HEAD_SHA")
+              pending_base="${last_release:-$BEFORE_SHA}"
+              pending_files="$(git diff --name-only --no-renames "$pending_base" "$HEAD_SHA")"
+              patch_changes=false
+              if grep -qE '^(patches/|extensions/|gradle/|buildSrc/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$)' <<< "$pending_files"; then
+                patch_changes=true
+              fi
+              subjects="$(git log --format=%s "$pending_base..$HEAD_SHA")"
+              bodies="$(git log --format=%B "$pending_base..$HEAD_SHA")"
+              release_commits=false
+              if grep -qE '^(feat|fix|perf|bump|revert)(\([^)]*\))?!?:|^build\(Needs bump\)!?:|^[A-Za-z0-9_-]+(\([^)]*\))?!:' <<< "$subjects"; then
+                release_commits=true
+              fi
+              if [[ "$release_commits" == "false" ]] && grep -qE '^BREAKING[ -]CHANGE:' <<< "$bodies"; then
+                release_commits=true
+              fi
+            else
+              echo "::warning::Cannot inspect ${BEFORE_SHA}..${HEAD_SHA}; treating as a non-docs push with release-triggering patch commits"
+            fi
+          fi
+          release_branch=false
+          if [[ "$REF_NAME" == "main" || "$REF_NAME" == "dev" ]]; then
+            release_branch=true
+          fi
+          release=false
+          if [[ "$release_branch" == "true" && "$release_commits" == "true" && "$patch_changes" == "true" ]]; then
+            release=true
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$docs_only branch=$release_branch commits=$release_commits patch=$patch_changes -> release=$release"
+
   release:
     name: Release
-    if: ${{ !inputs.attest_tag }}
+    needs: changes
+    # Only main/dev pushes with release-triggering commits that touch patch-relevant
+    # paths run semantic-release; docs, tools and other non-patch commits never start it.
+    if: ${{ !inputs.attest_tag && needs.changes.outputs.release == 'true' }}
     permissions:
       contents: write
       packages: write
@@ -33,6 +124,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -44,7 +136,6 @@ jobs:
         run: npm install
 
       # Semantic release runs its own Gradle build command.
-      # Only dev and main branch will generate a release as specified by .releaserc
       - name: Release
         uses: cycjimmy/semantic-release-action@v8
         id: release
@@ -77,10 +168,35 @@ jobs:
           echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${VERSION}'; run the Repair release workflow for v${VERSION}"
           exit 1
 
-      # Always verify compilation when semantic-release did not publish a release.
-      # This covers non-main/dev branches, chore commits, docs commits, etc.
+      # Fallback when semantic-release found nothing to publish despite a release-shaped commit.
       - name: Verify project compiles
         if: steps.release.outputs.new_release_published != 'true'
+        run: ./gradlew :patches:buildAndroid clean --no-daemon
+
+  # Everything that is not a release (docs-only pushes skip both jobs) only needs a compile
+  # check: feature branches, non-release commits, and release-shaped commits that touch no
+  # patch-relevant path (tools/, .github/, etc.).
+  verify:
+    name: Verify project compiles
+    needs: changes
+    if: ${{ !inputs.attest_tag && needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.release != 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Verify project compiles
         run: ./gradlew :patches:buildAndroid clean --no-daemon
 
   # Finishes a release that was published but not completed: attests the asset when the run
@@ -201,9 +317,10 @@ jobs:
   # This must run after the release job, because release commits do not trigger workflows.
   backmerge:
     name: Back merge main to dev
-    needs: release
-    # Runs even if the release failed, so the branches stay in sync.
-    if: ${{ !cancelled() && !inputs.attest_tag && github.ref == 'refs/heads/main' }}
+    needs: [changes, release]
+    # Runs even if the release job failed or was skipped (docs-only push on main), so the
+    # branches stay in sync.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'failure' || needs.release.result == 'skipped') && !inputs.attest_tag && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
