@@ -21,8 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       docs_only: ${{ steps.detect.outputs.docs_only }}
-      release_branch: ${{ steps.detect.outputs.release_branch }}
-      release_commits: ${{ steps.detect.outputs.release_commits }}
+      release: ${{ steps.detect.outputs.release }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -39,6 +38,7 @@ jobs:
         run: |
           docs_only=false
           release_commits=true
+          patch_changes=true
           if [[ "$EVENT_NAME" == "push" ]]; then
             if [[ "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]] \
               && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
@@ -46,6 +46,10 @@ jobs:
               files="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")"
               if [[ -n "$files" ]] && ! grep -vE '^(docs/|.*\.md$)' <<< "$files" | grep -q .; then
                 docs_only=true
+              fi
+              patch_changes=false
+              if grep -qE '^(patches/|extensions/|gradle/|buildSrc/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$)' <<< "$files"; then
+                patch_changes=true
               fi
               subjects="$(git log --no-merges --format=%s "$BEFORE_SHA..$HEAD_SHA")"
               bodies="$(git log --no-merges --format=%B "$BEFORE_SHA..$HEAD_SHA")"
@@ -56,29 +60,28 @@ jobs:
               if [[ "$release_commits" == "false" ]] && grep -qE '^BREAKING[ -]CHANGE:' <<< "$bodies"; then
                 release_commits=true
               fi
-              if [[ "$docs_only" == "true" && "$release_commits" == "true" ]]; then
-                # A docs-path change whose commit itself is release-triggering still runs
-                # semantic-release, so keep the job instead of silently suppressing a release.
-                docs_only=false
-              fi
             else
-              echo "::warning::Cannot inspect ${BEFORE_SHA}..${HEAD_SHA}; treating as a non-docs push with release-triggering commits"
+              echo "::warning::Cannot inspect ${BEFORE_SHA}..${HEAD_SHA}; treating as a non-docs push with release-triggering patch commits"
             fi
           fi
           release_branch=false
           if [[ "$REF_NAME" == "main" || "$REF_NAME" == "dev" ]]; then
             release_branch=true
           fi
+          release=false
+          if [[ "$release_branch" == "true" && "$release_commits" == "true" && "$patch_changes" == "true" && "$docs_only" == "false" ]]; then
+            release=true
+          fi
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
-          echo "release_branch=$release_branch" >> "$GITHUB_OUTPUT"
-          echo "release_commits=$release_commits" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$docs_only branch=$release_branch commits=$release_commits patch=$patch_changes -> release=$release"
 
   release:
     name: Release
     needs: changes
-    # Only main/dev pushes with release-triggering commits run semantic-release; docs and
-    # non-release commits never start this job (see the verify job below).
-    if: ${{ !inputs.attest_tag && needs.changes.outputs.release_branch == 'true' && needs.changes.outputs.release_commits == 'true' && needs.changes.outputs.docs_only != 'true' }}
+    # Only main/dev pushes with release-triggering commits that touch patch-relevant
+    # paths run semantic-release; docs, tools and other non-patch commits never start it.
+    if: ${{ !inputs.attest_tag && needs.changes.outputs.release == 'true' }}
     permissions:
       contents: write
       packages: write
@@ -145,13 +148,13 @@ jobs:
         if: steps.release.outputs.new_release_published != 'true'
         run: ./gradlew :patches:buildAndroid clean --no-daemon
 
-  # Everything that is not a release-triggering commit (docs-only pushes skip both jobs)
-  # only needs a compile check. This keeps the release path off Maven Central for chores,
-  # CI changes and feature branches.
+  # Everything that is not a release (docs-only pushes skip both jobs) only needs a compile
+  # check: feature branches, non-release commits, and release-shaped commits that touch no
+  # patch-relevant path (tools/, .github/, etc.).
   verify:
     name: Verify project compiles
     needs: changes
-    if: ${{ !inputs.attest_tag && needs.changes.outputs.docs_only != 'true' && (needs.changes.outputs.release_branch != 'true' || needs.changes.outputs.release_commits != 'true') }}
+    if: ${{ !inputs.attest_tag && needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.release != 'true' }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
