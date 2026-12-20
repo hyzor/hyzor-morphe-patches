@@ -257,11 +257,48 @@ Nothing in this flow needs an account.
 
 ## Verification
 
-The device records below predate the default change. In those runs, “default set” means the
-previous Prime + telemetry selection; the internet-removal patch was checked separately. The new
-all-default combination has not been re-tested.
+The earlier 9.0.7 record below predates the default change: in that run “default set” means the
+previous Prime + telemetry selection, and internet removal was checked separately. The
+all-default combination was re-tested on PR #167 and passes.
 
 ### 9.0.7 (current target)
+
+#### All-default set (PR #167)
+
+Toolchain: Morphe CLI **2.7.0** (2.8.0 update offered, not installed), bundle
+`patches-1.22.4.mpp` (built from PR #167 `d2f984f`), JDK 21, Pixel_9 AVD
+(`sdk_gphone64_x86_64`, Android 16 / API 36).
+
+- `./gradlew :patches:buildAndroid` passed, including `checkAndroidApi`.
+- The default set applied with `--validate` (`Changed 7 of 54822 classes to mutable`), applying
+  `Disable telemetry`, `Enable Prime` and `Remove internet & tracking permissions` together.
+- Patched manifest (`aapt2`): `enabled=false` count 12 → 32 (all 20 target components) and none
+  of the seven removed permissions is declared; `dumpsys package` confirms no `INTERNET`, `AD_ID`
+  or `CHECK_LICENSE`. Signer on the build is the project key (`07c15a63…`).
+- Emulator: clean install opens the welcome card; **Skip setup** → role dialog → **Set as
+  default** lands on the home screen. Home, drawer, local search (Gmail result with Compose
+  shortcut and search providers; no web suggestions), Settings (version row reads `Nova Prime
+  90700 (9.0.7)`) and the Themes page all render. Nova Now is off by default; after enabling
+  **Show before first page** it opens to its local onboarding (Calendar/Contact cards) and stays
+  up. Settings still shows the Theme promo; **Browse themes** opens the Themes page with AI theme
+  creation locked behind Nova Plus and built-in/import themes available; logcat notes
+  `nova_themes_catalog_url` is absent from Remote Config.
+- Cold start after force-stop: no fatal exception, **0** `Amplitude` lines, 9 network-denial
+  lines (`SecurityException: Permission denied (missing INTERNET permission?)`,
+  `android_getaddrinfo failed: EAI_NODATA`/`EPERM`). Firebase Crashlytics and Remote Config still
+  initialise and log their warnings as expected.
+- Screenshots: `13-90700-defaults-all-welcome.png`, `14-90700-defaults-all-after-skip.png`,
+  `15-90700-defaults-all-home.png`, `16-90700-defaults-all-drawer.png`,
+  `17-90700-defaults-all-search.png`, `18-90700-defaults-all-settings.png`,
+  `19-90700-defaults-all-themes.png`, `20-90700-defaults-all-settings-bottom.png`,
+  `22-90700-defaults-all-settings-search-novanow.png`,
+  `23-90700-defaults-all-novanow-toggle.png`, `24-90700-defaults-all-novanow.png`,
+  `25-90700-defaults-all-novanow-addcard.png`, `26-90700-defaults-all-cold-home.png` (all under
+  `screenshots/`). Log: `harness/log-defaults-all.txt`.
+- Not exercised: weather card fetch, Nova Now cloud cards, Nova AI, Sesame, widgets, local
+  backup/restore, the Plus tier and the Korean consent flow; no packet capture.
+
+#### Earlier 9.0.7 record (pre-default change)
 
 Toolchain: Morphe CLI **2.6.3**, bundle `patches-1.22.2.mpp` (built from `dev`), JDK 21.
 
