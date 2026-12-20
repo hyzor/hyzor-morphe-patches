@@ -794,14 +794,15 @@ force-stop the app so the next test starts cold.
 - **Reading reviews.** Inspect the **latest CodeRabbit review for the current head commit**, not just the
   check conclusion — the `CodeRabbit` check can conclude `SUCCESS` while the review is still `COMMENTED`:
   green is not clean, and a clean pass submits no review, only completes its check. A clean pass is
-  recognized only when the `CodeRabbit` check concluded `SUCCESS` on the current head **and** no review
-  exists for that head; if a review exists, read it even when the check is green. Read every review body
+  recognized only when the `CodeRabbit` check concluded `SUCCESS` on the current head **and** no
+  **CodeRabbit** review exists for that head (other authors' reviews are still read as required); if a
+  CodeRabbit review exists, read it even when the check is green. Read every review body
   in full and every inline thread (`coderabbit pullrequest <n> --show-threads --agent`, or
   `gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`), plus:
 
   ```bash
   gh pr view <pr-url> --json headRefOid,state,reviews,statusCheckRollup
-  gh api --paginate repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[] | {id, submitted_at, commit_id, state, body}'
+  gh api --paginate repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[] | {id, author: .user.login, submitted_at, commit_id, state, body}'
   gh api --paginate "repos/<owner>/<repo>/pulls/<pr>/reviews/<review-id>/comments"
   ```
 
@@ -821,14 +822,15 @@ force-stop the app so the next test starts cold.
   Once `CodeRabbit` is the last pending check, restart the listener with `--timeout 15m`; when that
   times out (exit status 8) with it still pending, look for that comment (the same `gh api` command with
   "publication is unconfirmed"). Without a listener, poll the pending check for 15 minutes instead, then
-  look for that comment the same way. Before requesting the replacement, note the latest review id on the
-  current head (or that none exists): a review already there from before the request does not count as the
-  replacement. Then read the comment it leaves, and comment `@coderabbitai review`; then confirm recovery
-  using the Reading reviews commands above — a result newer than your request: either a review for the
-  current head with an id higher than the one noted (it supersedes the stuck run; the stuck run itself may
-  stay listed pending and is exempt per Waiting above), or a `CodeRabbit` run started after the request
-  concluded `SUCCESS` with no newer review (clean pass) — re-arm the listener to catch the rerun's events,
-  and only then treat the round as handled.
+  look for that comment the same way. Before requesting the replacement, note the latest **CodeRabbit**
+  review id on the current head (or that none exists): a CodeRabbit review already there from before the
+  request does not count as the replacement. Then read the comment it leaves, and comment
+  `@coderabbitai review`; then confirm recovery using the Reading reviews commands above — a result newer
+  than your request: either a CodeRabbit review for the current head with an id higher than the one noted
+  (it supersedes the stuck run; the stuck run itself may stay listed pending and is exempt per Waiting
+  above), or a `CodeRabbit` run started after the request concluded `SUCCESS` with no newer CodeRabbit
+  review (clean pass) — re-arm the listener to catch the rerun's events, and only then treat the round as
+  handled.
 <!-- END SHARED: pr-listener -->
 
 **Recovering a release.** Historical incidents and the pre-2.3.0 registry saga are archived in
