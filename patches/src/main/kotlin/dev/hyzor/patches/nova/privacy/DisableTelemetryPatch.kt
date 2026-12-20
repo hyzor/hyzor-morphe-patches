@@ -40,11 +40,12 @@ import dev.hyzor.patches.util.returnEarlyVoid
  * Every hook here silences a reporter; none of them changes what the launcher does. That rule is
  * deliberate, and it is why Firebase's own Remote Config fetch is **not** touched: Nova reads
  * feature flags from it, so forcing it to fail would silently pin those flags to the bundled
- * defaults — a functional change. Cutting the network is [removeInternetPatch]'s job, and that
- * patch is off by default precisely because it does degrade function (weather, Nova Now, Sesame,
- * Nova AI, update checks). The cost of staying functional is that the Firebase SDK's own
- * plumbing still runs: `FirebaseInitProvider` initialises `FirebaseApp`, and the Remote Config
- * fetch plus its Firebase Installations registration still reach Google. Those are
+ * defaults — a functional change. Cutting the network is [removeInternetPatch]'s job; that
+ * separate patch is enabled by default, but can be deselected to keep weather, Nova Now, Sesame,
+ * Nova AI and update checks available. If the internet-removal patch is deselected to keep Nova
+ * online, the Firebase SDK's own plumbing still runs: `FirebaseInitProvider` initialises
+ * `FirebaseApp`, and Nova's Remote Config fetch plus its Firebase Installations registration
+ * still reach Google. Those are
  * infrastructure calls, not analytics: GA4 and Crashlytics collection stay off because
  * `g40.x2.m()` writes the declined state, and because the GA4/Crashlytics clients
  * (`u10/c.b`/`u10/c.d`) are only created behind `l()` — in `NovaApplication.onCreate` and in

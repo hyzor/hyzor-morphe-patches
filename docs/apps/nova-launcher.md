@@ -8,7 +8,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/nova/`](../../patches/src/ma
 |---|---|---|
 | Enable Prime | on | Unlocks the features gated on Nova Prime. |
 | Disable telemetry | on | Stops the analytics consent path, Amplitude, the Novalytics upload and the ad-mediation fetch. |
-| Remove internet & tracking permissions | off | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
+| Remove internet & tracking permissions | on | Removes `INTERNET` and the ad-tracking permissions, and disables the Branch/FCM/GMS components. |
 
 ## Why 8.9.5 is not supported
 
@@ -133,8 +133,8 @@ account.
 
 The two privacy patches from [issue #71](https://github.com/hyzor/hyzor-morphe-patches/issues/71)
 are independent: one edits DEX, the other the manifest, and neither declares a
-dependency on the other. The telemetry patch is on by default; the internet-removal patch is
-opt-in because it changes what the launcher can do.
+dependency on the other. Both patches are on by default. The internet-removal patch also
+removes network access, so users who need Nova's online features can deselect it.
 
 ### Disable telemetry (default on)
 
@@ -187,9 +187,11 @@ so it never runs.
 Every hook above silences a reporter; none of them changes what the launcher does. That rule is
 why Firebase's own Remote Config fetch is deliberately **not** touched — Nova reads feature
 flags from it, so forcing it to fail would pin those flags to the bundled defaults — and why the
-offline mode is a separate, opt-in patch instead of a side effect of this one.
+offline mode is a separate patch instead of a side effect of this one. The internet-removal patch
+is enabled by default, but can be deselected when Nova's online features are needed.
 
-The cost of staying functional is that the Firebase SDK's own plumbing still runs:
+When the internet-removal patch is deselected to keep Nova online, the Firebase SDK's own
+plumbing still runs:
 `FirebaseInitProvider` initialises `FirebaseApp`, Crashlytics logs
 `Initializing Firebase Crashlytics 20.1.0`, and the Remote Config fetch plus its Firebase
 Installations registration still reach Google. Those are infrastructure calls, not analytics:
@@ -209,7 +211,7 @@ argument does use `l()`, so that part is covered by the consent hook directly.
 
 Making the app silent on the wire is what the internet patch is for.
 
-### Remove internet & tracking permissions (default off)
+### Remove internet & tracking permissions (default on)
 
 A manifest-only patch. It removes seven permissions — `INTERNET`, `AD_ID`,
 `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, both
@@ -224,8 +226,8 @@ Services. The core launcher keeps working — home screen, drawer, gestures, wid
 backup/restore and local search are all local.
 
 The cost is the internet-facing surface: weather, Nova Now promo cards, Sesame integrations,
-Nova AI and update checks stay empty. That is why the patch is `default = false` and has to be
-selected explicitly.
+Nova AI and update checks stay empty. The patch is enabled by default; deselect it if those
+online features are needed.
 
 ## First-run onboarding
 
@@ -254,6 +256,10 @@ selected explicitly.
 Nothing in this flow needs an account.
 
 ## Verification
+
+The device records below predate the default change. In those runs, “default set” means the
+previous Prime + telemetry selection; the internet-removal patch was checked separately. The new
+all-default combination has not been re-tested.
 
 ### 9.0.7 (current target)
 
