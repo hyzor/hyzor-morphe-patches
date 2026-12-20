@@ -721,11 +721,14 @@ force-stop the app so the next test starts cold.
 
 ## Git and releases
 
-- Work on `dev` (or a feature branch that merges into it). `main` is stable; documentation-only
-  changes may go straight to `main` with a `docs:` commit.
+- Work on a feature branch from `dev` and merge it with a PR. `main` is stable;
+  documentation-only changes may go straight to `main` with a `docs:` commit after local
+  review.
 - **PRs into `dev` are merged with a merge commit** — don't squash or rebase; every
   conventional commit stays in history and feeds semantic-release's changelog. Squash and
-  rebase merging are disabled in the repository settings.
+  rebase merging are disabled in the repository settings. Don't push directly to `dev`,
+  because CodeRabbit skips the automated `dev` → `main` PR on the assumption every dev commit
+  was reviewed in its PR.
 - **Fetch before you branch and again before you open a PR.** `git status` compares against
   the cached `origin/dev` ref, not the server, so a clean tree can still be hours behind.
   Run `git fetch origin` and check `git log --oneline HEAD..origin/dev` first; a stale base is
@@ -741,9 +744,12 @@ force-stop the app so the next test starts cold.
   a stable release. `chore`, `docs` and `ci` commits never publish. Use a merge commit for
   `dev` → `main` as well — never squash or rebase; the history is what semantic-release reads.
 - A preflight job skips both the release and compile jobs for docs-only pushes (all
-  changed paths are `*.md` or under `docs/`). The release job runs semantic-release only on
-  `main`/`dev` when the pushed range has a release-triggering commit **and** touches a
-  patch-relevant path (`patches/**`, `extensions/**`, `gradle/**`, `buildSrc/**`, root
+  changed paths are `*.md` or under `docs/`), unless an earlier patch release is still
+  pending since the last release commit — that pending release always runs. The release job
+  runs semantic-release only on
+  `main`/`dev` when the work pending since the last release commit contains a
+  release-triggering commit **and** touches a patch-relevant path (`patches/**`,
+  `extensions/**`, `gradle/**`, `buildSrc/**`, root
   `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`); every other non-docs push
   (feature branches, `chore`/`ci` commits, or a `fix:` touching only `tools/` etc.) runs only
   the separate `Verify project compiles` job. The backmerge still runs on `main`, and
