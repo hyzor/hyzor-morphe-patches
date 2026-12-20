@@ -63,3 +63,12 @@ Rules:
       file, so one split can stand in for the full variant profile; require the
       base APK or validate the whole set as one artifact. (CodeRabbit
       architecture review `331de4c`, Minor)
+- [ ] Complete the deferred finding entries with concrete failure/risk details
+      and affected file/location: exact APKMirror selection order, checker
+      request validation, release-URL validation, Nova alias handling, and
+      loose-split APK profiling. (`docs/BUGS.md`; CodeRabbit review
+      `6427453135`, Minor)
+- [ ] Include documented declines in the PR review stop condition alongside
+      fixes and backlog entries, so a major finding can be declined with a
+      recorded reason. (`AGENTS.md` listener/review policy; CodeRabbit review
+      `6427453135`, Minor)
