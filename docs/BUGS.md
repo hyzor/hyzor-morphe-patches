@@ -16,11 +16,13 @@ Rules:
 
 ## Deferred from PR #160 (update checker and stock downloader)
 
-- [ ] Existing-artifact validation uses rank-based version equality instead
+- [x] Existing-artifact validation uses rank-based version equality instead
       of an exact trimmed `versionName` match: `3.7.0b` and `3.7.0beta`
       compare equal, so a mismatched artifact folder can be accepted.
       (`tools/download_app.py` `_existing_artifacts_valid`; CodeRabbit review
-      `14441ba`, Minor)
+      `14441ba`, Minor) — Fixed in `c65919a`: both intake checks use
+      `version_identities_match` (exact trimmed match, plus Nova's
+      parenthesised marketing form).
 - [ ] Prefer an exact APKMirror feed version string before qualifier aliases
       when selecting the release to download. (`tools/download_app.py`
       `fetch_apkmirror_stock`; CodeRabbit review `14441ba`, Minor)
@@ -49,10 +51,10 @@ Rules:
       destination basenames do not exceed filesystem name limits.
       (`tools/download_app.py` `download_and_publish`; CodeRabbit review
       `75182ec`, Minor)
-- [ ] Make Nova source labels and manifest `versionName` identities consistent
+- [x] Make Nova source labels and manifest `versionName` identities consistent
       (`9.0.7` vs `90700 (9.0.7)`) across lookup and intake, or require manual
       acquisition for that alias. (CodeRabbit architecture review `14441ba`,
-      Minor)
+      Minor) — Fixed in `c65919a`.
 - [ ] Apply the same HTTPS/port/host allowlist and per-hop redirect validation
       to `tools/check_updates.py` requests as the downloader uses. (CodeRabbit
       architecture review `75182ec`, Minor)
@@ -88,3 +90,16 @@ Rules:
       scope check; restore pending-release awareness only if this becomes frequent.
       (`.github/workflows/release.yml` `scope` job; CodeRabbit architecture review
       `6431431541`, Minor)
+
+## Deferred from PR #172 (Nova 9.0.8)
+
+- [ ] APKMirror's R2 download handoff is trusted on archive, package and
+      version checks plus a certificate-identifier comparison, not on APK
+      signature verification over the delivered bytes. A tampered object
+      delivered from APKMirror's pinned R2 account could be accepted as
+      stock; base refused the R2 hop. Bind the handoff to APKMirror's
+      delivery account (done in `932ba5c`) and verify the APK signature
+      over the delivered content before publication, or pin an expected
+      digest. (`tools/download_app.py` `fetch_apkmirror_stock` /
+      `verify_downloaded`; CodeRabbit architecture review `6431903383`,
+      Minor)
