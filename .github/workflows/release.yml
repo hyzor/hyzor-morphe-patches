@@ -12,6 +12,13 @@ on:
         default: dev
   push:
 
+# Serialize release-branch push runs so overlapping pushes cannot race the release
+# step. Manual dispatches use their own groups (per repair tag) and feature branches run
+# in unique groups, so pushes never replace a pending manual run or compile check.
+concurrency:
+  group: ${{ (github.ref_name != 'main' && github.ref_name != 'dev') && format('run-{0}', github.run_id) || (github.event_name == 'workflow_dispatch' && (inputs.attest_tag && format('repair-{0}-{1}', github.ref, inputs.attest_tag) || format('manual-{0}', github.ref))) || format('release-{0}', github.ref) }}
+  cancel-in-progress: false
+
 jobs:
   # Docs-only pushes (only *.md or docs/**) do not run the release or verify jobs at all;
   # they still need the backmerge on main. This job makes that decision without invoking
@@ -43,16 +50,34 @@ jobs:
             if [[ "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]] \
               && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
               && git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
-              files="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")"
+              files="$(git diff --name-only --no-renames "$BEFORE_SHA" "$HEAD_SHA")"
               if [[ -n "$files" ]] && ! grep -vE '^(docs/|.*\.md$)' <<< "$files" | grep -q .; then
                 docs_only=true
               fi
+
+              # Re-check everything since the last release commit on this branch, not only
+              # this push, so a fix whose release run was interrupted by a later non-release
+              # push is still published on that push.
+              last_release=""
+              while IFS=$'\t' read -r sha subject; do
+                if [[ "$subject" == "chore: Release v"* ]]; then
+                  version="${subject#chore: Release v}"
+                  version="${version%% *}"
+                  if [[ "$REF_NAME" == "main" && "$version" == *-* ]]; then
+                    continue
+                  fi
+                  last_release="$sha"
+                  break
+                fi
+              done < <(git log --format='%H%x09%s' "$HEAD_SHA")
+              pending_base="${last_release:-$BEFORE_SHA}"
+              pending_files="$(git diff --name-only --no-renames "$pending_base" "$HEAD_SHA")"
               patch_changes=false
-              if grep -qE '^(patches/|extensions/|gradle/|buildSrc/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$)' <<< "$files"; then
+              if grep -qE '^(patches/|extensions/|gradle/|buildSrc/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$)' <<< "$pending_files"; then
                 patch_changes=true
               fi
-              subjects="$(git log --no-merges --format=%s "$BEFORE_SHA..$HEAD_SHA")"
-              bodies="$(git log --no-merges --format=%B "$BEFORE_SHA..$HEAD_SHA")"
+              subjects="$(git log --format=%s "$pending_base..$HEAD_SHA")"
+              bodies="$(git log --format=%B "$pending_base..$HEAD_SHA")"
               release_commits=false
               if grep -qE '^(feat|fix|perf|bump|revert)(\([^)]*\))?!?:|^build\(Needs bump\)!?:|^[A-Za-z0-9_-]+(\([^)]*\))?!:' <<< "$subjects"; then
                 release_commits=true
@@ -69,7 +94,7 @@ jobs:
             release_branch=true
           fi
           release=false
-          if [[ "$release_branch" == "true" && "$release_commits" == "true" && "$patch_changes" == "true" && "$docs_only" == "false" ]]; then
+          if [[ "$release_branch" == "true" && "$release_commits" == "true" && "$patch_changes" == "true" ]]; then
             release=true
           fi
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"

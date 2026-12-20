@@ -72,3 +72,13 @@ Rules:
       fixes and backlog entries, so a major finding can be declined with a
       recorded reason. (`AGENTS.md` listener/review policy; CodeRabbit review
       `6427453135`, Minor)
+
+## Deferred from PR #169 (release workflow preflight)
+
+- [ ] Treating the last `chore: Release v…` commit as the release checkpoint
+      skips retrying a partial release where preparation pushed the version
+      commit and tag but publication failed before the GitHub release or bundle
+      asset existed; the asset-only repair lane cannot recreate the missing
+      release. Use a checkpoint that distinguishes preparation from publication.
+      (`.github/workflows/release.yml` `changes` job `last_release`;
+      CodeRabbit architecture review `6431203054`, Minor)
