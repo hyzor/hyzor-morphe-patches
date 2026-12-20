@@ -137,7 +137,8 @@ TMP_DIRS = {
 }
 
 ALLOWED_HOSTS = {
-    "apkmirror": ("apkmirror.com",),
+    # APKMirror's download.php redirects file downloads to a presigned Cloudflare R2 URL.
+    "apkmirror": ("apkmirror.com", "r2.cloudflarestorage.com"),
     "apkpure": ("apkpure.com",),
     "apkpure_download": ("apkpure.com", "winudf.com"),
     "uptodown": ("uptodown.com", "uptodown.net"),
@@ -866,6 +867,26 @@ def previous_profiles(
     return None, [], notes
 
 
+NOVA_MARKETING_VERSION = re.compile(r"\d+\s*\((\d+(?:\.\d+)+)\)")
+
+
+def version_identities_match(manifest_version: str, requested: str) -> bool:
+    """Compare a manifest versionName with the version the CLI targets.
+
+    Usually both are the same string. Nova Launcher's versionName is
+    `90800 (9.0.8)` while its target and `.tmp` folder use the marketing version
+    `9.0.8`, so that parenthesised form matches its marketing version exactly.
+    Otherwise only an exact trimmed match counts (rank-based equality would treat
+    `3.7.0b` and `3.7.0beta` as the same build).
+    """
+    manifest_version = manifest_version.strip()
+    requested = requested.strip()
+    if manifest_version == requested:
+        return True
+    match = NOVA_MARKETING_VERSION.fullmatch(manifest_version)
+    return bool(match and match.group(1) == requested)
+
+
 def _existing_artifacts_valid(
     files: list[Path], app: App, version: str
 ) -> tuple[list[Path], list[str]]:
@@ -882,10 +903,7 @@ def _existing_artifacts_valid(
         manifest_version = manifest.get("versionName", "").strip()
         if package != app.package:
             bad.append(f"{path}: package {package or '<missing>'} != {app.package}")
-        elif (
-            manifest_version != version.strip()
-            and compare_versions(manifest_version, version) != 0
-        ):
+        elif not version_identities_match(manifest_version, version):
             bad.append(f"{path}: version {manifest_version or '<missing>'} != {version}")
         else:
             valid.append(path)
@@ -1882,7 +1900,7 @@ def verify_downloaded(
         )
     if not version_name:
         _reject_artifact(path, "AndroidManifest.xml has no versionName")
-    if version_name != ctx.version.strip():
+    if not version_identities_match(version_name, ctx.version):
         _reject_artifact(
             path,
             f"version mismatch: expected {ctx.version}, got {version_name}",
