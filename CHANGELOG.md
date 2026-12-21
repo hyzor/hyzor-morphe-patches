@@ -1,3 +1,13 @@
+## [1.23.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.7-dev.2...v1.23.0-dev.1) (2026-12-21)
+
+### ✨ New Features
+
+* **imdb:** add IMDb patch set ([b48bd5f](https://github.com/hyzor/hyzor-morphe-patches/commit/b48bd5fb746775a5797928b491e356570c58eb28))
+
+### 🐛 Bug Fixes
+
+* **imdb:** address PR review findings ([913ed91](https://github.com/hyzor/hyzor-morphe-patches/commit/913ed91bc615ffe7c1d4334036ee56e9a60fa086))
+
 ## [1.22.7-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.7-dev.1...v1.22.7-dev.2) (2026-12-21)
 
 ### 🐛 Bug Fixes
