@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-21T18:02:47",
-  "description": "## [1.22.7-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.7-dev.1...v1.22.7-dev.2) (2026-12-21)\n\n### 🐛 Bug Fixes\n\n* **calm:** correct APKMirror listing slug ([8ffd524](https://github.com/hyzor/hyzor-morphe-patches/commit/8ffd5246a0db8a84b751a4b4b33a66c68665d49e))\n\n### 🚀 Updated App Support\n\n* **solidexplorer:** support 3.7.2b ([ac7a4cb](https://github.com/hyzor/hyzor-morphe-patches/commit/ac7a4cb6a9b62a197e0cae539f3410bb0bce4ed0))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.22.7-dev.2/patches-1.22.7-dev.2.mpp",
+  "created_at": "2026-12-21T19:05:53",
+  "description": "## [1.23.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.7-dev.2...v1.23.0-dev.1) (2026-12-21)\n\n### ✨ New Features\n\n* **imdb:** add IMDb patch set ([b48bd5f](https://github.com/hyzor/hyzor-morphe-patches/commit/b48bd5fb746775a5797928b491e356570c58eb28))\n\n### 🐛 Bug Fixes\n\n* **imdb:** address PR review findings ([913ed91](https://github.com/hyzor/hyzor-morphe-patches/commit/913ed91bc615ffe7c1d4334036ee56e9a60fa086))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.23.0-dev.1/patches-1.23.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.22.7-dev.2"
+  "version": "1.23.0-dev.1"
 }
