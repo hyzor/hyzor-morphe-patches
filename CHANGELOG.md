@@ -1,3 +1,9 @@
+## [1.22.7-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.6...v1.22.7-dev.1) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **nova:** match telemetry consent predicate structurally ([1c79ef0](https://github.com/hyzor/hyzor-morphe-patches/commit/1c79ef04612b4f52048854298ac9fb4ecdfd0ff3)), closes [#174](https://github.com/hyzor/hyzor-morphe-patches/issues/174)
+
 ## [1.22.6](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.5...v1.22.6) (2026-12-20)
 
 ### 🐛 Bug Fixes
