@@ -40,6 +40,7 @@ conventions the repository follows.
 | Duolingo | `com.duolingo` | `patches/.../duolingo/` |
 | Nova Launcher | `com.teslacoilsw.launcher` | `patches/.../nova/` |
 | FolderSync | `dk.tacit.android.foldersync.lite` | `patches/.../foldersync/` |
+| IMDb | `com.imdb.mobile` | `patches/.../imdb/` + `extensions/imdb/` |
 | 1Weather | `com.handmark.expressweather` | `patches/.../oneweather/` |
 | Notesnook | `com.streetwriters.notesnook` | `patches/.../notesnook/` + `extensions/notesnook/` |
 | Projectivy Launcher | `com.spocky.projengmenu` | `patches/.../projectivy/` |
@@ -127,7 +128,7 @@ For example:
 ```
 
 The per-app folder names are `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
-`.tmp/1weather/`, `.tmp/foldersync/`, `.tmp/nova_launcher/`, `.tmp/notesnook/`, `.tmp/nyt_games/`,
+`.tmp/1weather/`, `.tmp/foldersync/`, `.tmp/imdb/`, `.tmp/nova_launcher/`, `.tmp/notesnook/`, `.tmp/nyt_games/`,
 `.tmp/nzb360/`, `.tmp/projectivy_launcher/`, `.tmp/sleep_as_android/`, `.tmp/snorelab/`,
 `.tmp/solid_explorer/`, `.tmp/sparkle_tv/` and `.tmp/trakt/`. Shared, non-versioned state goes
 in `.tmp/_shared/` (for the Morphe CLI,
@@ -676,14 +677,19 @@ bytecode instead (`jadx`, `baksmali`, or `dexdump`), and say in the PR that it w
 statically. `tools/verify_fingerprints.py` on the stock APK plus a `--validate` apply covers
 the “did the hook land” half.
 
-### 8. Cleanup
+### 8. Leaving the test build in place
 
-```bash
-adb uninstall com.chess
-```
+Do not kill the emulator, and do not uninstall the patched app, when a test round is done.
+The operator uses the running emulator and the installed build to sign in and continue
+checking by hand.
 
-Reinstall the stock build, re-grant runtime permissions (reinstalling resets them), and
-force-stop the app so the next test starts cold.
+- Leave the emulator running.
+- Leave the patched app installed with its data. Only uninstall or reset app data when the
+  operator asks (or when a different signer requires it, with explicit confirmation).
+- If the app has a sign-in or account surface that could not be exercised logged out, prompt
+  the operator to sign in on the running emulator instead of treating that check as done.
+- When an uninstall is requested, uninstall it, reinstall the stock build, re-grant runtime
+  permissions (reinstalling resets them), and force-stop the app so the next test starts cold.
 
 ## Conventions
 
@@ -740,7 +746,7 @@ force-stop the app so the next test starts cold.
   `fix` → patch, `feat` → minor, `perf` → patch, `bump` → “Updated App Support”,
   `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
   (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
-- Scopes used here: `calm`, `chesscom`, `duolingo`, `foldersync`, `nova`, `notesnook`, `nytgames`, `nzb360`,
+- Scopes used here: `calm`, `chesscom`, `duolingo`, `foldersync`, `imdb`, `nova`, `notesnook`, `nytgames`, `nzb360`,
   `oneweather`, `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes

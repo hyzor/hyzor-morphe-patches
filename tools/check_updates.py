@@ -91,6 +91,9 @@ LISTINGS = {
         apkmirror="tacit-dynamics/foldersync",
         uptodown="foldersync-lite",
     ),
+    "imdb": Listing(
+        apkmirror="imdb/imdb-imdb",
+    ),
     "notesnook": Listing(
         apkmirror="streetwriters-private-limited/notesnook-private-notes-app",
         uptodown="notesnook-secure-private-notes",

@@ -106,6 +106,18 @@ install-referrer permissions, and skips Google's ad-consent form and ad requests
 
 [Port notes, billing details and verification →](docs/apps/foldersync.md)
 
+### IMDb
+
+Hides IMDb's own "Sponsored" banners and the video ads before trailers, stops the Amazon
+Publisher Services and Google Mobile Ads SDKs from starting, and blocks the third-party trackers
+(comScore, Branch, AWS Pinpoint, the Amazon clickstream and the Play install-referrer lookup) while
+removing the advertising-ID and tracking permissions. Google sign-in and push notifications are
+routed through MicroG-RE; a separate, off-by-default *Disable Braze* patch turns off Braze
+(including push), and *Hide rating prompt* removes the rate-app dialog. IMDb is free with no paid
+ad-removal tier, so nothing paid is unlocked. APK only; arm64-v8a/armeabi-v7a, Android 11+.
+
+[Port notes, hook map and verification →](docs/apps/imdb.md)
+
 ### Notesnook
 
 Two patches on a Java extension: **Unlock Pro** rewrites the `subscription` object inside the
@@ -319,6 +331,11 @@ attribution:
 - **FolderSync:** port of
   [arandomhooman/hoomans-morphe-patches](https://github.com/arandomhooman/hoomans-morphe-patches)
   (GPLv3).
+- **IMDb:** port of
+  [JoFSlash/morphe-patches](https://github.com/JoFSlash/morphe-patches) (GPLv3); the extension
+  package moved to `dev.hyzor.extension.imdb`, and the hooks and GMS string replacement were
+  re-resolved for the supported target. The GMS permission/action/authority lists come from
+  Morphe Patches' GmsCoreSupportPatch.
 - **Projectivy Launcher:** port of the "Unlock Premium" patch in
   [Entree3k/Morning-Entree-Patches](https://github.com/Entree3k/Morning-Entree-Patches)
   (GPLv3); the "Disable tracking" patch is ported from
@@ -348,9 +365,9 @@ rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel, ru
 contributors. New code in this repository is © hyzor.
 
 Not affiliated with Calm, Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
-Launcher, TeslaCoil Software, Tacit Dynamics, OneLouder Apps (1Weather), Projectivy Launcher,
-Solid Explorer, nzb360, Trakt, Sparkle TV, Streetwriters (Notesnook), the Morphe project, or
-the above authors.
+Launcher, TeslaCoil Software, Tacit Dynamics, OneLouder Apps (1Weather), IMDb, Amazon,
+Projectivy Launcher, Solid Explorer, nzb360, Trakt, Sparkle TV, Streetwriters (Notesnook), the
+Morphe project, or the above authors.
 
 ## ⚠️ Disclaimer
 
