@@ -338,21 +338,19 @@ TARGETS = {
     },
     # Solid Explorer:
     #   ff4.<init>(LicenseState, String, Long, Long, String, int)V
-    #                          LicenseDetails R8-renamed into the default package (`lc4` in
-    #                          3.7.0b, `ff4` in 3.7.2b; its toString still prints
-    #                          "LicenseDetails(...)"); the immutable licence record and the
-    #                          one place the state is written. The trailing int is the merged
-    #                          default-argument mask. The patch rewrites the state to
-    #                          PREMIUM_PRO when isPro() is false, and reads the state field's
-    #                          name from that iput.
+    #                          LicenseDetails R8-renamed into the default package (its
+    #                          toString still prints "LicenseDetails(...)"); the immutable
+    #                          licence record and the one place the state is written. The
+    #                          trailing int is the merged default-argument mask. The patch
+    #                          rewrites the state to PREMIUM_PRO when isPro() is false, and
+    #                          reads the state field's name from that iput.
     #   ff4.b()Z             LicenseDetails.isPro(): ordinal() == 5 || ordinal() == 6
     #                          ({SUBSCRIBER, PREMIUM_PRO}); the hook's condition and the same
     #                          predicate FeatureGate uses. The fingerprint pins the ordinal
     #                          call + literals, not the letter.
-    #   SEApp.q(Z)V          setAnalyticsEnabled renamed (`p` in 3.7.0b); public static,
-    #                          writes the static boolean analyticsEnabled field and
-    #                          starts/stops the tracker and crash service. The telemetry hook
-    #                          overwrites p0.
+    #   SEApp.q(Z)V          setAnalyticsEnabled renamed; public static, writes the static
+    #                          boolean analyticsEnabled field and starts/stops the tracker
+    #                          and crash service. The telemetry hook overwrites p0.
     #   licensing.k.d(...)   LicensingManager.initialize(...); its sole sput-boolean writes
     #                          isInitialized, the flag FeatureGate.isApplicable() returned
     #                          before R8 inlined it. Enable Pro presets that flag in <clinit>
