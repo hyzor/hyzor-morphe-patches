@@ -6,8 +6,7 @@
 package dev.hyzor.patches.imdb.braze
 
 import app.morphe.patcher.Fingerprint
-
-private const val USER_PRIVACY = "Lcom/imdb/mobile/user/privacy/UserPrivacy;"
+import dev.hyzor.patches.imdb.shared.Constants.USER_PRIVACY
 
 /**
  * `UserPrivacy.isBrazeAllowed()Z` — `BrazeCoordinator.applyBrazeEligibility()` starts Braze

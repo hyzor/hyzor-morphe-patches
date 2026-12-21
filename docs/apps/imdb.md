@@ -34,8 +34,8 @@ and method name and fail loudly when a future build renames one.
 - **IMDb's own ads** — the "Sponsored" banners on the home screen, title pages, search and the
   vertical video feed come from the GraphQL `DisplayAdsForApp` query, not from the ad networks.
   `ConsumerIMDbAdsZukoDataService.displayAdsForApp(...)` runs it. The IMDbPro implementation
-  (`ProIMDbAdsZukoDataService`) answers with an empty flow, which every page already handles as
-  "no ads".
+  (`ProIMDbAdsZukoDataService`) returns `FlowKt.emptyFlow()` on 9.3.8.109380300, which every page
+  already handles as "no ads"; the hook uses that same empty flow.
 - **Video ads before trailers** — `IMDbAdsDataService.videoPlayback(String, AdParametersApp,
   boolean showPreroll, boolean includeCaptions, boolean includeRelatedNames)` forwards the
   request to the ads data service; `showPreroll` is the third argument overall, i.e. the first
@@ -102,8 +102,10 @@ sign-in and FCM push through [MicroG-RE](https://github.com/WSTxda/MicroG-RE)
   string;
 - call `dev.hyzor.extension.imdb.GmsCoreCheck.check(Context)V` at the start of
   `IMDbApplication.onCreate()`, which warns once with a toast as soon as an activity is in the
-  foreground and MicroG-RE is not installed, and resets the warning flag when it is installed
-  again. Background starts do not consume the warning.
+  foreground and genuine MicroG-RE is not installed, and resets the warning flag when it is
+  installed again. The check verifies the installed `app.revanced.android.gms` package is
+  signed with MicroG-RE's certificate (SHA-256 `0b6c9515…43e7`), so a different package using
+  the same name does not suppress the warning. Background starts do not consume the warning.
 
 ## What the patches change
 
@@ -185,6 +187,10 @@ logged out.
   not an account ban.
 - **No server-side change.** `Hide ads` stops the client from requesting/rendering ads; it does
   not change anything on IMDb's servers. IMDb's own ad-free tier does not exist.
+- **MicroG-RE is matched by package name when patched.** The redirects and manifest queries
+  target `app.revanced.android.gms`, the standard Morphe/ReVanced convention; the startup
+  warning checks that package's signer (SHA-256 `0b6c9515…43e7`), and only the official
+  MicroG-RE release should be installed under that name.
 - **Disable Braze turns off push** (and content cards/in-app messages). It is off by default for
   that reason.
 - **GooglePlayServicesAvailableFingerprint is structural.** If a future GMS update changes the
@@ -238,7 +244,9 @@ logged out.
   the MicroG account picker and `AskPermissionActivity` and returned to IMDb through
   `app.revanced.android.gms` without errors (`harness/logcat-google-signin.txt`). The test
   Google account has no IMDb account attached, so the flow stopped before a signed-in IMDb
-  profile; an IMDb account backed by Google was not completed.
+  profile; an IMDb account backed by Google was not completed. The extension also checks the
+  provider's signing certificate now, so a same-named package with another signer is treated
+  as missing.
 - **Patched output:** `.tmp/imdb/9.3.8.109380300/out/imdb-9.3.8.109380300-patched.apk` and
   `apply-9.3.8.109380300.json`; manifest checked with `apkanalyzer` (permissions removed,
   MicroG metadata/queries added, `MobileAdsInitProvider` gone); `dexdump` of the rebuilt dex

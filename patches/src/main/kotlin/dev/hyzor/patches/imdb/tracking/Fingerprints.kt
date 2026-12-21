@@ -6,17 +6,18 @@
 package dev.hyzor.patches.imdb.tracking
 
 import app.morphe.patcher.Fingerprint
-
-private const val COMSCORE = "Lcom/imdb/mobile/metrics/Comscore;"
-private const val BRANCH_INJECTABLE = "Lcom/imdb/mobile/metrics/BranchInjectable;"
-private const val PINPOINT_EVENT_COORDINATOR =
-    "Lcom/imdb/mobile/notifications/PinpointEventCoordinator;"
-private const val PINPOINT_COORDINATOR = "Lcom/imdb/mobile/notifications/PinpointCoordinator;"
-private const val CLICKSTREAM_TIMER =
-    "Lcom/imdb/mobile/imdbloggingsystem/tr/ClickstreamTimer;"
-private const val CLICKSTREAM_BUFFER = "Lcom/imdb/mobile/metrics/ClickStreamBufferImpl;"
-private const val INSTALL_REFERRER_RETRIEVER =
-    "Lcom/imdb/mobile/metrics/InstallReferrerRetriever;"
+import dev.hyzor.patches.imdb.shared.Constants.BRANCH_INJECTABLE
+import dev.hyzor.patches.imdb.shared.Constants.CLICKSTREAM_BUFFER
+import dev.hyzor.patches.imdb.shared.Constants.CLICKSTREAM_TIMER
+import dev.hyzor.patches.imdb.shared.Constants.CLICK_STREAM_INFO
+import dev.hyzor.patches.imdb.shared.Constants.COMSCORE
+import dev.hyzor.patches.imdb.shared.Constants.CONTINUATION
+import dev.hyzor.patches.imdb.shared.Constants.COROUTINE_SCOPE
+import dev.hyzor.patches.imdb.shared.Constants.INSTALL_REFERRER_RETRIEVER
+import dev.hyzor.patches.imdb.shared.Constants.JAVA_OBJECT
+import dev.hyzor.patches.imdb.shared.Constants.PINPOINT_COORDINATOR
+import dev.hyzor.patches.imdb.shared.Constants.PINPOINT_EVENT_COORDINATOR
+import dev.hyzor.patches.imdb.shared.Constants.PINPOINT_MANAGER
 
 /**
  * `Comscore.notifyStart()V` — builds the comScore `PublisherConfiguration` and calls
@@ -37,10 +38,10 @@ internal object ComscoreNotifyStartFingerprint : Fingerprint(
 internal object BranchInitSessionFingerprint : Fingerprint(
     definingClass = BRANCH_INJECTABLE,
     name = "initSessionWhenSafe",
-    returnType = "Ljava/lang/Object;",
+    returnType = JAVA_OBJECT,
     parameters = listOf(
-        "Lkotlinx/coroutines/CoroutineScope;",
-        "Lkotlin/coroutines/Continuation;",
+        COROUTINE_SCOPE,
+        CONTINUATION,
     ),
 )
 
@@ -66,7 +67,7 @@ internal object PinpointIsActiveFingerprint : Fingerprint(
 internal object PinpointManagerFingerprint : Fingerprint(
     definingClass = PINPOINT_COORDINATOR,
     name = "getPinpointManager",
-    returnType = "Lcom/amazonaws/mobileconnectors/pinpoint/PinpointManager;",
+    returnType = PINPOINT_MANAGER,
     parameters = emptyList(),
 )
 
@@ -98,7 +99,7 @@ internal object ClickStreamAddFingerprint : Fingerprint(
     definingClass = CLICKSTREAM_BUFFER,
     name = "add",
     returnType = "V",
-    parameters = listOf("Lcom/imdb/mobile/metrics/ClickStreamInfo;"),
+    parameters = listOf(CLICK_STREAM_INFO),
 )
 
 /** `ClickstreamTimer.start()V` — starts the periodic `Timer` that sends the buffer. */

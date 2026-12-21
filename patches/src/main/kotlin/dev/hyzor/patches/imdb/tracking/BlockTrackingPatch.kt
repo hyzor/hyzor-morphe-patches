@@ -8,6 +8,7 @@ package dev.hyzor.patches.imdb.tracking
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.imdb.shared.Constants.IMDB
+import dev.hyzor.patches.imdb.shared.Constants.KOTLIN_UNIT_INSTANCE
 import dev.hyzor.patches.util.returnEarly
 import dev.hyzor.patches.util.returnEarlyNull
 import dev.hyzor.patches.util.returnEarlyVoid
@@ -50,7 +51,7 @@ val blockTrackingPatch = patch(
         BranchInitSessionFingerprint.method.addInstructions(
             0,
             """
-                sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+                sget-object v0, $KOTLIN_UNIT_INSTANCE
                 return-object v0
             """.trimIndent(),
         )

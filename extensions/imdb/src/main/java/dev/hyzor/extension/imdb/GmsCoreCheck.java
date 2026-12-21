@@ -10,10 +10,15 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 /**
  * Used by the GmsCore support patch. Signing in with Google goes through MicroG-RE,
@@ -23,6 +28,9 @@ import android.widget.Toast;
 public final class GmsCoreCheck {
     private static final String TAG = "GmsCoreCheck";
     private static final String GMS_CORE_PACKAGE = "app.revanced.android.gms";
+    /** SHA-256 of the official MicroG-RE signing certificate. */
+    private static final String GMS_CORE_SIGNATURE_SHA256 =
+            "0b6c9515afb195fac59601696ba0a7907a0b217ccf720b43148427ccf64343e7";
     private static final String PREFERENCES = "hyzor_imdb_gmscore";
     private static final String TOLD = "told_missing";
     private static final String MESSAGE =
@@ -94,13 +102,33 @@ public final class GmsCoreCheck {
         }
     }
 
+    /** Present only when the package uses the official MicroG-RE signing certificate. */
+    @SuppressWarnings("deprecation")
     private static boolean isInstalled(Context app) {
         try {
-            app.getPackageManager().getPackageInfo(GMS_CORE_PACKAGE, 0);
-            return true;
-        } catch (PackageManager.NameNotFoundException missing) {
+            PackageInfo info = app.getPackageManager().getPackageInfo(
+                    GMS_CORE_PACKAGE, PackageManager.GET_SIGNATURES);
+            Signature[] signatures = info.signatures;
+            if (signatures == null) return false;
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            for (Signature signature : signatures) {
+                if (GMS_CORE_SIGNATURE_SHA256.equals(hex(digest.digest(signature.toByteArray())))) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (PackageManager.NameNotFoundException | NoSuchAlgorithmException missing) {
             return false;
         }
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder out = new StringBuilder(bytes.length * 2);
+        for (byte value : bytes) {
+            out.append(Character.forDigit((value >> 4) & 0xf, 16));
+            out.append(Character.forDigit(value & 0xf, 16));
+        }
+        return out.toString();
     }
 
     private static void showWarning(Context app, SharedPreferences preferences) {

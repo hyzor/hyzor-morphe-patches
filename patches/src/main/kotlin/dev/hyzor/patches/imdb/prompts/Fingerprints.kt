@@ -6,8 +6,7 @@
 package dev.hyzor.patches.imdb.prompts
 
 import app.morphe.patcher.Fingerprint
-
-private const val RATE_APP_DIALOG = "Lcom/imdb/mobile/rateapp/RateAppDialog;"
+import dev.hyzor.patches.imdb.shared.Constants.RATE_APP_DIALOG
 
 /**
  * `RateAppDialog.shouldAlwaysShow()Z` — the "Like the IMDb app?" dialog (I love it! / I have

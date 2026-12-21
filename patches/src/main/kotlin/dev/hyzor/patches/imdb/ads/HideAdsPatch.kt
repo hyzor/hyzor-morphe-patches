@@ -8,6 +8,7 @@ package dev.hyzor.patches.imdb.ads
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
+import dev.hyzor.patches.imdb.shared.Constants.FLOW_EMPTY
 import dev.hyzor.patches.imdb.shared.Constants.IMDB
 import dev.hyzor.patches.imdb.shared.removeNamed
 import dev.hyzor.patches.util.returnEarlyVoid
@@ -56,7 +57,7 @@ val hideAdsPatch = patch(
         DisplayAdsForAppFingerprint.method.addInstructions(
             0,
             """
-                invoke-static {}, Lkotlinx/coroutines/flow/FlowKt;->emptyFlow()Lkotlinx/coroutines/flow/Flow;
+                invoke-static {}, $FLOW_EMPTY
                 move-result-object v0
                 return-object v0
             """.trimIndent(),

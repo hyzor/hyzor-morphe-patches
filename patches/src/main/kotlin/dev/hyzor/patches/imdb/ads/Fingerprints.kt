@@ -6,15 +6,20 @@
 package dev.hyzor.patches.imdb.ads
 
 import app.morphe.patcher.Fingerprint
+import dev.hyzor.patches.imdb.shared.Constants.AD_PARAMETERS_APP
+import dev.hyzor.patches.imdb.shared.Constants.AMAZON_AD_INITTER
+import dev.hyzor.patches.imdb.shared.Constants.APS_COORDINATOR
+import dev.hyzor.patches.imdb.shared.Constants.BOXED_BOOLEAN
+import dev.hyzor.patches.imdb.shared.Constants.CONSUMER_ADS_SERVICE
+import dev.hyzor.patches.imdb.shared.Constants.FLOW
+import dev.hyzor.patches.imdb.shared.Constants.IDENTIFIER
+import dev.hyzor.patches.imdb.shared.Constants.IMDB_ADS_DATA_SERVICE
+import dev.hyzor.patches.imdb.shared.Constants.INLINE_AD_LAYOUT
+import dev.hyzor.patches.imdb.shared.Constants.JAVA_LIST
+import dev.hyzor.patches.imdb.shared.Constants.JAVA_STRING
 
 // IMDb keeps its own class and method names (com.imdb.*), so these anchors name them
 // directly and fail the patch loudly if a future build renames one.
-private const val AMAZON_AD_INITTER = "Lcom/imdb/advertising/AmazonAdInitter;"
-private const val APS_COORDINATOR =
-    "Lcom/imdb/advertising/amazonpublisherservice/AmazonPublisherServiceCoordinator;"
-private const val CONSUMER_ADS_SERVICE =
-    "Lcom/imdb/advertising/network/ConsumerIMDbAdsZukoDataService;"
-private const val IMDB_ADS_DATA_SERVICE = "Lcom/imdb/advertising/network/IMDbAdsDataService;"
 
 /**
  * `AmazonAdInitter.init()V` — the single ad-network init entry, called from
@@ -38,7 +43,7 @@ internal object ThirdPartyAdsEligibilityFingerprint : Fingerprint(
     definingClass = APS_COORDINATOR,
     name = "updateThirdPartyAdsEligibility",
     returnType = "V",
-    parameters = listOf("Ljava/lang/Boolean;"),
+    parameters = listOf(BOXED_BOOLEAN),
 )
 
 /**
@@ -50,15 +55,15 @@ internal object ThirdPartyAdsEligibilityFingerprint : Fingerprint(
 internal object DisplayAdsForAppFingerprint : Fingerprint(
     definingClass = CONSUMER_ADS_SERVICE,
     name = "displayAdsForApp",
-    returnType = "Lkotlinx/coroutines/flow/Flow;",
+    returnType = FLOW,
     parameters = listOf(
-        "Lcom/imdb/advertising/InlineAdLayout;",
-        "Ljava/lang/String;",
-        "Ljava/lang/String;",
-        "Ljava/lang/String;",
-        "Lcom/imdb/mobile/consts/Identifier;",
-        "Ljava/util/List;",
-        "Ljava/lang/String;",
+        INLINE_AD_LAYOUT,
+        JAVA_STRING,
+        JAVA_STRING,
+        JAVA_STRING,
+        IDENTIFIER,
+        JAVA_LIST,
+        JAVA_STRING,
     ),
 )
 
@@ -69,10 +74,10 @@ internal object DisplayAdsForAppFingerprint : Fingerprint(
 internal object VideoPlaybackFingerprint : Fingerprint(
     definingClass = IMDB_ADS_DATA_SERVICE,
     name = "videoPlayback",
-    returnType = "Lkotlinx/coroutines/flow/Flow;",
+    returnType = FLOW,
     parameters = listOf(
-        "Ljava/lang/String;",
-        "Ltype/AdParametersApp;",
+        JAVA_STRING,
+        AD_PARAMETERS_APP,
         "Z",
         "Z",
         "Z",

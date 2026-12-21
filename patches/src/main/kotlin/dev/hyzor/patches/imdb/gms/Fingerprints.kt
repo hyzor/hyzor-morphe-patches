@@ -7,6 +7,7 @@ package dev.hyzor.patches.imdb.gms
 
 import app.morphe.patcher.Fingerprint
 import com.android.tools.smali.dexlib2.AccessFlags
+import dev.hyzor.patches.imdb.shared.Constants.IMDB_APPLICATION
 
 /**
  * `GooglePlayServicesUtilLight.isGooglePlayServicesAvailable(Context, int)I` — checks that
@@ -26,7 +27,7 @@ internal object GooglePlayServicesAvailableFingerprint : Fingerprint(
 
 /** `IMDbApplication.onCreate()V` — the place to tell the user when MicroG-RE is missing. */
 internal object ApplicationOnCreateFingerprint : Fingerprint(
-    definingClass = "Lcom/imdb/mobile/IMDbApplication;",
+    definingClass = IMDB_APPLICATION,
     name = "onCreate",
     returnType = "V",
     parameters = emptyList(),
