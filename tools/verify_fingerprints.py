@@ -337,18 +337,18 @@ TARGETS = {
             ("V", True, "Unlock Premium", "licence re-check writer"),
     },
     # Solid Explorer:
-    #   lc4.<init>(LicenseState, String, Long, Long, String, int)V
+    #   ff4.<init>(LicenseState, String, Long, Long, String, int)V
     #                          LicenseDetails R8-renamed into the default package (its
     #                          toString still prints "LicenseDetails(...)"); the immutable
     #                          licence record and the one place the state is written. The
     #                          trailing int is the merged default-argument mask. The patch
     #                          rewrites the state to PREMIUM_PRO when isPro() is false, and
     #                          reads the state field's name from that iput.
-    #   lc4.b()Z             LicenseDetails.isPro(): ordinal() == 5 || ordinal() == 6
+    #   ff4.b()Z             LicenseDetails.isPro(): ordinal() == 5 || ordinal() == 6
     #                          ({SUBSCRIBER, PREMIUM_PRO}); the hook's condition and the same
     #                          predicate FeatureGate uses. The fingerprint pins the ordinal
     #                          call + literals, not the letter.
-    #   SEApp.p(Z)V          setAnalyticsEnabled renamed; public static, writes the static
+    #   SEApp.q(Z)V          setAnalyticsEnabled renamed; public static, writes the static
     #                          boolean analyticsEnabled field and starts/stops the tracker
     #                          and crash service. The telemetry hook overwrites p0.
     #   licensing.k.d(...)   LicensingManager.initialize(...); its sole sput-boolean writes
@@ -358,15 +358,15 @@ TARGETS = {
     #                          starts (upstream issue 83) stay listed.
     #   licensing.k.<clinit> seeds the licence StateFlow; the preset is appended here.
     "Solid Explorer": {
-        ("Llc4;", "<init>"):
+        ("Lff4;", "<init>"):
             ("V", True, "Enable Pro", "licence record; state field rewritten"),
-        ("Llc4;", "b"):
+        ("Lff4;", "b"):
             ("Z", True, "Enable Pro", "hook condition (subscriber/trial/unresolved states)"),
         ("Lpl/solidexplorer/licensing/k;", "d"):
             ("Ljava/lang/Object;", True, "Enable Pro", "licensing manager start; isInitialized write"),
         ("Lpl/solidexplorer/licensing/k;", "<clinit>"):
             ("V", True, "Enable Pro", "licensing manager <clinit>; isInitialized preset appended"),
-        ("Lpl/solidexplorer/SEApp;", "p"):
+        ("Lpl/solidexplorer/SEApp;", "q"):
             ("V", True, "Disable telemetry", "analytics/Crashlytics switch forced off"),
     },
     # nzb360:
@@ -800,7 +800,7 @@ REQUIRED_PARAMS = {
         ("Lcom/spocky/projengmenu/PTApplication;", "d"): [["Z"]],
     },
     "Solid Explorer": {
-        ("Llc4;", "<init>"): [
+        ("Lff4;", "<init>"): [
             [
                 "Lpl/solidexplorer/licensing/LicenseState;",
                 "Ljava/lang/String;",
@@ -810,18 +810,9 @@ REQUIRED_PARAMS = {
                 "I",
             ],
         ],
-        ("Llc4;", "b"): [[]],
-        ("Lpl/solidexplorer/licensing/k;", "d"): [
-            [
-                "Landroid/app/Application;",
-                "Loa3;",
-                "Z",
-                "I",
-                "Lw61;",
-            ],
-        ],
+        ("Lff4;", "b"): [[]],
         ("Lpl/solidexplorer/licensing/k;", "<clinit>"): [[]],
-        ("Lpl/solidexplorer/SEApp;", "p"): [["Z"]],
+        ("Lpl/solidexplorer/SEApp;", "q"): [["Z"]],
     },
     "nzb360": {
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isAASubscriptionActive"): [[]],
