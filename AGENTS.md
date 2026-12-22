@@ -736,8 +736,7 @@ checking by hand.
 - **PRs into `dev` are merged with a merge commit** — don't squash or rebase; every
   conventional commit stays in history and feeds semantic-release's changelog. Squash and
   rebase merging are disabled in the repository settings. Don't push directly to `dev`,
-  because CodeRabbit skips the automated `dev` → `main` PR on the assumption every dev commit
-  went through its own PR.
+  because the automated `dev` → `main` PR isn't reviewed: every dev commit goes through its own PR first.
 - **Fetch before you branch and again before you open a PR.** `git status` compares against
   the cached `origin/dev` ref, not the server, so a clean tree can still be hours behind.
   Run `git fetch origin` and check `git log --oneline HEAD..origin/dev` first; a stale base is
@@ -784,8 +783,8 @@ checking by hand.
   - **One local review** for small code changes, such as a fixed fingerprint.
   - **One local review and one on GitHub** for big or risky changes: a new app or patch set, extension logic,
     signature or authentication handling, shared utilities, build or release CI.
-  - GitHub reviews may still start by themselves here; then don't request another. If the check was
-    skipped and the change needs one, request it once the branch is complete (see "Requesting a review" below).
+  - GitHub reviews run on request only: automatic ones are turned off in `.coderabbit.yaml`, so small PRs don't
+    use up the allowance. Request one when the branch is complete (see "Requesting a review" below).
   - Another round only when fixing a Major or Critical finding changed a lot of code.
   - Say in the PR which reviews ran.
 <!-- BEGIN SHARED: local-review source=DevNotes/_shared/agent-workflow/local-review.md base=dev -->
