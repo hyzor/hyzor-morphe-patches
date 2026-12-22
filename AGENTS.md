@@ -828,7 +828,7 @@ checking by hand.
   `gh pr checks <n>` and the reviews. Repeat until every check other than a superseded stuck
   `CodeRabbit` run (below) has finished and the round is handled —
   the latest review on the current head read, or a completed clean pass (defined under Reading reviews);
-  a skipped `CodeRabbit` check is neither, and nothing to wait for (see Requesting a review).
+  where no review was requested, a skipped `CodeRabbit` check ends the round too (see Requesting a review).
   Needs a `gh` with `event listen` (2.106+; if it
   reports `unknown command "event"`, upgrade). Without it, poll `gh pr view <n> --json reviews,state`,
   `gh pr checks <n>`, and issue comments (`gh api --paginate repos/<owner>/<repo>/issues/<n>/comments`)
@@ -852,10 +852,11 @@ checking by hand.
   Always pass `--paginate`: a first page can silently hide comments, and some comments exist only in a
   review body. If another event arrived before you finished, re-run the listener: stop only when the
   latest review on the current head has been read and the round handled, or the clean-pass condition
-  above is met (or the PR is merged/closed).
+  above is met, or no review was requested and every other check has finished (or the PR is merged/closed).
 - **Requesting a review:** CodeRabbit's free plan doesn't review small public repositories automatically (fewer
   than 10 stars): its check concludes `SKIPPED` ("manual review required"), and its PR comment says the
-  repository "does not receive automatic reviews". PR reviews are few (open-source plan: 1 to 10 per
+  repository "does not receive automatic reviews". A repository can also turn them off in `.coderabbit.yaml`
+  (`auto_review.enabled: false`). PR reviews are few (open-source plan: 1 to 10 per
   rolling hour, rising with the stars), so request one only where the repository's own rules call for it; without a request, the round is done once CI is green.
   To request one, batch everything first, then, with the listener running, comment `@coderabbitai review` on
   the PR: the check goes to "in progress" and the round continues as usual. Re-arm the listener with
@@ -869,7 +870,8 @@ checking by hand.
   `gh api --paginate repos/<owner>/<repo>/issues/<n>/comments --jq '.[].body' | grep -q "Reviews paused"`
   (PowerShell: `| Select-String -Quiet 'Reviews paused'`; a `--jq` filter with embedded double quotes
   breaks in Windows PowerShell 5.1's argument passing). If paused, keep the pause and comment
-  `@coderabbitai review` for one review of the new commits; never leave fix commits unreviewed.
+  `@coderabbitai review` for one review of the new commits, unless the repository's own rules
+  call for no further round.
 - **Stuck CodeRabbit check:** if posting its review times out, the `CodeRabbit` check stays "in progress"
   forever and CodeRabbit leaves a comment "Review comment publication is unconfirmed" with the review.
   Once `CodeRabbit` is the last pending check, restart the listener with `--timeout 15m`; when that
