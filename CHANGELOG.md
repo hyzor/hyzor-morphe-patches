@@ -1,3 +1,9 @@
+## [1.23.1-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.23.1-dev.1...v1.23.1-dev.2) (2026-12-23)
+
+### 🚀 Updated App Support
+
+* **nytgames:** support 6.53.0 ([5b8a91d](https://github.com/hyzor/hyzor-morphe-patches/commit/5b8a91df56e2f87f25dcd834b75df1b06ece0650))
+
 ## [1.23.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.23.0...v1.23.1-dev.1) (2026-12-23)
 
 ### 🚀 Updated App Support

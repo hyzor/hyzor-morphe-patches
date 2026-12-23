@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.23.1-dev.1** (`dev`) · **63 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.23.1-dev.2** (`dev`) · **63 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -140,7 +140,7 @@
 
 <img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="48" height="48" alt="">
 
-**Supported versions:** `6.52.0`
+**Supported versions:** `6.53.0`
 
 | Patch | Details |
 |---|---|

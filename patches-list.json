@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.23.1-dev.1",
+  "version": "1.23.1-dev.2",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -18,12 +18,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "6.52.0",
+              "version": "6.53.0",
               "versionCodes": {
-                "ARM64_V8A": 6428639,
-                "ARMEABI_V7A": 6428639,
-                "X86_64": 6428639,
-                "X86": 6428639
+                "ARM64_V8A": 6428696,
+                "ARMEABI_V7A": 6428696,
+                "X86_64": 6428696,
+                "X86": 6428696
               },
               "isExperimental": false,
               "minSdk": 29,
@@ -522,12 +522,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "6.52.0",
+              "version": "6.53.0",
               "versionCodes": {
-                "ARM64_V8A": 6428639,
-                "ARMEABI_V7A": 6428639,
-                "X86_64": 6428639,
-                "X86": 6428639
+                "ARM64_V8A": 6428696,
+                "ARMEABI_V7A": 6428696,
+                "X86_64": 6428696,
+                "X86": 6428696
               },
               "isExperimental": false,
               "minSdk": 29,
@@ -1899,12 +1899,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "6.52.0",
+              "version": "6.53.0",
               "versionCodes": {
-                "ARM64_V8A": 6428639,
-                "ARMEABI_V7A": 6428639,
-                "X86_64": 6428639,
-                "X86": 6428639
+                "ARM64_V8A": 6428696,
+                "ARMEABI_V7A": 6428696,
+                "X86_64": 6428696,
+                "X86": 6428696
               },
               "isExperimental": false,
               "minSdk": 29,
