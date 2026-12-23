@@ -242,7 +242,7 @@ device checklist is in [AGENTS.md](AGENTS.md#testing-on-a-device).
 Read [AGENTS.md](AGENTS.md) first: it covers the repository layout, how Morphe patches
 work, building, and testing on a phone.
 
-Requires JDK 21+. No GitHub token is needed to build: the
+Requires JDK 27. No GitHub token is needed to build: the
 `software.morphe.patches` Gradle plugin resolves from the Gradle Plugin Portal and
 Morphe Patcher from Maven Central.
 
