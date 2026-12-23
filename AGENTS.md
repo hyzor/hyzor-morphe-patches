@@ -177,7 +177,7 @@ migrate it before adding new work:
 
 | Software | Needed for | Notes |
 |---|---|---|
-| JDK 21+ | everything | CI uses Temurin 21, and 21 is the safe choice: on JDK 27 the `extensions/*` javac step fails in AGP's `JdkImageTransform`, because `jlink` refuses the Android `core-for-system-modules.jar` ("cannot find the build signature … likely from an earlier build"). Build with `JAVA_HOME=/usr/lib/jvm/java-21-temurin`. Gradle comes from the wrapper (9.9.3). |
+| JDK 27 | everything | CI uses Temurin 27. Verified locally with OpenJDK 27.0.1.1 and Morphe Gradle plugin 2.3.1 (AGP 9.5.3): its `JdkImageTransform` accepts the Android SDK's `core-for-system-modules.jar`. The earlier JDK 27/jlink failure was seen on plugin 2.1.2/AGP 9.1.0 and no longer reproduces. Build with `JAVA_HOME=/usr/lib/jvm/java-27-openjdk` (this machine's `/usr/lib/jvm/default`). Gradle comes from the wrapper (9.9.4). |
 | GitHub token | ~~building~~ | **Not needed.** The `software.morphe.patches` plugin resolves from the Gradle Plugin Portal and Patcher from Maven Central, unauthenticated; a fresh `GRADLE_USER_HOME` with no token builds clean. Pre-2.3.0 GitHub Packages history is in [docs/archive/release-incidents.md](docs/archive/release-incidents.md). |
 | Android SDK | the `extensions/*` modules | The Android Gradle plugin needs a platform and build-tools. Point Gradle at it with `ANDROID_HOME` or `local.properties` (`sdk.dir=…`, gitignored). GitHub-hosted runners already have it. |
 | `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
