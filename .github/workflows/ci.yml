@@ -80,6 +80,7 @@ jobs:
         run: |
           python3 -m pip install --disable-pip-version-check ruff==0.17.8
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Python tests
         run: python3 -m unittest discover -s tools/tests -t . -v
