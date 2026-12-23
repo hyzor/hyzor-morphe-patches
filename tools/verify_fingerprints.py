@@ -413,36 +413,37 @@ TARGETS = {
             ("V", True, "Disable tracking", "settings map; analytics toggle forced off"),
     },
     # Trakt:
-    #   User.<init>              the public 16-arg primary constructor; the app's API model is
+    #   User.<init>              the public 17-arg primary constructor; the app's API model is
     #                            mapped to User through it (User.Companion.a / UserKt.a)
     #   User.<init>(I, ...)      the synthetic Kotlinx-serialization constructor used when a
     #                            User is decoded from JSON (cached sessions, list responses).
     #                            Since 3.28.0 it stores the fields itself instead of delegating to the
     #                            primary constructor, so both are patched.
-    #   mrk.g(MainActivity, String)Z
-    #                            the AuthTab capability check; `Fix sign-in` forces it to false
-    #                            so the OAuth flow uses a regular Custom Tab and the app's
+    #   rt3.u(Object)            the OAuth state-machine coroutine; `Fix sign-in` forces the
+    #                            Remote Config flag on and makes its inlined AuthTab
+    #                            `IntentFilter.hasCategory` query answer false, so the flow uses
+    #                            a regular Custom Tab and the app's
     #                            https://app.trakt.tv/callback/app/trakt filter receives the code.
-    # 3.32.0 inserted `k: vipYears` (Integer) between `j` and `l` in the model, so both
-    # constructor argument lists carry ZZZZ, Integer, Z; `User.h` (isVip) and the store the
-    # patch rewrites did not move.
+    # 3.32.0 inserted `k: vipYears` (Integer) between `j` and `l` in the model, and 3.34.1
+    # appends `q: joinedAt` (String); both constructor argument lists carry those types.
+    # `User.h` (isVip) and the stores the patch rewrites did not move.
     # `User.h` (isVip) is obfuscated; REQUIRED_PARAMS pins both exact argument lists.
     #   FirebaseAnalytics.logEvent(String, Bundle)V
-    #                            R8 renames the SDK method too (`a` in 3.32.0). The patch
+    #                            R8 renames the SDK method too (`a` in 3.34.1). The patch
     #                            matches class + shape, not the letter, so a MISS on the name
     #                            below only means the letter moved; the argument list still has
     #                            to resolve.
-    #   c23.p()Z                 Crashlytics' isCollectionEnabled(). The app force-enables
+    #   i33.p()Z                 Crashlytics' isCollectionEnabled(). The app force-enables
     #                            collection in TraktApplication.onCreate, so the patch hooks the
     #                            SDK gate instead of the manifest flag alone.
     "Trakt": {
         ("Ltv/trakt/trakt/common/model/User;", "<init>"):
             ("V", True, "Unlock VIP", "public + serializer constructors; isVip store into User.h"),
-        ("Lmrk;", "g"):
-            ("Z", True, "Fix sign-in", "AuthTab support check; forced to false so the flow uses a Custom Tab"),
+        ("Lrt3;", "u"):
+            ("Ljava/lang/Object;", True, "Fix sign-in", "OAuth coroutine; HTTPS redirect flag + inlined AuthTab query"),
         ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"):
             ("V", True, "Disable tracking", "logEvent(String, Bundle); one no-op covers every tracker"),
-        ("Lc23;", "p"):
+        ("Li33;", "p"):
             ("Z", True, "Disable tracking", "Crashlytics isCollectionEnabled; the app force-enables collection"),
     },
     # Sparkle TV:
@@ -938,13 +939,13 @@ REQUIRED_PARAMS = {
         ("Lcom/imdb/mobile/IMDbApplication;", "onCreate"): [[]],
     },
     "Trakt": {
-        ("Lmrk;", "g"): [
-            ["Ltv/trakt/trakt/MainActivity;", "Ljava/lang/String;"],
+        ("Lrt3;", "u"): [
+            ["Ljava/lang/Object;"],
         ],
         ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"): [
             ["Ljava/lang/String;", "Landroid/os/Bundle;"],
         ],
-        ("Lc23;", "p"): [
+        ("Li33;", "p"): [
             [],
         ],
         ("Ltv/trakt/trakt/common/model/User;", "<init>"): [
@@ -962,6 +963,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
                 "Ltv/trakt/trakt/common/model/VipVeteran;",
+                "Ljava/lang/String;",
             ],
             [
                 "I",
@@ -978,6 +980,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
                 "Ltv/trakt/trakt/common/model/VipVeteran;",
+                "Ljava/lang/String;",
             ],
         ],
     },
@@ -1020,7 +1023,7 @@ STRINGS = {
         "mobile_https_auth_callback_enabled_2":
             "Fix sign-in: Remote Config key read by the auth coroutine",
         "androidx.browser.auth.category.AuthTab":
-            "Fix sign-in: AuthTab capability check (mrk.g) querying the browser filter",
+            "Fix sign-in: AuthTab capability check querying the browser filter",
     },
     "Nova Launcher": {
         "695bd40ef9ffbd57cae4c31d645e4a3d":
