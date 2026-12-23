@@ -1,7 +1,6 @@
 package dev.hyzor.patches.chesscom.lichesspuzzle
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
@@ -11,7 +10,6 @@ import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.mutableClassDefByOrNull
-import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -161,7 +159,7 @@ val lichessPuzzlesPatch = patch(
         // The click is handled in Java: the listener's router and activity are found with their
         // public fields at runtime, so the listener's own layout does not need separate smali.
         val guestMode = enumField(MODE, "GUEST")
-        solvePuzzles.addInstructionsWithLabels(
+        solvePuzzles.addInstructions(
             0,
             """
                 move-object/from16 v0, p0
@@ -191,7 +189,7 @@ val lichessPuzzlesPatch = patch(
                         ?.contains("onNextClicked\$2") == true
                 } == true
         } ?: throw PatchException("The puzzle next button was not found")
-        onNext.addInstructionsWithLabels(
+        onNext.addInstructions(
             0,
             """
                 invoke-static { }, $PUZZLES->onNext()Z
@@ -273,7 +271,7 @@ val lichessPuzzlesPatch = patch(
         }
 
         // A Lichess session supplies puzzles, solutions and rating locally; skip server calls.
-        fun MutableMethod.skipIf(condition: String, result: String = UNIT) = addInstructionsWithLabels(
+        fun MutableMethod.skipIf(condition: String, result: String = UNIT) = addInstructions(
             0,
             """
                 invoke-static { }, $PUZZLES->$condition()Z
@@ -410,7 +408,7 @@ val lichessPuzzlesPatch = patch(
         }
         if (logged < 0 || problemIdField == null) throw PatchException("The solution's problem id was not found")
         name("problemIdField", problemIdField)
-        score.addInstructionsWithLabels(
+        score.addInstructions(
             0,
             """
                 move-object/from16 v0, p0
@@ -427,7 +425,7 @@ val lichessPuzzlesPatch = patch(
         // guest mode stays the data source, but "local mode" is off (solutions get scored, rating
         // stats load), the layout is Classic, and the rating it shows is the Lichess one. The
         // server calls that come with it are skipped above.
-        fun MutableMethod.whileSession(value: String) = addInstructionsWithLabels(
+        fun MutableMethod.whileSession(value: String) = addInstructions(
             0,
             """
                 invoke-static { }, $PUZZLES->session()Z
@@ -497,7 +495,7 @@ val lichessPuzzlesPatch = patch(
             method.name == "<init>" && method.parameterTypes.any { it.toString() == MODE }
         }.apply {
             val mode = parameterTypes.indexOfFirst { it.toString() == MODE }
-            addInstructionsWithLabels(
+            addInstructions(
                 0,
                 """
                     invoke-static { }, $PUZZLES->session()Z
@@ -513,7 +511,7 @@ val lichessPuzzlesPatch = patch(
             method.name == "<init>" && method.parameterTypes.size == 7 &&
                 method.parameterTypes.count { it.toString() == "Z" } == 6
         }.apply {
-            addInstructionsWithLabels(
+            addInstructions(
                 0,
                 """
                     invoke-static { }, $PUZZLES->session()Z
@@ -530,7 +528,7 @@ val lichessPuzzlesPatch = patch(
             method.name == "<init>" && method.parameterTypes.size == 12 &&
                 method.parameterTypes[1].toString() == "I"
         }.apply {
-            addInstructionsWithLabels(
+            addInstructions(
                 0,
                 """
                     invoke-static { }, $PUZZLES->session()Z
@@ -548,7 +546,7 @@ val lichessPuzzlesPatch = patch(
         val withStats = statsLoaded.methods.singleOrNull { method ->
             method.returnType == pathStats.type && method.parameterTypes.map { it.toString() } == listOf(pathStats.type)
         } ?: throw PatchException("The puzzle screen's stats were not found")
-        withStats.addInstructionsWithLabels(
+        withStats.addInstructions(
             0,
             """
                 invoke-static { }, $PUZZLES->session()Z

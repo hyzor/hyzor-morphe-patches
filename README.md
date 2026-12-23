@@ -21,7 +21,7 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.24.0](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.24.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**64 patches** across **16 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.24.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.24.1-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**64 patches** across **16 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -242,7 +242,7 @@ device checklist is in [AGENTS.md](AGENTS.md#testing-on-a-device).
 Read [AGENTS.md](AGENTS.md) first: it covers the repository layout, how Morphe patches
 work, building, and testing on a phone.
 
-Requires JDK 21+. No GitHub token is needed to build: the
+Requires JDK 27. No GitHub token is needed to build: the
 `software.morphe.patches` Gradle plugin resolves from the Gradle Plugin Portal and
 Morphe Patcher from Maven Central.
 

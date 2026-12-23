@@ -2226,7 +2226,7 @@ def run_download(
                 f"https://github.com/{GITHUB_REPOS['projectivy']}/releases"
             )
 
-    for destination, size, digest, source in ctx.downloaded:
+    for destination, size, digest, _source in ctx.downloaded:
         print(f"  Saved: {destination} ({size:,} bytes, sha256 {digest})")
     for message in ctx.messages:
         print(f"  Note: {message}")
