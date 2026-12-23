@@ -9,6 +9,7 @@ import app.morphe.patcher.newInstance
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.matchSingle
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import dev.hyzor.patches.chesscom.home.HomeContentToStringFingerprint
 import dev.hyzor.patches.chesscom.misc.settings.MoreMenuStateToStringFingerprint
@@ -59,7 +60,7 @@ val hidePremiumPatch = patch(
             name = "<init>",
             filters = listOf(newInstance(rowType)),
             custom = { _, classDef -> classDef.fields.any { it.type == "Ljava/util/List;" } },
-        ).match()
+        ).matchSingle()
         val builderClass = builder.originalClassDef
         val constructor = builder.method
         // Only the list fields this constructor actually writes, and never a static one.
@@ -111,7 +112,7 @@ val hidePremiumPatch = patch(
                         }
                 } == true
             },
-        ).match().method.apply {
+        ).matchSingle().method.apply {
             // Bottom-up: 1) group add -> addBotGroup(groups, group, bots).
             val constructorIndex = instructions.indexOfFirst {
                 it.opcode == Opcode.INVOKE_DIRECT &&
