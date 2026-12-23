@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SwallowedException:Engines.kt$Engines$e: GeneralSecurityException</ID>
+    <ID>SwallowedException:Engines.kt$Engines$e: IOException</ID>
+  </CurrentIssues>
+</SmellBaseline>

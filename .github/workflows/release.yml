@@ -1,5 +1,8 @@
 name: Release
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
     inputs:
@@ -25,8 +28,9 @@ jobs:
       mode: ${{ steps.detect.outputs.mode }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Detect push scope
@@ -44,7 +48,7 @@ jobs:
             && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
             && git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
             files="$(git diff --name-only --no-renames "$BEFORE_SHA" "$HEAD_SHA")"
-            if [[ -n "$files" ]] && ! grep -vE '^(docs/|.*\.md$)' <<< "$files" | grep -q .; then
+            if [[ -n "$files" ]] && ! grep -vE '^(docs/|.*\.md$)' <<< "$files" >/dev/null; then
               mode=skip
             elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "dev" ]] \
               && grep -qE '^(patches/|extensions/|gradle/|buildSrc/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$)' <<< "$files"; then
@@ -69,19 +73,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
+      - name: Configure git credentials
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: 'temurin'
           java-version: '27'
           cache: 'gradle'
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 'lts/*'
           cache: 'npm'
@@ -89,17 +99,26 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Quality gates
+        run: >-
+          ./gradlew
+          :patches:check
+          :extensions:chesscom:check
+          :extensions:imdb:check
+          :extensions:notesnook:check
+          --no-daemon
+
       # Semantic release runs its own Gradle build command.
       # Only dev and main branch will generate a release as specified by .releaserc
       - name: Release
-        uses: cycjimmy/semantic-release-action@v8
+        uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v8.1.4
         id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Attest
         if: steps.release.outputs.new_release_published == 'true'
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-name: 'Hyzor Patches ${{ steps.release.outputs.new_release_git_tag }}'
           subject-path: patches/build/libs/patches-*.mpp
@@ -126,7 +145,13 @@ jobs:
       # Fallback when semantic-release found nothing to publish despite a patch-shaped push.
       - name: Verify project compiles
         if: steps.release.outputs.new_release_published != 'true'
-        run: ./gradlew :patches:buildAndroid clean --no-daemon
+        run: >-
+          ./gradlew
+          :patches:check
+          :extensions:chesscom:check
+          :extensions:imdb:check
+          :extensions:notesnook:check
+          --no-daemon
 
   # Compile-only pushes stay out of the write/OIDC-attestation Job.
   verify:
@@ -138,19 +163,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: 'temurin'
           java-version: '27'
           cache: 'gradle'
 
       - name: Verify project compiles
-        run: ./gradlew :patches:buildAndroid clean --no-daemon
+        run: >-
+          ./gradlew
+          :patches:check
+          :extensions:chesscom:check
+          :extensions:imdb:check
+          :extensions:notesnook:check
+          --no-daemon
 
   # Finishes a release that was published but not completed: attests the asset when the run
   # died before the Attest step above, and publishes patches-bundle.json when the metadata
@@ -167,14 +199,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Configure git credentials
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
 
       # The scripts come from the ref this was dispatched on, which is not necessarily the
       # branch the bundle JSON is published to; keep them out of the tree before switching.
       - name: Stage the scripts
-        run: cp -r .github/scripts "$RUNNER_TEMP/scripts"
+        run: cp -R .github/scripts "$RUNNER_TEMP/scripts"
 
       - name: Download the release asset
         env:
@@ -183,7 +221,7 @@ jobs:
         run: |
           mkdir -p dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.mpp' --dir dist
-          assets="$(ls dist/*.mpp | wc -l)"
+          assets="$(find dist -maxdepth 1 -type f -name '*.mpp' | wc -l)"
           if [ "$assets" -ne 1 ]; then
             echo "::error::expected one .mpp asset on ${TAG}, found ${assets}"
             exit 1
@@ -207,7 +245,7 @@ jobs:
 
       - name: Attest
         if: env.needs_attestation == 'true'
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-name: 'Hyzor Patches ${{ inputs.attest_tag }}'
           subject-path: 'dist/patches-*.mpp'
@@ -279,11 +317,17 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           # The latest main, including any release commits.
           ref: main
           fetch-depth: 0
+
+      - name: Configure git credentials
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
 
       - name: Back merge main to dev
         run: |
@@ -297,7 +341,7 @@ jobs:
 
           echo "Cannot fast-forward dev. Merging main into dev."
           git checkout dev
-          if ! git merge main -m 'chore: Merge branch `main` to `dev` [skip ci]'; then
+          if ! git merge main -m "chore: Merge branch \`main\` to \`dev\` [skip ci]"; then
             echo "::error::Merge conflicts. Merge main into dev manually."
             exit 1
           fi

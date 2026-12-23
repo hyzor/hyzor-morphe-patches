@@ -1027,3 +1027,5 @@ paths follow. `<branch>` below is `dev` for a pre-release and `main` for a stabl
   [docs/release-workflow.md](docs/release-workflow.md).
 - [docs/apps/](docs/apps/) — per-app handbooks: mechanics, hook maps, known issues, port
   notes and verification records.
+- [docs/quality.md](docs/quality.md) — CI quality gates, local checks, baselines and
+  `tools/apply_check.sh`.
