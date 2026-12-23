@@ -1,3 +1,26 @@
+## [1.24.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.23.0...v1.24.0) (2026-12-23)
+
+### ✨ New Features
+
+* **chesscom:** unlock locked themes, pieces and sounds ([f719fd7](https://github.com/hyzor/hyzor-morphe-patches/commit/f719fd7ff89d0aaa67e85580cdec497b9294f537))
+
+### 🔧 Improvements
+
+* **chesscom:** cut patch memory churn and auto-detect Stockfish ABI ([7083c40](https://github.com/hyzor/hyzor-morphe-patches/commit/7083c40378e0c59478adeb800ac09bb642f6c666))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** keep single-match checks on Hide Premium fingerprints ([b21920d](https://github.com/hyzor/hyzor-morphe-patches/commit/b21920d000a2350e56bcb710db7db76e676bc0c5))
+
+### 🚀 Updated App Support
+
+* **calm:** support 7.8 ([e6bcb9e](https://github.com/hyzor/hyzor-morphe-patches/commit/e6bcb9e031f3d53a375ad888ff6418a0086bfd7f))
+* **chesscom:** support 4.10.38-googleplay ([aa70fd7](https://github.com/hyzor/hyzor-morphe-patches/commit/aa70fd7fc8fd4cd3fd762b3c7c60d4d0590f7502))
+* **duolingo:** support 6.110.2 ([bba3658](https://github.com/hyzor/hyzor-morphe-patches/commit/bba365865a7a6c105e76bda28dc5ad587acc3491))
+* **nytgames:** support 6.53.0 ([5b8a91d](https://github.com/hyzor/hyzor-morphe-patches/commit/5b8a91df56e2f87f25dcd834b75df1b06ece0650))
+* **nzb360:** support 25.5.1 ([103ce58](https://github.com/hyzor/hyzor-morphe-patches/commit/103ce58cb42ada387ee5f88f148814cb6dea4253))
+* **trakt:** support 3.34.1 ([442eeef](https://github.com/hyzor/hyzor-morphe-patches/commit/442eeefb2b28a4136c78e6ec26e70ffa4669224e))
+
 ## [1.24.0-dev.5](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0-dev.4...v1.24.0-dev.5) (2026-12-23)
 
 ### 🔧 Improvements
