@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.23.1-dev.2** (`dev`) · **63 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.24.0-dev.1** (`dev`) · **64 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -35,7 +35,7 @@
 
 <img src="https://publicmetadata.co.uk/com.chess" width="48" height="48" alt="">
 
-**Supported versions:** `4.10.36-googleplay`
+**Supported versions:** `4.10.38-googleplay`
 
 | Patch | Details |
 |---|---|
@@ -58,6 +58,7 @@
 | **Unlimited Play Coach** | Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode. |
 | **Unlock Premium content** | The app's own premium-tier check always answers with the top tier, so content gated on it (lessons, drills, insights, themes, puzzle-rush extras and anything else that reads the account's tier) treats the account as a member. The server still decides what you may actually play online. |
 | **Unlock all bots** | Every bot in Versus Bots can be played, including ones only Premium members may play. |
+| **Unlock all themes** | Every board theme, piece set and sound set in More → Theme can be selected, including the ones chess.com locks behind awards and memberships. |
 | **hyzor's Patches settings** | Adds a hyzor's Patches row at the top of the More tab, where the other patches of this bundle are switched on and off. Patches you did not select do not show up there. |
 
 ---
