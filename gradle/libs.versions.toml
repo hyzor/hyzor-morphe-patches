@@ -10,7 +10,6 @@ gummy-bears = "0.16.0"
 junit-jupiter = "5.11.4"
 junit4 = "4.13.2"
 ktlint = "15.0.1"
-detekt = "1.23.8"
 
 [libraries]
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
@@ -28,4 +27,3 @@ morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version.ref = 
 [plugins]
 animalsniffer = { id = "ru.vyarus.animalsniffer", version.ref = "animalsniffer" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
-detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

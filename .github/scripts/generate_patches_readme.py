@@ -408,6 +408,17 @@ sorted_packages = sorted(by_pkg.values(), key=lambda entry: entry["name"].lower(
 original_readme = readme_path.read_text(encoding="utf-8")
 readme = original_readme
 
+# The generated header names the branch that produced it. A stable release on main is
+# back-merged into dev without regenerating the docs, so check against the branch already
+# named in the committed README instead of the branch the PR targets.
+if check_only:
+    header_branch = re.search(
+        r"\*\*\[v[^\]]+\]\([^)]+\)\*\*&nbsp;&nbsp;&middot;&nbsp;&nbsp;`(main|dev)`",
+        original_readme,
+    )
+    if header_branch:
+        branch = header_branch.group(1)
+
 # Replace the template links if present.
 readme = readme.replace(
     "https://morphe.software/add-source?github=xyz-user/xyz-patches",

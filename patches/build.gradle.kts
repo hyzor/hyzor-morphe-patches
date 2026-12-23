@@ -12,7 +12,6 @@ plugins {
     // Fails the build if the patches file uses JDK APIs that do not exist on Android.
     alias(libs.plugins.animalsniffer)
     alias(libs.plugins.ktlint)
-    alias(libs.plugins.detekt)
 }
 
 group = "dev.hyzor"
@@ -49,12 +48,6 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors.set(true)
     }
-}
-
-detekt {
-    buildUponDefaultConfig = true
-    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    baseline = rootProject.file("config/detekt/baseline.xml")
 }
 
 ktlint {

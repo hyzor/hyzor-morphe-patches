@@ -5,8 +5,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [ -z "${JAVA_HOME:-}" ] && [ -d /usr/lib/jvm/java-21-openjdk ]; then
-  export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+if [ -z "${JAVA_HOME:-}" ]; then
+  for candidate in /usr/lib/jvm/java-27-openjdk /usr/lib/jvm/java-27-temurin; do
+    if [ -d "$candidate" ]; then
+      export JAVA_HOME="$candidate"
+      break
+    fi
+  done
 fi
 
 branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo dev)"

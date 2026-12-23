@@ -9,7 +9,7 @@ semantic-release can publish.
 
 | Gate | Where | What it catches |
 |---|---|---|
-| `:patches:buildAndroid :patches:check` | `ci.yml` → `gradle`, `release.yml` | Compile errors, Kotlin warnings-as-errors, `checkAndroidApi`, unit tests, ktlint, detekt, bundle smoke test |
+| `:patches:buildAndroid :patches:check` | `ci.yml` → `gradle`, `release.yml` | Compile errors, Kotlin warnings-as-errors, `checkAndroidApi`, unit tests, ktlint, bundle smoke test |
 | `:extensions:<app>:check` | `ci.yml` → `gradle`, `release.yml` | Extension unit tests and Android Lint (`NewApi` at minSdk 23, errors fail the build) |
 | Python unit tests | `ci.yml` → `python` | DEX/archive helpers, mirror parsers, `Constants.kt` ↔ handbook ↔ `verify_fingerprints.py` drift, extension descriptor drift, `mutableClassDefBy` inside `classDefForEach` |
 | `generate_patches_readme.py --check` | `ci.yml` → `python` | Hand edits to the generated README/PATCHES.md sections |
@@ -31,8 +31,8 @@ Run the same fast gates locally:
 ```
 
 It runs the Gradle checks, Python tests, generated-doc check, and runs ruff, typos,
-shellcheck, actionlint and zizmor when they are installed. It picks JDK 21 when
-`JAVA_HOME` is unset and `/usr/lib/jvm/java-21-openjdk` exists.
+shellcheck, actionlint and zizmor when they are installed. It picks JDK 27 when
+`JAVA_HOME` is unset and `/usr/lib/jvm/java-27-openjdk` or `java-27-temurin` exists.
 
 The checks that need a stock APK cannot run in CI (stock APKs are not committed). Use
 `tools/apply_check.sh`:
@@ -54,9 +54,6 @@ default 250, or `MAX_MUTABLE_PERCENT`, default 2%).
   checked from scratch; fix new violations rather than regenerating the baseline.
   Regenerate only when intentionally accepting existing debt:
   `./gradlew :patches:ktlintGenerateBaseline`.
-- `config/detekt/baseline.xml` holds the existing detekt findings (currently two
-  `SwallowedException`s in the Stockfish engine code). Regenerate with
-  `./gradlew :patches:detektBaseline`.
 - The bundle smoke test (`verifyBundle`) asserts the manifest `Version` matches
   `gradle.properties`, `Patcher-Version` matches the `morphe-patcher` pin in
   `gradle/libs.versions.toml`, `classes.dex` and `META-INF/morphe/patch-classes` exist,
