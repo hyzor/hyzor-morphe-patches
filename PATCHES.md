@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.24.0-dev.2** (`dev`) · **64 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.24.0-dev.3** (`dev`) · **64 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -234,7 +234,7 @@
 
 <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="48" height="48" alt="">
 
-**Supported versions:** `3.32.0`
+**Supported versions:** `3.34.1`
 
 | Patch | Details |
 |---|---|

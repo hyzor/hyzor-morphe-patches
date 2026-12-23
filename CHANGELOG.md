@@ -1,3 +1,9 @@
+## [1.24.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-23)
+
+### 🚀 Updated App Support
+
+* **trakt:** support 3.34.1 ([442eeef](https://github.com/hyzor/hyzor-morphe-patches/commit/442eeefb2b28a4136c78e6ec26e70ffa4669224e))
+
 ## [1.24.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-23)
 
 ### 🚀 Updated App Support
