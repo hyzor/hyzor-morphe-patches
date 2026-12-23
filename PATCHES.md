@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.24.0** (`main`) · **64 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.24.1-dev.1** (`dev`) · **64 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -187,7 +187,7 @@
 |---|---|
 | **Disable tracking** | Stops Google Analytics for Firebase and the Facebook Audience Network opt-ins, and removes the advertising-ID and Play install-referrer permissions. Ads, Sleep Cloud sync and crash-email reporting keep working. |
 | **Enable Cloud Premium** | Reports the Sleep Cloud subscription as active. Client side only; the backend may still refuse. |
-| **Enable Premium** | Unlocks Sleep as Android Premium. Tap Wait I already Paid when Prompted |
+| **Enable Premium** | Unlocks Sleep as Android Premium. Tap "Wait I already Paid" when prompted. |
 
 ---
 
