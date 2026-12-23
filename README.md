@@ -70,7 +70,7 @@ Forces the `Subscription.valid` flag and its repository helper, neutralises the 
 limit and the server-set content locks, and hides the Home/Sleep/Discover premium upsell cards
 while leaving the subscriber-only Bedtime Reminder. Server-side entitlements and CDN checks are
 unchanged, so some media (for example Daily Move) can still return HTTP 401. Targets the
-arm64 APKM.
+arm64 XAPK.
 
 [Port notes, hook map and verification →](docs/apps/calm.md)
 
