@@ -5,7 +5,7 @@ are written for that build only: no older version's shapes are kept as fallbacks
 Sources: [`patches/.../chesscom/`](../../patches/src/main/kotlin/dev/hyzor/patches/chesscom/) and
 [`extensions/chesscom/`](../../extensions/chesscom/).
 
-This is the largest set in the bundle: 20 patches, most of them backed by the Java
+This is the largest set in the bundle: 21 patches, most of them backed by the Java
 extension in `extensions/chesscom` (about 50 classes). The Kotlin patches find and hook the
 right places, and do the resource and manifest work; the feature logic lives in the
 extension, which is merged into the patched app as a DEX.
@@ -56,6 +56,27 @@ Both *Look* features rewrite lists instead of editing a layout:
 
 Changes from the settings screen need a restart: the Home content is cached in its view
 model, and the bar reads the state once at startup. Both pages show the restart bar.
+
+## Unlock all themes
+
+The Theme screen's locks are stored server-side and synced into the phone's Room database:
+`theming_selectable_elements(userUuid, elementType, elementId, isUnlocked)`. The repository
+joins that table to `theming_boards`, `theming_piece_sets` and `theming_sound_sets` and wraps
+each result in the generic `com.chess.themes.n0$b(asset, isUnlocked)` item. The screen's click
+handlers check `item.isUnlocked`: false opens the award/locked footer instead of selecting the
+asset, and the footer's lock icon is driven by the same flag. Locked backgrounds are filtered
+out by the backgrounds query (`AND selection.isUnlocked = 1`), so only boards, pieces and sounds
+appear locked.
+
+`ThemeUnlockPatch` hooks `n0$b.<init>(Object, Z)` to pass the flag through the extension's
+`ThemeUnlock.unlocked(Z)Z`: with the feature on, every item is constructed as unlocked, so the
+tiles select normally, the lock icon disappears and sound previews play; with it off the
+original flag passes through unchanged. The patch is listed under *Look* in **hyzor's Patches**
+and takes effect after a restart. It is a client-side unlock only: selecting a locked element
+still makes the app upload the theme to chess.com, where the backend rejects it with
+`invalid_argument` ("ThemeBoardStyle/ThemePieceSet/ThemeSoundSet is not available") and logs
+`THEMES: Failed to sync theme to backend`; the local selection is saved first and survives a
+restart, while the server profile keeps the old theme.
 
 ## Accent color
 
@@ -629,7 +650,7 @@ Three lessons from this round:
 The settings screen groups the features as follows (names as shown in *hyzor's Patches*):
 
 - **Board:** Arcade animations, Board colors, Arrows in games.
-- **Look:** AMOLED black, Accent color, Home screen, Bottom bar.
+- **Look:** AMOLED black, Accent color, Home screen, Bottom bar, Unlock all themes.
 - **Games:** Time controls under a minute, Stockfish analysis, Lichess Puzzles, Unlock all
   bots, Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
 - **Less clutter:** Limits as toasts, Hide Premium-only content, No ads, No rating prompts.
@@ -1035,3 +1056,30 @@ patched but no finished game was opened on the phone.
 
 Not exercised: a signed-in account, Lichess account/online review, local or saved Game Review
 on a completed game, the custom time slider, and the clone install at runtime.
+
+### Theme unlock round
+
+2026-12-23, `4.10.38-googleplay` (versionCode 280180), physical Pixel 9 `tokay` (Android 17,
+API 37, arm64-v8a), Morphe Desktop 2.8.0 CLI, locally built bundle `1.23.1-dev.1` (JDK 21,
+patcher 2.9.0, `checkAndroidApi` included), project signing key (`07c15a63…`).
+
+- `./gradlew clean :patches:buildAndroid` — clean.
+- `morphe patch --validate` on the four-ABI APKM with the default set: **20 of 20 applied,
+  0 failed**; `Changed 78 of 91869 classes to mutable`.
+- Installed over the signed-in 4.10.38 build with data kept. **hyzor's Patches → Look** lists
+  **Unlock all themes** (with the restart hint and switch). On the phone, signed in:
+  - **More → Theme → Pieces**: the REWARDS pieces that showed **Locked** (Omega, Solve 100
+    Daily Puzzles) are unlocked; tapping **Omega** selects it and the footer no longer shows
+    the lock state.
+  - **Theme → Board** (with Board colors off): tapping **Omega** (Solve 50 Daily Puzzles)
+    selects it; footer/unlocked state and local selection work without a fatal exception.
+  - **Theme → Sounds**: **Stone Capture** is unlocked and selectable; its sound preview row is
+    available.
+  - After force-stopping and relaunching, the selected Omega pieces are still the selection
+    (local prefs persisted); `logcat` shows the expected backend rejection
+    `TwirpApiException: code=invalid_argument, msg=ThemePieceSet/ThemeBoardStyle/ThemeSoundSet
+    is not available` logged as `THEMES: Failed to sync theme to backend`, with no UI error
+    or crash. The server profile still rejects the locked element.
+- Not exercised: the feature switch turned off after a restart (code passes the original flag
+  through), locked backgrounds (filtered out by the query and not part of this patch), and
+  runtime-syncing a locked theme to another device (server-side limit).
