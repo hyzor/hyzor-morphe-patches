@@ -198,6 +198,8 @@ TARGETS = {
     #                                 which the patch's IGET_BOOLEAN filter relies on. The
     #                                 letters move: 6.48.0 had E()/K() for the linked/Play checks.
     "NYT Games": {
+        #                                            6.53.0 restored the delegate chain in P(),
+        #                                            still the only iget-boolean of NYTUserState.f.
         ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"):
             ("Z", True, "Unlock Subscription", "isSubscribedForGames; only iget-boolean of NYTUserState.f"),
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"):
@@ -209,6 +211,7 @@ TARGETS = {
         #                                            6.51.0 was b(Application, Configuration)V;
         #                                            6.52.0 narrowed the parameter to the app's
         #                                            Application subclass and returns the core.
+        #                                            6.53.0 kept it unchanged.
         #   DataCollectionArbiter.isAutomaticDataCollectionEnabled()Z
         #                                            Crashlytics' upload gate; the app forces the
         #                                            collection flag to true in onCreate.
