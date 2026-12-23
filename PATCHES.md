@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.23.0** (`main`) · **63 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.23.1-dev.1** (`dev`) · **63 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -23,7 +23,7 @@
 
 <img src="https://publicmetadata.co.uk/com.calm.android" width="48" height="48" alt="">
 
-**Supported versions:** `7.7.2`
+**Supported versions:** `7.8`
 
 | Patch | Details |
 |---|---|

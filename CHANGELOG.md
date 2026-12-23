@@ -1,3 +1,9 @@
+## [1.23.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.23.0...v1.23.1-dev.1) (2026-12-23)
+
+### 🚀 Updated App Support
+
+* **calm:** support 7.8 ([e6bcb9e](https://github.com/hyzor/hyzor-morphe-patches/commit/e6bcb9e031f3d53a375ad888ff6418a0086bfd7f))
+
 ## [1.23.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.22.6...v1.23.0) (2026-12-21)
 
 ### ✨ New Features
