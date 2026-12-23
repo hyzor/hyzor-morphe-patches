@@ -1,3 +1,13 @@
+## [1.24.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.23.1-dev.2...v1.24.0-dev.1) (2026-12-23)
+
+### ✨ New Features
+
+* **chesscom:** unlock locked themes, pieces and sounds ([f719fd7](https://github.com/hyzor/hyzor-morphe-patches/commit/f719fd7ff89d0aaa67e85580cdec497b9294f537))
+
+### 🚀 Updated App Support
+
+* **chesscom:** support 4.10.38-googleplay ([aa70fd7](https://github.com/hyzor/hyzor-morphe-patches/commit/aa70fd7fc8fd4cd3fd762b3c7c60d4d0590f7502))
+
 ## [1.23.1-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.23.1-dev.1...v1.23.1-dev.2) (2026-12-23)
 
 ### 🚀 Updated App Support

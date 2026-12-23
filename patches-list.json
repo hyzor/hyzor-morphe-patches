@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.23.1-dev.2",
+  "version": "1.24.0-dev.1",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -50,7 +50,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -109,7 +109,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -136,7 +136,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -163,7 +163,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -222,7 +222,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -249,7 +249,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -276,7 +276,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -303,7 +303,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1134,7 +1134,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1289,7 +1289,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1316,7 +1316,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1375,7 +1375,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1402,7 +1402,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1493,7 +1493,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1544,7 +1544,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1571,7 +1571,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1598,7 +1598,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1840,7 +1840,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1963,7 +1963,34 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock all themes",
+      "description": "Every board theme, piece set and sound set in More → Theme can be selected, including the ones chess.com locks behind awards and memberships.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1990,7 +2017,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.36-googleplay",
+              "version": "4.10.38-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
