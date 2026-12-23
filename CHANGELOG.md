@@ -1,3 +1,13 @@
+## [1.24.0-dev.5](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0-dev.4...v1.24.0-dev.5) (2026-12-23)
+
+### 🔧 Improvements
+
+* **chesscom:** cut patch memory churn and auto-detect Stockfish ABI ([7083c40](https://github.com/hyzor/hyzor-morphe-patches/commit/7083c40378e0c59478adeb800ac09bb642f6c666))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** keep single-match checks on Hide Premium fingerprints ([b21920d](https://github.com/hyzor/hyzor-morphe-patches/commit/b21920d000a2350e56bcb710db7db76e676bc0c5))
+
 ## [1.24.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0-dev.3...v1.24.0-dev.4) (2026-12-23)
 
 ### 🚀 Updated App Support

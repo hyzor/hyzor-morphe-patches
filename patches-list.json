@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.24.0-dev.4",
+  "version": "1.24.0-dev.5",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -1566,11 +1566,12 @@
         {
           "key": "stockfishEngine",
           "title": "Engine build",
-          "description": "Which native ABIs get an engine. Every ABI follows whichever build of the app is installed; picking one leaves out the other 80 MB downloads.",
+          "description": "Which native ABIs get an engine. Automatic picks this device's ABI when patching on the phone, and falls back to every ABI in the app off-device, where the target is unknown. Picking one leaves out the other 80 MB downloads.",
           "required": true,
           "type": "kotlin.String",
-          "default": "every",
+          "default": "auto",
           "values": {
+            "Automatic (this device)": "auto",
             "Every native ABI in the app": "every",
             "arm64-v8a (64-bit ARM phones and tablets)": "arm64-v8a",
             "armeabi-v7a (32-bit ARM phones and tablets)": "armeabi-v7a",
