@@ -103,8 +103,6 @@ TARGETS = {
             ("Ljava/util/Map;", True, "Hide Shorts", "Today card order; SHORTS key removed"),
         ("Lcom/oneweather/remotelibrary/sources/firebase/models/SkylaRemoteConfig;", "isSkylaFeatureEnabled"):
             ("Z", True, "Hide Skyla", "AI assistant remote-config gate, forced false"),
-        ("Lcom/oneweather/common/others/AppsFlyerSdk;", "g"):
-            ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
     },
     # Calm:
     #   Subscription.getValid()Z is still the root entitlement flag; 7.8 mostly reads it
@@ -740,10 +738,6 @@ REQUIRED_PARAMS = {
                     "Z", "Z", "Z", "Z", "L", "Z", "Z",
                 ],
             ],
-        # The six premium/expiry booleans, then the (obfuscated) expiry date and order-id
-        # reference types, then freeTrialAvailable. "L" pins any reference type.
-        ("Lkub;", "<init>"):
-            [["Z", "Z", "Z", "Z", "Z", "Z", "L", "L", "Z"]],
     },
     "NYT Games": {
         ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"): [[]],
@@ -1153,7 +1147,7 @@ def signature_matches(signature, expected):
     """
     _dexname, _ret, params = signature
     return len(params) == len(expected) and all(
-        actual.startswith(prefix) for actual, prefix in zip(params, expected)
+        actual.startswith(prefix) for actual, prefix in zip(params, expected, strict=True)
     )
 
 

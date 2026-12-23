@@ -7,6 +7,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.security.DigestInputStream
 import java.security.DigestOutputStream
@@ -422,7 +423,7 @@ internal object Engines {
      * followed here rather than by the connection, so a failure can say which of the two didn't answer.
      */
     private fun open(build: Build, trust: Trust): HttpURLConnection {
-        var url = URL(build.url)
+        var url = URI(build.url).toURL()
         repeat(5) {
             val connection = connect(url, trust)
             val code = try {
@@ -435,7 +436,7 @@ internal object Engines {
             val location = connection.getHeaderField("Location")
             connection.disconnect()
             if (code !in 300..399 || location == null) throw IOException("${url.host} answered $code")
-            url = URL(url, location)
+            url = url.toURI().resolve(location).toURL()
             if (url.protocol != "https") throw IOException("${url.host} sent the download to ${url.protocol}")
         }
         throw IOException("Too many redirects from ${build.url}")

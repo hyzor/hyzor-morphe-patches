@@ -2,7 +2,6 @@ package dev.hyzor.patches.chesscom.board
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -122,7 +121,7 @@ val boardColorsPatch = patch(
         val boardTile = mutableClassDefBy(BoardThemeClickFingerprint.originalClassDef).methods.single {
             it.returnType == "V" && it.parameterTypes.size == 1
         }
-        boardTile.addInstructionsWithLabels(
+        boardTile.addInstructions(
             0,
             """
                 invoke-static/range { p1 .. p1 }, $BOARD_COLORS->blockStockBoardSelection(Ljava/lang/Object;)Z

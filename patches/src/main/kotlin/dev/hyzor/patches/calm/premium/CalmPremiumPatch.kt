@@ -9,7 +9,6 @@
 package dev.hyzor.patches.calm.premium
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.patch.PatchException
@@ -104,7 +103,7 @@ val calmPremiumPatch = patch(
                     "return-void instructions; expected the single normal exit to insert " +
                     "the upsell hide before it.",
             )
-        onBind.addInstructionsWithLabels(
+        onBind.addInstructions(
             insertIdx,
             """
                 iget-object v0, p0, Laka;->R0:Ldka;
