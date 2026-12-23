@@ -1,10 +1,12 @@
 name: CodeQL
 
 on:
+  # PRs into dev cover feature changes; main is scanned on push for default-branch results.
   pull_request:
-  push:
     branches:
       - dev
+  push:
+    branches:
       - main
   schedule:
     - cron: '0 3 * * 1'
