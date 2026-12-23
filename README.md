@@ -21,7 +21,7 @@ Bundle index. The full description of every patch, its options and its supported
 is in [PATCHES.md](PATCHES.md).
 
 <!-- PATCHES_START -->
-> **[v1.24.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.24.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**64 patches** across **16 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.24.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.24.0-dev.4)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**64 patches** across **16 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ is in [PATCHES.md](PATCHES.md).
 | 7 | <img src="https://publicmetadata.co.uk/com.streetwriters.notesnook" width="24" height="24" align="absmiddle" alt=""> [**Notesnook**](PATCHES.md#notesnook-comstreetwritersnotesnook) | 2 | `3.4.18` | [`com.streetwriters.notesnook`](https://play.google.com/store/apps/details?id=com.streetwriters.notesnook) |
 | 8 | <img src="https://publicmetadata.co.uk/com.teslacoilsw.launcher" width="24" height="24" align="absmiddle" alt=""> [**Nova Launcher**](PATCHES.md#nova-launcher-comteslacoilswlauncher) | 3 | `90800 (9.0.8)` | [`com.teslacoilsw.launcher`](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher) |
 | 9 | <img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="24" height="24" align="absmiddle" alt=""> [**NYT Games**](PATCHES.md#nyt-games-comnytimescrossword) | 3 | `6.53.0` | [`com.nytimes.crossword`](https://play.google.com/store/apps/details?id=com.nytimes.crossword) |
-| 10 | <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="24" height="24" align="absmiddle" alt=""> [**nzb360**](PATCHES.md#nzb360-comkevinforemannzb360) | 2 | `25.5` | [`com.kevinforeman.nzb360`](https://play.google.com/store/apps/details?id=com.kevinforeman.nzb360) |
+| 10 | <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="24" height="24" align="absmiddle" alt=""> [**nzb360**](PATCHES.md#nzb360-comkevinforemannzb360) | 2 | `25.5.1` | [`com.kevinforeman.nzb360`](https://play.google.com/store/apps/details?id=com.kevinforeman.nzb360) |
 | 11 | <img src="https://publicmetadata.co.uk/com.spocky.projengmenu" width="24" height="24" align="absmiddle" alt=""> [**Projectivy Launcher (Android TV)**](PATCHES.md#projectivy-launcher-android-tv-comspockyprojengmenu) | 2 | `4.74` | [`com.spocky.projengmenu`](https://play.google.com/store/apps/details?id=com.spocky.projengmenu) |
 | 12 | <img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="24" height="24" align="absmiddle" alt=""> [**Sleep as Android**](PATCHES.md#sleep-as-android-comurbandroidsleep) | 3 | `20261206` | [`com.urbandroid.sleep`](https://play.google.com/store/apps/details?id=com.urbandroid.sleep) |
 | 13 | <img src="https://publicmetadata.co.uk/com.snorelab.app" width="24" height="24" align="absmiddle" alt=""> [**SnoreLab**](PATCHES.md#snorelab-comsnorelabapp) | 2 | `2.34.0.8791` | [`com.snorelab.app`](https://play.google.com/store/apps/details?id=com.snorelab.app) |
