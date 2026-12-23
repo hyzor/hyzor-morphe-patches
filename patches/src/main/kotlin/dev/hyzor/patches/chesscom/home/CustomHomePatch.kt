@@ -72,7 +72,7 @@ val customHomePatch = patch(
 
 /** The redesign section a class prints, wherever in its toString the prefix sits. */
 private fun sectionPrefix(type: String): String? =
-    classDefByOrNull { it.type == type }?.methods?.firstOrNull { it.name == "toString" }
+    classDefByOrNull(type)?.methods?.firstOrNull { it.name == "toString" }
         ?.implementation?.instructions
         ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? StringReference }
         ?.firstOrNull { reference -> REDESIGN_SECTIONS.any { reference.string.startsWith(it) } }

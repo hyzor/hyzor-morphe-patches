@@ -55,15 +55,15 @@ internal object ThemeSettingsOnCreateFingerprint : Fingerprint(
  * that still took the choice would leave the user with a selection that does not draw.
  */
 internal object BoardThemeClickFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/features/more/themes/settings/ThemeSettingsScreenKt$",
+    superclass = "Lkotlin/jvm/internal/FunctionReferenceImpl;",
     returnType = "V",
-    custom = { method, classDef ->
-        classDef.superclass == "Lkotlin/jvm/internal/FunctionReferenceImpl;" &&
-            classDef.type.startsWith("Lcom/chess/features/more/themes/settings/ThemeSettingsScreenKt$") &&
-            method.parameterTypes.size == 1 &&
-            method.implementation?.instructions?.any { instruction ->
-                ((instruction as? ReferenceInstruction)?.reference as? TypeReference)?.type
-                    ?.contains("onBoardSelected") == true
-            } == true
+    parameters = listOf("L"),
+    custom = { method, _ ->
+        method.implementation?.instructions?.any { instruction ->
+            ((instruction as? ReferenceInstruction)?.reference as? TypeReference)?.type
+                ?.contains("onBoardSelected") == true
+        } == true
     },
 )
 
