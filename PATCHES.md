@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.23.0** (`main`) · **63 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.24.0-dev.5** (`dev`) · **64 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -23,7 +23,7 @@
 
 <img src="https://publicmetadata.co.uk/com.calm.android" width="48" height="48" alt="">
 
-**Supported versions:** `7.7.2`
+**Supported versions:** `7.8`
 
 | Patch | Details |
 |---|---|
@@ -35,7 +35,7 @@
 
 <img src="https://publicmetadata.co.uk/com.chess" width="48" height="48" alt="">
 
-**Supported versions:** `4.10.36-googleplay`
+**Supported versions:** `4.10.38-googleplay`
 
 | Patch | Details |
 |---|---|
@@ -58,6 +58,7 @@
 | **Unlimited Play Coach** | Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode. |
 | **Unlock Premium content** | The app's own premium-tier check always answers with the top tier, so content gated on it (lessons, drills, insights, themes, puzzle-rush extras and anything else that reads the account's tier) treats the account as a member. The server still decides what you may actually play online. |
 | **Unlock all bots** | Every bot in Versus Bots can be played, including ones only Premium members may play. |
+| **Unlock all themes** | Every board theme, piece set and sound set in More → Theme can be selected, including the ones chess.com locks behind awards and memberships. |
 | **hyzor's Patches settings** | Adds a hyzor's Patches row at the top of the More tab, where the other patches of this bundle are switched on and off. Patches you did not select do not show up there. |
 
 ---
@@ -66,7 +67,7 @@
 
 <img src="https://publicmetadata.co.uk/com.duolingo" width="48" height="48" alt="">
 
-**Supported versions:** `6.107.4`
+**Supported versions:** `6.110.2` `6.107.4`
 
 | Patch | Details |
 |---|---|
@@ -140,7 +141,7 @@
 
 <img src="https://publicmetadata.co.uk/com.nytimes.crossword" width="48" height="48" alt="">
 
-**Supported versions:** `6.52.0`
+**Supported versions:** `6.53.0`
 
 | Patch | Details |
 |---|---|
@@ -154,7 +155,7 @@
 
 <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="48" height="48" alt="">
 
-**Supported versions:** `25.5`
+**Supported versions:** `25.5.1`
 
 | Patch | Details |
 |---|---|
@@ -233,7 +234,7 @@
 
 <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="48" height="48" alt="">
 
-**Supported versions:** `3.32.0`
+**Supported versions:** `3.34.1`
 
 | Patch | Details |
 |---|---|

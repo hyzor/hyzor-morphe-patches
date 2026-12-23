@@ -637,6 +637,13 @@ per app, so it is written down.
 - the screen the flow ends on (the one you screenshot), and whether a sign-in or a
   permission grant is required before the patched surface is reachable.
 
+**The operator signs in.** Whenever a test round reaches an account wall, sign-in screen or
+login prompt — on the emulator or on a physical phone the operator has directed you to — stop
+and ask the user to log in on the device, then wait for their confirmation. Never bypass, fake
+or script around authentication, and never report the signed-in checks as done while the app is
+logged out. This applies on every round, including in-place updates where a session may have
+expired.
+
 Also write down shortcuts that skip the flow where they exist, because they are the fastest
 path for the next round: Nova's settings open straight from
 `adb shell am start -n com.teslacoilsw.launcher/.preferences.SettingsActivity`, SnoreLab's
@@ -679,17 +686,19 @@ the “did the hook land” half.
 
 ### 8. Leaving the test build in place
 
-Do not kill the emulator, and do not uninstall the patched app, when a test round is done.
-The operator uses the running emulator and the installed build to sign in and continue
-checking by hand.
+Never delete or uninstall the patched app when a test round is done, and do not kill the
+emulator. Leave the app installed with its data so the operator can continue testing by hand.
 
-- Leave the emulator running.
-- Leave the patched app installed with its data. Only uninstall or reset app data when the
-  operator asks (or when a different signer requires it, with explicit confirmation).
-- If the app has a sign-in or account surface that could not be exercised logged out, prompt
-  the operator to sign in on the running emulator instead of treating that check as done.
-- When an uninstall is requested, uninstall it, reinstall the stock build, re-grant runtime
-  permissions (reinstalling resets them), and force-stop the app so the next test starts cold.
+- Leave the emulator (or the physical phone the operator directed you to) running.
+- Leave the patched app installed with its data. Do not uninstall it, clear its app data, or
+  otherwise reset it as cleanup after a round; only uninstall or reset it when the operator
+  explicitly asks (or when a different signer requires it, with explicit confirmation).
+- If the app has a sign-in or account surface that could not be exercised logged out, stop and
+  ask the operator to sign in on the device, then wait for confirmation instead of treating
+  that check as done.
+- When the operator asks for an uninstall, uninstall it, reinstall the stock build, re-grant
+  runtime permissions (reinstalling resets them), and force-stop the app so the next test starts
+  cold.
 
 ## Conventions
 

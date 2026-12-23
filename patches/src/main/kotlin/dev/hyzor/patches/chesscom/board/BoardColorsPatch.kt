@@ -48,21 +48,22 @@ internal object ThemeSettingsOnCreateFingerprint : Fingerprint(
 
 /**
  * A board tile on that screen: the Compose click callback, which stores the choice in the screen's
- * state and then saves it. 4.10.36 wraps the board in a themes/m0\$b item (the Pieces tile takes
- * the same erased type), so the onBoardSelected work inside the method is what tells the board
- * callback from the pieces one. While Board colors replaces every board it must do nothing — a
- * tile that still took the choice would leave the user with a selection that does not draw.
+ * state and then saves it. The board and pieces tiles share the one-argument erased shape, so the
+ * onBoardSelected work inside the method is what tells the board callback from the pieces one.
+ * The item type is matched by that body, not by its obfuscated name (themes/m0$b in 4.10.36,
+ * themes/n0$b in 4.10.38). While Board colors replaces every board it must do nothing — a tile
+ * that still took the choice would leave the user with a selection that does not draw.
  */
 internal object BoardThemeClickFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/features/more/themes/settings/ThemeSettingsScreenKt$",
+    superclass = "Lkotlin/jvm/internal/FunctionReferenceImpl;",
     returnType = "V",
-    parameters = listOf("Lcom/chess/themes/m0\$b;"),
-    custom = { method, classDef ->
-        classDef.superclass == "Lkotlin/jvm/internal/FunctionReferenceImpl;" &&
-            classDef.type.startsWith("Lcom/chess/features/more/themes/settings/ThemeSettingsScreenKt$") &&
-            method.implementation?.instructions?.any { instruction ->
-                ((instruction as? ReferenceInstruction)?.reference as? TypeReference)?.type
-                    ?.contains("onBoardSelected") == true
-            } == true
+    parameters = listOf("L"),
+    custom = { method, _ ->
+        method.implementation?.instructions?.any { instruction ->
+            ((instruction as? ReferenceInstruction)?.reference as? TypeReference)?.type
+                ?.contains("onBoardSelected") == true
+        } == true
     },
 )
 
@@ -119,8 +120,7 @@ val boardColorsPatch = patch(
 
         // ...and its board tiles do nothing, rather than taking a choice the board will not show.
         val boardTile = mutableClassDefBy(BoardThemeClickFingerprint.originalClassDef).methods.single {
-            it.returnType == "V" &&
-                it.parameterTypes.map { type -> type.toString() } == listOf("Lcom/chess/themes/m0\$b;")
+            it.returnType == "V" && it.parameterTypes.size == 1
         }
         boardTile.addInstructionsWithLabels(
             0,

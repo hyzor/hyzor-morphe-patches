@@ -107,24 +107,24 @@ TARGETS = {
             ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
     },
     # Calm:
-    #   Subscription.getValid()Z is still the root entitlement flag; 7.7.2 mostly reads it
-    #   through the obfuscated repository (Lz3f;->u()).
-    #   7.7.2 R8-renamed both repositories: UserRepository is now Lz3f; (B()Z is the former
-    #   isSubscribed() delegation; the second 7.6.1 helper getHasValidSubscription() is gone)
-    #   and ProgramRepository is Lsza; (I(Guide)Z is the former isGuideInFreeAccessLimit).
-    #   The former isFreeAccessSessionLocked(String, Z)Single has no successor method: the
-    #   player view model calls Lsza;->I first and only then counts free sessions.
-    #   The Home/Sleep/Discover "Special Offer" is a BannerPromo whose PackItem URL is
-    #   calm://upsell?context=special_offer; Lzp0;->w hides only that variant at bind time,
-    #   leaving the subscriber-only Bedtime Reminder BannerPromo visible.
+    #   Subscription.getValid()Z is still the root entitlement flag; 7.8 mostly reads it
+    #   through the obfuscated repository (Lt5g;->u()).
+    #   7.8 R8-renamed both repositories again: UserRepository is now Lt5g; (B()Z is the
+    #   former isSubscribed() delegation; the second 7.6.1 helper getHasValidSubscription()
+    #   is gone) and ProgramRepository is Lttb; (I(Guide)Z is the former
+    #   isGuideInFreeAccessLimit). The former isFreeAccessSessionLocked(String, Z)Single has
+    #   no successor method: the player view model calls Lttb;->I first and only then counts
+    #   free sessions. The Home/Sleep/Discover "Special Offer" is a BannerPromo whose PackItem
+    #   URL is calm://upsell?context=special_offer; Ljt0;->x hides only that variant at bind
+    #   time, leaving the subscriber-only Bedtime Reminder BannerPromo visible.
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"):
             ("Z", True, "Unlock Premium", "root entitlement flag; player, home tabs, upsell"),
-        ("Lz3f;", "B"):
+        ("Lt5g;", "B"):
             ("Z", True, "Unlock Premium", "UserRepository.isSubscribed successor; u().getValid() delegation"),
-        ("Lsza;", "I"):
+        ("Lttb;", "I"):
             ("Z", True, "Unlock Premium", "free-session gate; isGuideInFreeAccessLimit successor"),
-        ("Lzp0;", "w"):
+        ("Ljt0;", "x"):
             ("V", True, "Unlock Premium", "BannerPromo bind successor; hides calm://upsell cards"),
         ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"):
             ("Z", True, "Unlock Premium", "server-set card lock flag"),
@@ -198,6 +198,8 @@ TARGETS = {
     #                                 which the patch's IGET_BOOLEAN filter relies on. The
     #                                 letters move: 6.48.0 had E()/K() for the linked/Play checks.
     "NYT Games": {
+        #                                            6.53.0 restored the delegate chain in P(),
+        #                                            still the only iget-boolean of NYTUserState.f.
         ("Lcom/nytimes/games/integrations/subauth/library/SubauthEntitlementClientImpl;", "P"):
             ("Z", True, "Unlock Subscription", "isSubscribedForGames; only iget-boolean of NYTUserState.f"),
         ("Lcom/nytimes/games/designsystem/theme/ExtendedColorsKt;", "<clinit>"):
@@ -209,6 +211,7 @@ TARGETS = {
         #                                            6.51.0 was b(Application, Configuration)V;
         #                                            6.52.0 narrowed the parameter to the app's
         #                                            Application subclass and returns the core.
+        #                                            6.53.0 kept it unchanged.
         #   DataCollectionArbiter.isAutomaticDataCollectionEnabled()Z
         #                                            Crashlytics' upload gate; the app forces the
         #                                            collection flag to true in onCreate.
@@ -376,7 +379,7 @@ TARGETS = {
     #                          combines them, and the two isLocked overloads are its inverted
     #                          delegating wrappers (153 call sites). The patch replaces all
     #                          five boolean bodies, so the exact names are pinned here as the
-    #                          fast pre-check; they are not obfuscated in 25.5.
+    #                          fast pre-check; they are not obfuscated in 25.5.1.
     #   Contract$UIState       the upgrade-center view state; isSubscribed() picks the paywall
     #                          vs the "already subscribed" UI.
     #   UpgradeCenterKt        SubscriptionSection seeds the plan toggle with "Monthly".
@@ -385,7 +388,7 @@ TARGETS = {
     #                          from the "Crash logs and analytics" toggle. Disable tracking
     #                          forces its boolean to false.
     #   FirebaseAnalytics.logEvent(String, Bundle)V
-    #                          R8 renames the SDK method too (`a` in 25.5). The patch matches
+    #                          R8 renames the SDK method too (`a` in 25.5.1). The patch matches
     #                          class + shape, not the letter, so a MISS on the name below only
     #                          means the letter moved; the argument list still has to resolve.
     #   SettingsSectionsViewModel.reload
@@ -395,7 +398,7 @@ TARGETS = {
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isAASubscriptionActive"):
             ("Z", True, "Unlock All Access", "cached All Access flag"),
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isUnlocked"):
-            ("Z", True, "Unlock All Access", "the service gate (24 call sites)"),
+            ("Z", True, "Unlock All Access", "the service gate (20 direct + 4 default call sites)"),
         ("Lcom/kevinforeman/nzb360/helpers/NZB360LicenseHelper;", "isLocked"):
             ("Z", True, "Unlock All Access", "both inverted wrappers (153 call sites)"),
         ("Lcom/kevinforeman/nzb360/upgradecenter/Contract$UIState;", "isSubscribed"):
@@ -410,36 +413,37 @@ TARGETS = {
             ("V", True, "Disable tracking", "settings map; analytics toggle forced off"),
     },
     # Trakt:
-    #   User.<init>              the public 16-arg primary constructor; the app's API model is
+    #   User.<init>              the public 17-arg primary constructor; the app's API model is
     #                            mapped to User through it (User.Companion.a / UserKt.a)
     #   User.<init>(I, ...)      the synthetic Kotlinx-serialization constructor used when a
     #                            User is decoded from JSON (cached sessions, list responses).
     #                            Since 3.28.0 it stores the fields itself instead of delegating to the
     #                            primary constructor, so both are patched.
-    #   mrk.g(MainActivity, String)Z
-    #                            the AuthTab capability check; `Fix sign-in` forces it to false
-    #                            so the OAuth flow uses a regular Custom Tab and the app's
+    #   rt3.u(Object)            the OAuth state-machine coroutine; `Fix sign-in` forces the
+    #                            Remote Config flag on and makes its inlined AuthTab
+    #                            `IntentFilter.hasCategory` query answer false, so the flow uses
+    #                            a regular Custom Tab and the app's
     #                            https://app.trakt.tv/callback/app/trakt filter receives the code.
-    # 3.32.0 inserted `k: vipYears` (Integer) between `j` and `l` in the model, so both
-    # constructor argument lists carry ZZZZ, Integer, Z; `User.h` (isVip) and the store the
-    # patch rewrites did not move.
+    # 3.32.0 inserted `k: vipYears` (Integer) between `j` and `l` in the model, and 3.34.1
+    # appends `q: joinedAt` (String); both constructor argument lists carry those types.
+    # `User.h` (isVip) and the stores the patch rewrites did not move.
     # `User.h` (isVip) is obfuscated; REQUIRED_PARAMS pins both exact argument lists.
     #   FirebaseAnalytics.logEvent(String, Bundle)V
-    #                            R8 renames the SDK method too (`a` in 3.32.0). The patch
+    #                            R8 renames the SDK method too (`a` in 3.34.1). The patch
     #                            matches class + shape, not the letter, so a MISS on the name
     #                            below only means the letter moved; the argument list still has
     #                            to resolve.
-    #   c23.p()Z                 Crashlytics' isCollectionEnabled(). The app force-enables
+    #   i33.p()Z                 Crashlytics' isCollectionEnabled(). The app force-enables
     #                            collection in TraktApplication.onCreate, so the patch hooks the
     #                            SDK gate instead of the manifest flag alone.
     "Trakt": {
         ("Ltv/trakt/trakt/common/model/User;", "<init>"):
             ("V", True, "Unlock VIP", "public + serializer constructors; isVip store into User.h"),
-        ("Lmrk;", "g"):
-            ("Z", True, "Fix sign-in", "AuthTab support check; forced to false so the flow uses a Custom Tab"),
+        ("Lrt3;", "u"):
+            ("Ljava/lang/Object;", True, "Fix sign-in", "OAuth coroutine; HTTPS redirect flag + inlined AuthTab query"),
         ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"):
             ("V", True, "Disable tracking", "logEvent(String, Bundle); one no-op covers every tracker"),
-        ("Lc23;", "p"):
+        ("Li33;", "p"):
             ("Z", True, "Disable tracking", "Crashlytics isCollectionEnabled; the app force-enables collection"),
     },
     # Sparkle TV:
@@ -674,11 +678,11 @@ REQUIRED_PARAMS = {
     },
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"): [[]],
-        ("Lz3f;", "B"): [[]],
-        ("Lsza;", "I"): [
+        ("Lt5g;", "B"): [[]],
+        ("Lttb;", "I"): [
             ["Lcom/calm/android/data/Guide;"],
         ],
-        ("Lzp0;", "w"): [
+        ("Ljt0;", "x"): [
             ["Lcom/calm/android/data/packs/PackCell;"],
         ],
         ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"): [[]],
@@ -935,13 +939,13 @@ REQUIRED_PARAMS = {
         ("Lcom/imdb/mobile/IMDbApplication;", "onCreate"): [[]],
     },
     "Trakt": {
-        ("Lmrk;", "g"): [
-            ["Ltv/trakt/trakt/MainActivity;", "Ljava/lang/String;"],
+        ("Lrt3;", "u"): [
+            ["Ljava/lang/Object;"],
         ],
         ("Lcom/google/firebase/analytics/FirebaseAnalytics;", "a"): [
             ["Ljava/lang/String;", "Landroid/os/Bundle;"],
         ],
-        ("Lc23;", "p"): [
+        ("Li33;", "p"): [
             [],
         ],
         ("Ltv/trakt/trakt/common/model/User;", "<init>"): [
@@ -959,6 +963,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
                 "Ltv/trakt/trakt/common/model/VipVeteran;",
+                "Ljava/lang/String;",
             ],
             [
                 "I",
@@ -975,6 +980,7 @@ REQUIRED_PARAMS = {
                 "Ltv/trakt/trakt/common/model/User$Streamings;",
                 "Ltv/trakt/trakt/common/model/User$Settings;",
                 "Ltv/trakt/trakt/common/model/VipVeteran;",
+                "Ljava/lang/String;",
             ],
         ],
     },
@@ -1017,7 +1023,7 @@ STRINGS = {
         "mobile_https_auth_callback_enabled_2":
             "Fix sign-in: Remote Config key read by the auth coroutine",
         "androidx.browser.auth.category.AuthTab":
-            "Fix sign-in: AuthTab capability check (mrk.g) querying the browser filter",
+            "Fix sign-in: AuthTab capability check querying the browser filter",
     },
     "Nova Launcher": {
         "695bd40ef9ffbd57cae4c31d645e4a3d":
