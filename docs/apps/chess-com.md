@@ -1,6 +1,6 @@
 # Chess.com
 
-Package `com.chess`, supported target `4.10.36-googleplay` (versionCode 280171). The patches
+Package `com.chess`, supported target `4.10.38-googleplay` (versionCode 280180). The patches
 are written for that build only: no older version's shapes are kept as fallbacks.
 Sources: [`patches/.../chesscom/`](../../patches/src/main/kotlin/dev/hyzor/patches/chesscom/) and
 [`extensions/chesscom/`](../../extensions/chesscom/).
@@ -140,16 +140,16 @@ working — only the board is replaced, so only its tiles are blocked.
 - **Stockfish analysis needs internet while patching**, and an engine for the ABI the app
   installs with — see [Stockfish analysis](#stockfish-analysis) for where each ABI's engine
   comes from, the two options, and what a failed download means.
-- **Patching Chess.com needs a lot of memory.** The APKM is 248 MB and its 12 modules (four
+- **Patching Chess.com needs a lot of memory.** The APKM is 259 MB and its 12 modules (four
   ABIs, seven densities) are merged before patching, and every class a patch makes mutable is
   compiled into a new DEX file. Scanning the app through `mutableClassDefBy` once made all
   91,400 classes mutable: patching every default patch at once peaked at 4.7 GB and failed
   with a 1.5 GB heap (see
   [issue #7](https://github.com/hyzor/hyzor-morphe-patches/issues/7)). The scans now read the
-  immutable classes and make only the hooked classes mutable (78 of 92,785 on 4.10.36), so
+  immutable classes and make only the hooked classes mutable (77 of 91,867 on 4.10.38), so
   the same set completes with a 256 MB heap (about 2.2 GB peak without a heap limit, and
   740 MB peak with a 256 MB
-  cap), most of which is the merge and loading the app's nine DEX files (92,785 classes as the
+  cap), most of which is the merge and loading the app's eight DEX files (91,867 classes as the
   patcher counts them). An arm64-only bundle is about half that input (the other three ABI splits are
   ~120 MB), so it is worth using on a small device. Morphe's *Strip libs* option
   (`--striplibs`) does not help here: it runs after the bundle is merged, so patching peaks at
@@ -590,6 +590,40 @@ Three lessons from this round:
   the patch anchors on the role (first parameter / parameter type) and the extension builds by
   shape, so the next rotation of the wrapper's letter names does not matter.
 
+### 4.10.36 → 4.10.38
+
+4.10.36 → 4.10.38 (versionCode 280171 → 280180) rotated the obfuscated names again and changed
+the Home redesign and the puzzle models:
+
+| Anchor | 4.10.36 | 4.10.38 |
+|---|---|---|
+| Board tile callback | `ThemeSettingsScreenKt$ThemeSettingsScreen$6$1.q(m0$b)` | `...$6$1.q(n0$b)`; the fingerprint matches the one-parameter `FunctionReferenceImpl` by its `onBoardSelected` body, and the patch takes the `V` one-parameter method |
+| Online-now wrapper | `home/play/u3` (`u3$a`/`u3$b`) | `home/play/p2` (`p2$a`/`p2$b`), same sealed shape |
+| Home Content sections | 7 sections in `Content` | 8: new `home/play/r2` prints `QuickPlay(...)` and is passed through untouched (not a settings toggle) |
+| Puzzles hub state | `home/ui/d0` (17 params, path `h0` at 6, user `g0` at 7) | `home/ui/e0` (19 params, path `h0` at 7, user `i0` at 6) |
+| Puzzle settings / stats events | `rated/r$m0`, `rated/r$r0` | `rated/u$m0`, `rated/u$r0` (same constructor shapes) |
+| Path stats | `path/ui/b3` (12 params, `I` at index 1) | `path/ui/q3` (12 params, `I` at index 1) |
+| Classic puzzle state / graph / point | `rated/ui/r0$a`, `ui/u`, `ui/v` | `rated/ui/m0$a`, `ui/o`, `ui/p`; `ui/u` and `ui/v` still exist but are unrelated lambdas |
+| Time-control compose file | `gamesetup/compose/j` | `gamesetup/compose/h` (same `i` 7-param and `b` 4-param shapes) |
+| Old board state | `movesinput/z` | `movesinput/y` |
+| Game Review history item | `chessboard/history/i`, getter `e()` | `chessboard/history/f`, position in field `a` typed `variants/e` |
+| Move converter | `MoveConverterKt.d(variants.d, String, Z)` | `MoveConverterKt.b(variants.e, String, Z)`; the extension finds it by shape |
+| Guest user state | `home/ui/a2$b` (stale) | `home/ui/i0$b` (`GuestUser`) |
+
+Three lessons from this round:
+
+- **A class name that still exists can be the wrong class.** `path/ui/b3`, `rated/ui/u` and
+  `rated/ui/v` are all still in the DEX in 4.10.38, but as unrelated lambdas; checking only
+  `classDefByOrNull` passed the patch and would have hooked the wrong code. Match the
+  constructor or method shape first, then take the class the match names.
+- **Hardcoded reflection names inside the extension rot with the app's R8 map.** Game Review's
+  extension named `history.i` and `MoveConverterKt.d` directly; both vanished in 4.10.38. It
+  now reads the position from the history item's field (typed `variants.e`) and finds the
+  converter by `(position, String, boolean) -> l`, so the next letter rotation does not break
+  local reviews.
+- **Re-check the extension's own constants on a version bump, not only the patches.**
+  `EMPTY_USER` still named an old `a2$b`; the current guest state is `home/ui/i0$b`.
+
 ## Feature groups
 
 The settings screen groups the features as follows (names as shown in *hyzor's Patches*):
@@ -605,21 +639,20 @@ itself, and **Clone Chess.com** changes the package name.
 
 ## First-run onboarding
 
-Recorded 2026-12-12 on a clean `4.10.36-googleplay` install (API 36 x86_64 emulator, the
-default patch set, Stockfish included):
+Recorded 2026-12-23 on a clean `4.10.38-googleplay` install (Pixel 9 `tokay`, Android 17,
+arm64-v8a, the default patch set, Stockfish included):
 
-1. **Sign-in screen** — "Play. Learn. Have Fun!", Phone Number / Continue with Email / Continue
+1. **"Allow Chess to send you notifications?"** — on 4.10.38 this dialog arrives immediately on
+   first launch, over the sign-in screen. Tap **Don't allow**.
+2. **Sign-in screen** — "Play. Learn. Have Fun!", Phone Number / Continue with Email / Continue
    with Google, and **Play as Guest** in a pill at the bottom. Tap **Play as Guest**; there is
    no other way past this screen.
-2. **Welcome card**, one page per applied feature group (the extension's own). Page 1 "Thanks for
+3. **Welcome card**, one page per applied feature group (the extension's own). Page 1 "Thanks for
    patching!" → **Next**; page 2 "Game reviews" ("Local Stockfish depth" Fast / Standard / Deep /
    Maximum, "Analyze with Lichess": Lichess's servers or Analysis board) → **Next**; page 3
    "Lichess puzzles" (Download 20k / 50k / 100k / 500k / All puzzles, Delete puzzles, or
-   nothing) → **Done**. With a smaller patch set only page 1 is shown and its button reads
-   **Done**.
-3. **"Allow Chess to send you notifications?"** — on 4.10.36 the dialog no longer arrives with
-   the guest tap (it did on 4.10.33); it appears on the first **Home** after **Done**. Tap
-   **Don't allow**.
+   nothing) → **Download 20k puzzles** shows "20,000 puzzles on this phone, 0 solved" →
+   **Done**. With a smaller patch set only page 1 is shown and its button reads **Done**.
 4. The flow ends on **Home** with the bottom bar Home · Puzzles · Learn · Watch · More.
 
 No permission grant and no sign-in are needed for the patched surfaces: **More → Analysis**
@@ -954,3 +987,51 @@ clone build at runtime.
 
 Not exercised: the Lichess reviewers (need a Lichess login), a signed-in *Solve Puzzles*
 session beyond its hub entry, and engine start on a physical ARM device.
+
+### 4.10.38 round
+
+2026-12-23, `4.10.38-googleplay` (versionCode 280180), physical Pixel 9 `tokay` (Android 17,
+API 37, arm64-v8a), Morphe Desktop 2.8.0 CLI, locally built bundle `1.23.1-dev.1` (JDK 21,
+patcher 2.9.0, `checkAndroidApi` included), project signing key (`07c15a63…`).
+
+Build and apply:
+
+- `./gradlew :patches:buildAndroid` — clean.
+- `morphe patch --validate` on the four-ABI APKM (default 19-patch set): **19 of 19 applied,
+  0 failed**; `Changed 77 of 91867 classes to mutable`; `tools/verify_fingerprints.py`: all
+  named anchors resolve; `apksigner` signer `CN=Morphe`, SHA-256
+  `07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a`.
+- The phone had `4.10.27-googleplay` installed with the same package signature (`9b8fd0ff` in
+  `dumpsys`); it was uninstalled (operator approved, data lost) and the patched 4.10.38 build
+  installed fresh.
+
+On the phone as a guest:
+
+- Cold start without a fatal exception; walked the fresh-install onboarding re-recorded above
+  and landed on Home with Home · Puzzles · Learn · Watch · More.
+- **More** shows the **hyzor's Patches** row at the top and no Membership row or *Try Premium*
+  banner; **hyzor's Patches** lists the applied features; AMOLED black applies.
+- **Puzzles → Puzzles from Lichess**: hub shows **Solve Puzzles** above **Puzzles from
+  Lichess**; tapping it logs `Lichess puzzles: cleared chess.com guest puzzles (source=4)` and
+  `storing 5 near 1500`, and opens the classic puzzle screen with the 1500 rating box, graph
+  axis 1540/1500/1460 and a Black-to-move puzzle.
+- **Stockfish analysis**: **More → Analysis → New Analysis** drew the eval bar (`+0.32`) and
+  two engine lines (`+0.32`, `+0.29`) with `libstockfish.so` running as the app's child process
+  (pid 7163, ~568 MB RSS). This is the first round to exercise the arm64-v8a engine on a
+  physical ARM phone; earlier rounds only ran x86_64 on the emulator.
+- **Arrows in games**: bot game vs Grook shows the **Arrows / Clear** chip; tapping **Arrows**
+  and dragging e2 → e4 drew an arrow (7,106 pixels changed in the board region, bounding box
+  x 572–642, y 1374–1595), no fatal exception.
+- **Customize Home screen / bottom bar**: Home renders through the hooked 4.10.38 `Content`
+  constructor (new QuickPlay section passed through) and the existing bar; the settings screen
+  opens without error.
+
+Static-only this round: **Time controls under a minute** (guest game-setup flow exposes no
+custom slider), **Board colors** (hook applied; tile behavior not tapped), **Unlimited Game
+Review**, **Arcade animations**, **Unlock Premium content**, **Unlock all bots**, **No ads**,
+**Hide Premium-only content** beyond the More row check, and **Clone Chess.com** (not built or
+installed as a clone this round). The Game Review extension reflection changes were built and
+patched but no finished game was opened on the phone.
+
+Not exercised: a signed-in account, Lichess account/online review, local or saved Game Review
+on a completed game, the custom time slider, and the clone install at runtime.
