@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.24.0-dev.1** (`dev`) · **64 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.24.0-dev.2** (`dev`) · **64 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -67,7 +67,7 @@
 
 <img src="https://publicmetadata.co.uk/com.duolingo" width="48" height="48" alt="">
 
-**Supported versions:** `6.107.4`
+**Supported versions:** `6.110.2` `6.107.4`
 
 | Patch | Details |
 |---|---|
