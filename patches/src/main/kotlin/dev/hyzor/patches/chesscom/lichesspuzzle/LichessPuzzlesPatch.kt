@@ -35,9 +35,9 @@ private const val SETTINGS_COMBINE =
     "Lcom/chess/features/settings/puzzles/PuzzlesSettingsViewModel\$special\$\$inlined\$combine\$1\$1\$1;"
 // The Classic puzzle layout: the state the rating box reads, its rating graph and the
 // graph's points. The constructor parameter lists identify them, not the short names.
-private const val CLASSIC_STATE = "Lcom/chess/features/puzzles/rated/ui/r0\$a;"
-private const val RATING_HISTORY = "Lcom/chess/features/puzzles/rated/ui/u;"
-private const val RATING_POINT = "Lcom/chess/features/puzzles/rated/ui/v;"
+private const val CLASSIC_STATE = "Lcom/chess/features/puzzles/rated/ui/m0\$a;"
+private const val RATING_HISTORY = "Lcom/chess/features/puzzles/rated/ui/o;"
+private const val RATING_POINT = "Lcom/chess/features/puzzles/rated/ui/p;"
 private const val PUZZLES_TAB = "Lcom/chess/features/puzzles/home/ui/HomePuzzlePathRootContentKt;"
 private const val BUTTON_SIZE = "Lcom/chess/palette/core/style/ButtonSize;"
 private const val MENU_LISTENER = "Lcom/chess/palette/components/menu/a;"
@@ -50,16 +50,16 @@ private const val SOLUTION = "Lcom/chess/features/puzzles/db/model/l;"
 private const val RATING = "Lchesscom/puzzles/v1/Rating;"
 private const val API_EXCEPTION = "Lcom/chess/net/errors/ApiException;"
 private const val TACTICS_PROBLEM = "Lcom/chess/net/model/TacticsProblem;"
-private const val SETTINGS_LOADED = "Lcom/chess/features/puzzles/rated/r\$m0;"
+private const val SETTINGS_LOADED = "Lcom/chess/features/puzzles/rated/u\$m0;"
 private const val PUZZLE_SETTINGS = "Lcom/chess/features/puzzles/rated/api/PuzzleSettings;"
-private const val PATH_STATS = "Lcom/chess/features/path/ui/b3;"
+private const val PATH_STATS = "Lcom/chess/features/path/ui/q3;"
 private const val RATING_STATS = "Lcom/chess/features/puzzles/db/model/n;"
-private const val STATS_LOADED = "Lcom/chess/features/puzzles/rated/r\$r0;"
+private const val STATS_LOADED = "Lcom/chess/features/puzzles/rated/u\$r0;"
 private const val VIEW_MODEL = "Lcom/chess/features/puzzles/rated/RatedPuzzlesGameViewModel;"
 private const val PUZZLE_SERVICE = "Lcom/chess/features/puzzles/api/h;"
-private const val HUB_STATE = "Lcom/chess/features/puzzles/home/ui/d0;"
+private const val HUB_STATE = "Lcom/chess/features/puzzles/home/ui/e0;"
 private const val HUB_PATH = "Lcom/chess/features/puzzles/home/ui/h0;"
-private const val HUB_USER = "Lcom/chess/features/puzzles/home/ui/g0;"
+private const val HUB_USER = "Lcom/chess/features/puzzles/home/ui/i0;"
 private const val UNIT = "sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;\nreturn-object v0"
 private const val NOTHING = "const/4 v0, 0x0\nreturn-object v0"
 
@@ -358,8 +358,9 @@ val lichessPuzzlesPatch = patch(
             )
         }
         // 4.10.33 added the screen's own flags ahead of the path and the user data, and the
-        // state gained a pending path result, so the two moved from slots 5/6 to 7/8.
-        hookHubState(HUB_STATE, HUB_PATH, HUB_USER, arity = 17, pathIndex = 6, userIndex = 7)
+        // state gained a pending path result, so the two moved from slots 5/6 to 7/8. 4.10.38
+        // reordered the pair (user before path) and grew the state to 19 parameters.
+        hookHubState(HUB_STATE, HUB_PATH, HUB_USER, arity = 19, pathIndex = 7, userIndex = 6)
 
         val score: MutableMethod = repository.methods.singleOrNull { method ->
             method.parameterTypes.size == 4 && method.parameterTypes[0].toString() == "Ljava/util/List;" &&

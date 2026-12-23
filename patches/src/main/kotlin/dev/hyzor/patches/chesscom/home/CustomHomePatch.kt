@@ -28,7 +28,7 @@ private val REDESIGN_SECTIONS = listOf(
 )
 private const val ACTIVITIES = "Lcom/chess/home/play/RecommendedActivitiesSection;"
 /** 4.10.36 replaced the online-now users List with this interface (Loaded wraps it, NotLoaded is empty). */
-private const val ONLINE_NOW = "Lcom/chess/home/play/u3;"
+private const val ONLINE_NOW = "Lcom/chess/home/play/p2;"
 
 @Suppress("unused")
 val customHomePatch = patch(
