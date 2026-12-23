@@ -161,20 +161,39 @@ working — only the board is replaced, so only its tiles are blocked.
 - **Stockfish analysis needs internet while patching**, and an engine for the ABI the app
   installs with — see [Stockfish analysis](#stockfish-analysis) for where each ABI's engine
   comes from, the two options, and what a failed download means.
-- **Patching Chess.com needs a lot of memory.** The APKM is 259 MB and its 12 modules (four
-  ABIs, seven densities) are merged before patching, and every class a patch makes mutable is
-  compiled into a new DEX file. Scanning the app through `mutableClassDefBy` once made all
-  91,400 classes mutable: patching every default patch at once peaked at 4.7 GB and failed
-  with a 1.5 GB heap (see
-  [issue #7](https://github.com/hyzor/hyzor-morphe-patches/issues/7)). The scans now read the
-  immutable classes and make only the hooked classes mutable (77 of 91,867 on 4.10.38), so
-  the same set completes with a 256 MB heap (about 2.2 GB peak without a heap limit, and
-  740 MB peak with a 256 MB
-  cap), most of which is the merge and loading the app's eight DEX files (91,867 classes as the
-  patcher counts them). An arm64-only bundle is about half that input (the other three ABI splits are
-  ~120 MB), so it is worth using on a small device. Morphe's *Strip libs* option
-  (`--striplibs`) does not help here: it runs after the bundle is merged, so patching peaks at
-  the same 2.4 GB, and only the output gets smaller (347 MB → 227 MB keeping `arm64-v8a`).
+- **Patching Chess.com needs a lot of memory.** The APKM is 248–259 MB and its 12 modules (four
+  ABIs, seven densities) are merged before patching: the merged APK is 539 MB uncompressed
+  (8 DEX, ~82 MB; `resources.arsc`, 25 MB). The patcher loads the 8 DEX files and builds
+  instruction indexes for 91,869 classes, parses the resource table into ARSCLib's object
+  graph, then compresses and signs the output APK (270 MB with no Stockfish engine; each engine
+  adds ~80 MB compressed). Measured on 4.10.38, patcher 2.9.0, Morphe CLI 2.8.0 (2026-12-23):
+  an unbounded desktop heap peaks at ~2.3 GB RSS; `-Xmx768m` at ~1.2 GB; 256–416 MB heaps fail
+  during the merge or table load, and 448–512 MB is borderline. On a phone, Morphe Manager
+  reports ~1.1 GB because this same work runs in its process with ART and zip overhead on top.
+  Scanning the app through `mutableClassDefBy` once made all 91,400 classes mutable and peaked
+  at 4.7 GB, failing at a 1.5 GB heap (see
+  [issue #7](https://github.com/hyzor/hyzor-morphe-patches/issues/7)); only the hooked classes
+  are mutable now (77 of 91,869 on 4.10.38).
+  The bundle's own add-on to that floor is gone too. Several patches used to walk every method
+  of all 91,869 classes and decode every instruction; JFR attributed ~1.4 GB of sampled
+  allocations (30 % of the run's 4.16 GB) to those scans. They now use the patcher's indexes:
+  `classDefByStrings` for `is_guest_mode_started`, indexed `Fingerprint` filters (`fieldAccess`,
+  `newInstance`, `methodCall`) for the bottom-bar, settings-builder and time-setter searches,
+  and declared `definingClass`/`superclass`/`parameters`/`returnType` on the Game Review, More
+  click and theme-tile fingerprints. In a 4.10.38 A/B the sampled allocations fell to 3.07 GB,
+  the affected patches each finish in under 100 ms, and the patched DEX, `resources.arsc` and
+  manifest are byte-identical to the old bundle. What remains is the patcher/ARSCLib floor:
+  the table catalog alone is ~460 MB of sampled allocations, DEX indexing ~250 MB and output
+  compression/signing ~150–200 MB.
+  Still worth doing on a small device: an arm64-only bundle is about half that input (the
+  other three ABI splits are ~120 MB). Stockfish's *Engine build* defaults to
+  `Automatic (this device)`, which on the phone (Morphe Manager) writes only the device's ABI;
+  off-device, where the target device is unknown, it still writes every ABI the app carries, so
+  a desktop patch for a phone should pick the phone's ABI (or use an arm64-only input/`--striplibs`
+  to leave one). A 4-ABI APKM with all three engines is ~230 MB more output and the
+  compression/signing work that goes with it. Morphe's *Strip libs* option (`--striplibs`) does
+  not reduce the peak: it runs after the bundle is merged, so patching peaks the same, and only
+  the output gets smaller.
 - **Clone Chess.com changes the package name** to `com.chess.hyzor` and renames the app's
   own permissions and provider authorities so both installs can coexist. It is off by
   default; leaving it off keeps the normal `com.chess` package that updates in place.
@@ -286,10 +305,15 @@ tar czf stockfish-19-android-x86_64.tar.gz -C pkg stockfish   # 79,526,878 bytes
 
 ### Options
 
-- **Engine build**: `Every native ABI in the app` (default) writes an engine for each supported
-  ABI the APK carries, so a four-ABI APKM works whichever build the device installs. `arm64-v8a`,
-  `armeabi-v7a` or `x86_64` writes only that one: a phone needs one engine, not three, and each
-  is an ~80 MB download.
+- **Engine build**: `Automatic (this device)` is the default. On Android (Morphe Manager on the
+  phone), it reads `Build.SUPPORTED_ABIS` and writes only the ABI Android extracts for the app
+  (the first device ABI the app carries), so a four-ABI APKM gets one engine. If that extracted
+  ABI has no Stockfish build (`x86`), Automatic fails with the ABI and its supported list rather
+  than writing an engine Android would never extract. Off-device (Morphe Desktop/CLI) there is no
+  target device to read, so Automatic writes every supported ABI the app carries — or the single
+  one left by an arm64-only APK or `--striplibs`. `Every native ABI in the app` explicitly does
+  the same for a cross-device build; `arm64-v8a`, `armeabi-v7a` or `x86_64` writes only that one.
+  Each engine is an ~80 MB download.
 - **Downloaded Stockfish archive**: an archive fetched by hand, used instead of the download. It
   is matched by SHA-256, so it serves the ABI whose build it holds; anything else still
   downloads. This is the way in when the patcher itself cannot make HTTPS work.
@@ -438,7 +462,8 @@ says the engine *runs* on an ARMv7 phone.
   hashes to `993a3e8b…`, the digest in `Engines.kt`, and is the ELF32 ARM binary described above.
   The same round re-checked the arm64 pins, which still hold: archive 80,233,187 bytes and
   `ebb24051…`, engine `ffd8fc20…`, and the same API-29/NDK-r27c note in its `.note.android.ident`.
-- Default `Engine build` (`every`, no `--striplibs`) wrote all three engines in one run —
+- The `every` value (`Engine build`'s default at the time, now replaced by `Automatic`) with no
+  `--striplibs` wrote all three engines in one run —
   `Stockfish 19 (arm64-v8a|armeabi-v7a|x86_64) written to lib/<abi>/libstockfish.so` — and the three
   `libstockfish.so` entries in the patched APK hash to `ffd8fc20…`, `993a3e8b…` and `6c57c1e5…`.
   Before this change the same command wrote two.
@@ -1083,3 +1108,28 @@ patcher 2.9.0, `checkAndroidApi` included), project signing key (`07c15a63…`).
 - Not exercised: the feature switch turned off after a restart (code passes the original flag
   through), locked backgrounds (filtered out by the query and not part of this patch), and
   runtime-syncing a locked theme to another device (server-side limit).
+
+### Patching-memory round
+
+2026-12-23, `4.10.38-googleplay` (versionCode 280180), four-ABI APKM, JDK 21, patcher 2.9.0,
+Morphe CLI 2.8.0, `checkAndroidApi` included.
+
+- `./gradlew :patches:buildAndroid` — clean.
+- `morphe patch --validate` on the default set minus Stockfish: **19 of 19 applied, 0 failed**;
+  `Changed 77 of 91869 classes to mutable`; the patched DEX, `resources.arsc` and manifest
+  are byte-identical to the bundle built before the scan changes.
+- `morphe patch --validate --exclusive -e "Stockfish analysis"` with
+  `stockfishEngine=armeabi-v7a` and the local archive: applied, engine written, 8 classes
+  mutable.
+- Automatic `Engine build` with a stub `android.os.Build.SUPPORTED_ABIS = [armeabi-v7a,
+  arm64-v8a]` on the boot class path and the same archive: logged
+  `automatic -> armeabi-v7a (device ABIs: armeabi-v7a, arm64-v8a)` and wrote only
+  `lib/armeabi-v7a/libstockfish.so`. With `SUPPORTED_ABIS = [arm64-v8a, armeabi-v7a]` and an
+  APKM stripped to the 32-bit ABI it still picked `armeabi-v7a`; with `SUPPORTED_ABIS = [x86,
+  armeabi-v7a]` it failed naming `x86` as the ABI Android extracts and the engines built.
+  Not exercised on a physical phone with Morphe Manager this round (no device attached).
+- `tools/verify_fingerprints.py` on the stock APKM: all named anchors resolve.
+- JFR (768 MB heap): sampled allocations 4.16 GB → 3.07 GB; bundle-attributed allocations
+  ~1.4 GB → ~65 MB; patch wall time at 512 MB heap 14.2 s → 11.1 s (GC churn, not a benchmark).
+  The 256 MB claim from the older note is disproved on this patcher/CLI: 256–416 MB fail in the
+  merge or table load, 448–512 MB is borderline, 768 MB is reliable.

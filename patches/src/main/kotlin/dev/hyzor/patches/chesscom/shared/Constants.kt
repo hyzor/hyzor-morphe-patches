@@ -23,4 +23,7 @@ internal object Constants {
     const val FEATURES = "$EXTENSION_PACKAGE/Features;"
     const val SETTINGS_ACTIVITY = "dev.hyzor.extension.chesscom.settings.MorpheSettingsActivity"
     const val UPSELLS = "$EXTENSION_PACKAGE/upsell/Upsells;"
+
+    const val GAME_TIME = "Lcom/chess/entities/GameTime;"
+    const val JAVA_MATH = "Ljava/lang/Math;"
 }

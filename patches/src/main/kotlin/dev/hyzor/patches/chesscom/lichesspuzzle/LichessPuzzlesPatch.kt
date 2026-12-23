@@ -6,6 +6,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefByStrings
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -440,11 +441,10 @@ val lichessPuzzlesPatch = patch(
         // the guest screen ends before the Lichess puzzles arrive; treat it as started while a
         // session is active.
         //
-        // The methods are found on the immutable classes, and only the classes that get a hook are
-        // made mutable: making one mutable rewrites that class into a new DEX file, so doing it while
-        // scanning every class of the app (this scan visits all of them) costs hundreds of MB.
+        // Only the classes that contain the string are read: the string index answers in one lookup,
+        // where walking every method of the app decodes the instructions of all 92k classes.
         val guestStartedUsers = mutableListOf<Pair<String, Method>>()
-        classDefForEach { classDef ->
+        classDefByStrings("is_guest_mode_started").forEach { classDef ->
             classDef.methods.forEach { method ->
                 val instructions = method.implementation?.instructions ?: return@forEach
                 if (instructions.none { instruction ->
