@@ -1,26 +1,29 @@
 # Quality gates
 
-CI runs on every pull request and on pushes to `dev` and `main`
-(`.github/workflows/ci.yml`). CodeQL runs on the same triggers and weekly
-(`.github/workflows/codeql.yml`). Release runs execute the same Gradle checks before
-semantic-release can publish.
+CI runs on pull requests into `dev` (`.github/workflows/ci.yml`). The automated
+`dev` → `main` PR repeats nothing: every commit was already checked on its PR to `dev`,
+and Release runs the Gradle gates on the `dev`/`main` push before publishing. On pushes
+to `dev`/`main`, CI only submits the Gradle dependency graph when Gradle configuration
+changes. CodeQL runs on PRs into `dev`, pushes to `main`, and weekly
+(`.github/workflows/codeql.yml`). Release itself triggers only on `dev`/`main` pushes,
+and only patch-relevant pushes run its jobs.
 
 ## What runs where
 
 | Gate | Where | What it catches |
 |---|---|---|
-| `:patches:buildAndroid :patches:check` | `ci.yml` → `gradle`, `release.yml` | Compile errors, Kotlin warnings-as-errors, `checkAndroidApi`, unit tests, ktlint, bundle smoke test |
-| `:extensions:<app>:check` | `ci.yml` → `gradle`, `release.yml` | Extension unit tests and Android Lint (`NewApi` at minSdk 23, errors fail the build) |
-| Python unit tests | `ci.yml` → `python` | DEX/archive helpers, mirror parsers, `Constants.kt` ↔ handbook ↔ `verify_fingerprints.py` drift, extension descriptor drift, `mutableClassDefBy` inside `classDefForEach` |
-| `generate_patches_readme.py --check` | `ci.yml` → `python` | Hand edits to the generated README/PATCHES.md sections |
-| ruff, typos | `ci.yml` → `python` | Python lint/bugs and spelling in source/docs |
-| shellcheck, actionlint | `ci.yml` → `python` | Shell script bugs and GitHub Actions workflow syntax/expressions |
-| zizmor | `ci.yml` → `python` | Unpinned actions, credential persistence, over-broad workflow permissions |
-| gitleaks | `ci.yml` → `python` | Committed secrets and tokens |
-| dependency-review | `ci.yml` → `dependency-review` | New high/critical vulnerable or disallowed dependencies on PRs |
-| dependency-submission | `ci.yml` → `dependency-submission` | Keeps the GitHub dependency graph/Dependabot alerts current on `dev`/`main` |
-| semantic-release dry run | `ci.yml` → `release-dry-run` | Broken `.releaserc` / npm / release config before merge |
-| CodeQL | `codeql.yml` | Java/Kotlin static analysis on PRs, pushes and a weekly schedule |
+| `:patches:buildAndroid :patches:check` | `ci.yml` → `gradle` (PR to dev), `release.yml` (push) | Compile errors, Kotlin warnings-as-errors, `checkAndroidApi`, unit tests, ktlint, bundle smoke test |
+| `:extensions:<app>:check` | `ci.yml` → `gradle` (PR to dev), `release.yml` (push) | Extension unit tests and Android Lint (`NewApi` at minSdk 23, errors fail the build) |
+| Python unit tests | `ci.yml` → `python` (PR to dev) | DEX/archive helpers, mirror parsers, `Constants.kt` ↔ handbook ↔ `verify_fingerprints.py` drift, extension descriptor drift, `mutableClassDefBy` inside `classDefForEach` |
+| `generate_patches_readme.py --check` | `ci.yml` → `python` (PR to dev) | Hand edits to the generated README/PATCHES.md sections |
+| ruff, typos | `ci.yml` → `python` (PR to dev) | Python lint/bugs and spelling in source/docs |
+| shellcheck, actionlint | `ci.yml` → `python` (PR to dev) | Shell script bugs and GitHub Actions workflow syntax/expressions |
+| zizmor | `ci.yml` → `python` (PR to dev) | Unpinned actions, credential persistence, over-broad workflow permissions |
+| gitleaks | `ci.yml` → `python` (PR to dev) | Committed secrets and tokens |
+| dependency-review | `ci.yml` → `dependency-review` (PR to dev) | New high/critical vulnerable or disallowed dependencies on PRs |
+| dependency-submission | `ci.yml` → `dependency-submission` (push, Gradle paths only) | Keeps the GitHub dependency graph/Dependabot alerts current on `dev`/`main` |
+| semantic-release dry run | `ci.yml` → `release-dry-run` (PR to dev) | Broken `.releaserc` / npm / release config before merge |
+| CodeQL | `codeql.yml` | Java/Kotlin static analysis on PRs to dev, pushes to main, and a weekly schedule |
 
 ## Local checks
 

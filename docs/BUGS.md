@@ -85,9 +85,9 @@ Rules:
 
 - [ ] A failed qualifying release run whose patch commit stays unpublished is only retried
       by the next patch-relevant push on `main`/`dev` or a manual rerun (`gh run rerun`).
-      A following docs/tools push runs only `verify`/skip, and the repair lane cannot
-      recreate a missing asset. This is the accepted tradeoff for the simpler per-push
-      scope check; restore pending-release awareness only if this becomes frequent.
+      A following docs/tools push is skipped by the release scope check, and the repair
+      lane cannot recreate a missing asset. This is the accepted tradeoff for the simpler
+      per-push scope check; restore pending-release awareness only if this becomes frequent.
       (`.github/workflows/release.yml` `scope` job; CodeRabbit architecture review
       `6431431541`, Minor)
 

@@ -14,6 +14,9 @@ on:
         required: false
         default: dev
   push:
+    branches:
+      - dev
+      - main
 
 # Serialize push runs per branch so overlapping pushes cannot race a release.
 concurrency:
@@ -41,16 +44,18 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
           REF_NAME: ${{ github.ref_name }}
         run: |
-          mode=verify
-          if [[ "$EVENT_NAME" == "workflow_dispatch" && ( "$REF_NAME" == "main" || "$REF_NAME" == "dev" ) ]]; then
-            mode=release
+          mode=skip
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ "$REF_NAME" == "main" || "$REF_NAME" == "dev" ]]; then
+              mode=release
+            else
+              mode=verify
+            fi
           elif [[ "$EVENT_NAME" == "push" && "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]] \
             && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
             && git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
             files="$(git diff --name-only --no-renames "$BEFORE_SHA" "$HEAD_SHA")"
-            if [[ -n "$files" ]] && ! grep -vE '^(docs/|.*\.md$)' <<< "$files" >/dev/null; then
-              mode=skip
-            elif [[ "$REF_NAME" == "main" || "$REF_NAME" == "dev" ]] \
+            if [[ "$REF_NAME" == "main" || "$REF_NAME" == "dev" ]] \
               && grep -qE '^(patches/|extensions/|gradle/|buildSrc/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$)' <<< "$files"; then
               mode=release
             fi
@@ -142,18 +147,7 @@ jobs:
           echo "::error::patches-bundle.json on ${BRANCH} is '${published}', not '${VERSION}'; run the Repair release workflow for v${VERSION}"
           exit 1
 
-      # Fallback when semantic-release found nothing to publish despite a patch-shaped push.
-      - name: Verify project compiles
-        if: steps.release.outputs.new_release_published != 'true'
-        run: >-
-          ./gradlew
-          :patches:check
-          :extensions:chesscom:check
-          :extensions:imdb:check
-          :extensions:notesnook:check
-          --no-daemon
-
-  # Compile-only pushes stay out of the write/OIDC-attestation Job.
+  # Manual verification on refs other than dev/main stays out of the write/OIDC-attestation job.
   verify:
     name: Verify project compiles
     needs: scope
@@ -309,7 +303,7 @@ jobs:
   backmerge:
     name: Back merge main to dev
     needs: [scope, release]
-    # Runs even if the release job failed or was skipped (docs-only/verify push on main),
+    # Runs even if the release job failed or was skipped (docs-only/non-patch push on main),
     # so the branches stay in sync.
     if: ${{ !cancelled() && needs.scope.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'failure' || needs.release.result == 'skipped') && !inputs.attest_tag && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
