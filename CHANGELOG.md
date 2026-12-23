@@ -1,3 +1,9 @@
+## [1.24.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0...v1.24.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** retry Stockfish downloads on malformed redirects ([aa580fc](https://github.com/hyzor/hyzor-morphe-patches/commit/aa580fc08cd3aed5f1a6b3690e1b257a31b32f96))
+
 ## [1.24.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0...v1.24.1-dev.1) (2026-12-23)
 
 ### 🐛 Bug Fixes
