@@ -107,24 +107,24 @@ TARGETS = {
             ("V", True, "Disable tracking", "the wrapper that starts AppsFlyer with its conversion listener"),
     },
     # Calm:
-    #   Subscription.getValid()Z is still the root entitlement flag; 7.7.2 mostly reads it
-    #   through the obfuscated repository (Lz3f;->u()).
-    #   7.7.2 R8-renamed both repositories: UserRepository is now Lz3f; (B()Z is the former
-    #   isSubscribed() delegation; the second 7.6.1 helper getHasValidSubscription() is gone)
-    #   and ProgramRepository is Lsza; (I(Guide)Z is the former isGuideInFreeAccessLimit).
-    #   The former isFreeAccessSessionLocked(String, Z)Single has no successor method: the
-    #   player view model calls Lsza;->I first and only then counts free sessions.
-    #   The Home/Sleep/Discover "Special Offer" is a BannerPromo whose PackItem URL is
-    #   calm://upsell?context=special_offer; Lzp0;->w hides only that variant at bind time,
-    #   leaving the subscriber-only Bedtime Reminder BannerPromo visible.
+    #   Subscription.getValid()Z is still the root entitlement flag; 7.8 mostly reads it
+    #   through the obfuscated repository (Lt5g;->u()).
+    #   7.8 R8-renamed both repositories again: UserRepository is now Lt5g; (B()Z is the
+    #   former isSubscribed() delegation; the second 7.6.1 helper getHasValidSubscription()
+    #   is gone) and ProgramRepository is Lttb; (I(Guide)Z is the former
+    #   isGuideInFreeAccessLimit). The former isFreeAccessSessionLocked(String, Z)Single has
+    #   no successor method: the player view model calls Lttb;->I first and only then counts
+    #   free sessions. The Home/Sleep/Discover "Special Offer" is a BannerPromo whose PackItem
+    #   URL is calm://upsell?context=special_offer; Ljt0;->x hides only that variant at bind
+    #   time, leaving the subscriber-only Bedtime Reminder BannerPromo visible.
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"):
             ("Z", True, "Unlock Premium", "root entitlement flag; player, home tabs, upsell"),
-        ("Lz3f;", "B"):
+        ("Lt5g;", "B"):
             ("Z", True, "Unlock Premium", "UserRepository.isSubscribed successor; u().getValid() delegation"),
-        ("Lsza;", "I"):
+        ("Lttb;", "I"):
             ("Z", True, "Unlock Premium", "free-session gate; isGuideInFreeAccessLimit successor"),
-        ("Lzp0;", "w"):
+        ("Ljt0;", "x"):
             ("V", True, "Unlock Premium", "BannerPromo bind successor; hides calm://upsell cards"),
         ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"):
             ("Z", True, "Unlock Premium", "server-set card lock flag"),
@@ -674,11 +674,11 @@ REQUIRED_PARAMS = {
     },
     "Calm": {
         ("Lcom/calm/android/data/subscription/Subscription;", "getValid"): [[]],
-        ("Lz3f;", "B"): [[]],
-        ("Lsza;", "I"): [
+        ("Lt5g;", "B"): [[]],
+        ("Lttb;", "I"): [
             ["Lcom/calm/android/data/Guide;"],
         ],
-        ("Lzp0;", "w"): [
+        ("Ljt0;", "x"): [
             ["Lcom/calm/android/data/packs/PackCell;"],
         ],
         ("Lcom/calm/android/data/packs/PackItem;", "isUnlocked"): [[]],
