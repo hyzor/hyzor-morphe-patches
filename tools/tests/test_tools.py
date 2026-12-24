@@ -77,13 +77,15 @@ class DownloadHelpersTest(unittest.TestCase):
             da.version_dir_name("../16.0.0")
 
     def test_new_workdir_accepts_version_with_space(self):
+        bash = shutil.which("bash")
+        self.assertIsNotNone(bash)
         with tempfile.TemporaryDirectory() as tmp:
             tools_dir = Path(tmp) / "tools"
             tools_dir.mkdir()
             script = tools_dir / "new-workdir.sh"
             shutil.copy2(ROOT / "tools" / "new-workdir.sh", script)
-            result = subprocess.run(
-                ["bash", str(script), "symfonium", "16.0.0 TV"],
+            result = subprocess.run(  # noqa: S603 - fixed repo-local script and args
+                [bash, str(script), "symfonium", "16.0.0 TV"],
                 capture_output=True,
                 text=True,
                 check=False,
