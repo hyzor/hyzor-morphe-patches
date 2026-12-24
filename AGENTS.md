@@ -82,6 +82,7 @@ README.md                             user docs; the bundle index is generated
 PATCHES.md                            generated patch catalog — do not edit
 docs/apps/                            per-app handbooks: architecture, decisions, issues,
                                       verification, port notes
+docs/upstream-changes.md              what we changed on top of the Morphe template, and why
 docs/architecture.md                  patch lifecycle, fingerprints, extensions, signing effects
 docs/device-checks.md                 per-app on-device verification checklist
 docs/BUGS.md                          deferred minor/trivial findings and their checkbox backlog
@@ -971,7 +972,8 @@ paths follow. `<branch>` below is `dev` for a pre-release and `main` for a stabl
 - [Morphe Patcher docs](https://github.com/MorpheApp/morphe-patcher/tree/main/docs) — patcher
   API, patch anatomy, fingerprinting and advanced APIs.
 - [Morphe patcher template](https://github.com/MorpheApp/morphe-patches-template) — the
-  project this repository was generated from; local release-workflow deltas are mapped in
+  project this repository was generated from. Our changes on top of it are listed in
+  [docs/upstream-changes.md](docs/upstream-changes.md), and the release-workflow deltas in
   [docs/release-workflow.md](docs/release-workflow.md).
 - [docs/apps/](docs/apps/) — per-app handbooks: mechanics, hook maps, known issues, port
   notes and verification records.

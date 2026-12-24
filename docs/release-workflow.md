@@ -22,7 +22,8 @@ it is the repair lane and patches-bundle hardening described below.
 | Backmerge | Fast-forward or merge `main` into `dev` on every main push | Same job, with `!inputs.attest_tag` in the guard and a dependency on `scope`/`release` so it still runs when `release` is skipped | Repair dispatches must not backmerge; skipped `release` runs on main pushes still sync dev. The backmerge job itself came from upstream commit `9518741`. |
 | JDK vendor | Temurin | Zulu, in every workflow | Adoptium's API was offline for hours on 2026-12-24, which failed every job at `Setup Java`. |
 
-`open_pull_request.yml` matches upstream and needs no local mapping.
+`open_pull_request.yml` differs only in its pinned checkout without kept credentials, and in how the
+PR title is quoted. For changes outside the release workflow, see [upstream-changes.md](upstream-changes.md).
 
 ## Syncing upstream
 
