@@ -41,10 +41,29 @@ MARKERS = {
     "Chess.com": "Lcom/chess/",
     "Notesnook": "Lcom/streetwriters/notesnook/",
     "IMDb": "Lcom/imdb/",
+    "Symfonium": "Lapp/symfonik/",
 }
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
 TARGETS = {
+    # Symfonium (Android TV):
+    #   The license manager is R8-renamed to Lffc;; its class anchor is the Base64
+    #   "S2V5Q2hlY2s=" ("KeyCheck") literal, and the native verdict handler keeps its
+    #   unobfuscated app.symfonik.init package. The method names below are the current
+    #   target's fast exact-name pre-check; the Kotlin fingerprints match by string and
+    #   instruction shape.
+    "Symfonium": {
+        ("Lffc;", "o"):
+            ("Z", True, "Unlock Premium", "root is-licensed predicate; reads state 42 (0x2a)"),
+        ("Lffc;", "x"):
+            ("V", True, "Unlock Premium", "synchronized license-state writer; forced to 42"),
+        ("Lffc;", "b"):
+            ("Ljava/lang/Object;", True, "Unlock Premium", "suspend native key check; forced to Boolean.TRUE"),
+        ("Lffc;", "A"):
+            ("Ljava/lang/Object;", True, "Unlock Premium", "trial-expiry banner text; returns null"),
+        ("Lapp/symfonik/init/HandlerInitializable$handler$1;", "init"):
+            ("V", True, "Unlock Premium", "native license verdict callback; returns early"),
+    },
     # atvTools 2.0.0 build 66:
     #   The billing helper and Play Billing Purchase model are R8-renamed; the Kotlin
     #   fingerprints match them by constructor shape + error strings and by the
@@ -615,6 +634,13 @@ TARGETS = {
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "Symfonium": {
+        ("Lffc;", "o"): [[]],
+        ("Lffc;", "x"): [["J"]],
+        ("Lffc;", "b"): [["Lnr2;"]],
+        ("Lffc;", "A"): [["Lnr2;"]],
+        ("Lapp/symfonik/init/HandlerInitializable$handler$1;", "init"): [["I"]],
+    },
     "atvTools": {
         ("LN8/e;", "<init>"): [["Ldev/vodik7/atvtools/App;", "Ljava/util/List;"]],
         ("LH4/j;", "toString"): [[]],
@@ -1021,6 +1047,16 @@ REQUIRED_PARAMS = {
 # only anchor is a string literal: an obfuscated class or method name would not survive an update,
 # so the name tables above cannot check them.
 STRINGS = {
+    # Symfonium: the license manager class and trial banner are found by literal, and the
+    # shared signature patch finds the certificate header write by its header name.
+    "Symfonium": {
+        "S2V5Q2hlY2s=":
+            "Unlock Premium: license manager class anchor (Base64 KeyCheck)",
+        "Probably soon":
+            "Unlock Premium: trial-expiry banner anchor",
+        "X-Android-Cert":
+            "signature spoof: certificate header anchor",
+    },
     # atvTools: the billing helper constructor and Purchase model fingerprints anchor on
     # these literals because the class names are R8-renamed.
     "atvTools": {

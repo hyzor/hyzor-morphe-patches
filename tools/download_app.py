@@ -135,6 +135,7 @@ TMP_DIRS = {
     "snorelab": "snorelab",
     "solidexplorer": "solid_explorer",
     "sparkle": "sparkle_tv",
+    "symfonium": "symfonium",
     "trakt": "trakt",
 }
 
@@ -960,7 +961,10 @@ def version_dir_name(version: str) -> str:
         or "\x00" in version
     ):
         raise ValueError(f"invalid version: {version}")
-    normalized = re.sub(r"[^A-Za-z0-9._+-]+", "-", version).strip("-.")
+    # Spaces become underscores so "16.0.0 TV" maps to the existing
+    # `.tmp/<app>/16.0.0_TV/` convention; other separators become hyphens.
+    normalized = re.sub(r"\s+", "_", version.strip())
+    normalized = re.sub(r"[^A-Za-z0-9._+-]+", "-", normalized).strip("-.")
     if not normalized or normalized in (".", ".."):
         raise ValueError(f"invalid version: {version}")
     return normalized

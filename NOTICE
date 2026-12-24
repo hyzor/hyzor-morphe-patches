@@ -95,6 +95,10 @@ The Trakt patch (patches/src/main/kotlin/dev/hyzor/patches/trakt) is derived fro
 ineednotitle/Proteus-Patches (https://github.com/ineednotitle/Proteus-Patches), GPLv3, with
 additional support in this repository.
 
+The Symfonium patch (patches/src/main/kotlin/dev/hyzor/patches/symfonium) is derived from
+hxreborn/morphe-patches (https://github.com/hxreborn/morphe-patches), GPL-3.0-only, re-resolved
+for the Android TV build.
+
 The Trakt `Fix sign-in` patch (patches/src/main/kotlin/dev/hyzor/patches/trakt/auth) is original
 to this bundle.
 

@@ -49,6 +49,7 @@ conventions the repository follows.
 | nzb360 | `com.kevinforeman.nzb360` | `patches/.../nzb360/` |
 | Trakt | `tv.trakt.trakt` | `patches/.../trakt/` |
 | Sparkle TV | `se.hedekonsult.sparkle` | `patches/.../sparkle/` |
+| Symfonium | `app.symfonik.music.player` | `patches/.../symfonium/` |
 
 Supported targets are deliberately **not** listed here: each app's version lives only in its
 `shared/Constants.kt` and the header of its page under `docs/apps/`. Restating versions in
@@ -131,7 +132,7 @@ For example:
 The per-app folder names are `.tmp/atvTools/`, `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
 `.tmp/1weather/`, `.tmp/foldersync/`, `.tmp/imdb/`, `.tmp/nova_launcher/`, `.tmp/notesnook/`, `.tmp/nyt_games/`,
 `.tmp/nzb360/`, `.tmp/projectivy_launcher/`, `.tmp/sleep_as_android/`, `.tmp/snorelab/`,
-`.tmp/solid_explorer/`, `.tmp/sparkle_tv/` and `.tmp/trakt/`. Shared, non-versioned state goes
+`.tmp/solid_explorer/`, `.tmp/sparkle_tv/`, `.tmp/symfonium/` and `.tmp/trakt/`. Shared, non-versioned state goes
 in `.tmp/_shared/` (for the Morphe CLI,
 `MORPHE_DATA_DIR="$PWD/.tmp/_shared/morphe-data"`). Do not drop files directly in `.tmp/`,
 at the top of an app folder, or in the repository root.
@@ -756,7 +757,7 @@ emulator. Leave the app installed with its data so the operator can continue tes
   `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
   (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
 - Scopes used here: `atvtools`, `calm`, `chesscom`, `duolingo`, `foldersync`, `imdb`, `nova`, `notesnook`, `nytgames`, `nzb360`,
-  `oneweather`, `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
+  `oneweather`, `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `symfonium`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
   a stable release. `chore`, `docs` and `ci` commits never publish. Use a merge commit for

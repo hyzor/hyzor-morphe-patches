@@ -135,6 +135,9 @@ LISTINGS = {
     "sparkle": Listing(
         apkmirror="hede-konsulttjanst-ab/sparkle-tv-iptv-player",
     ),
+    "symfonium": Listing(
+        apkmirror="tolriq/symfonium-music-player-cast-android-tv",
+    ),
     "trakt": Listing(
         apkmirror="trakt/trakt",
         uptodown="trakt",
@@ -399,7 +402,7 @@ def parse_apkmirror_feed(body: str) -> list[Release]:
 
     releases: list[Release] = []
     byline = re.compile(r"\s+by\s+.*$")
-    tail_version = re.compile(r"^(.*?)\s+(\d[\w.\-]*(?:\s*\([^)]*\))?)$")
+    tail_version = re.compile(r"^(.*?)\s+(\d[\w.\-]*(?:\s*\([^)]*\))?(?:\s+TV)?)$")
 
     for item in channel.findall("item"):
         title = html.unescape((item.findtext("title") or "").strip())
