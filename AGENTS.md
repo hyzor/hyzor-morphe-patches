@@ -759,8 +759,12 @@ emulator. Leave the app installed with its data so the operator can continue tes
   `fix` → patch, `feat` → minor, `perf` → patch, `bump` → “Updated App Support”,
   `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
   (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
-- Scopes used here: `atvtools`, `calm`, `chesscom`, `duolingo`, `foldersync`, `imdb`, `nova`, `notesnook`, `nytgames`, `nzb360`,
-  `oneweather`, `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `symfonium`, `trakt`.
+- Scopes used here: `1weather`, `atvtools`, `calm`, `chesscom`, `duolingo`, `foldersync`, `imdb`, `notesnook`, `nova-launcher`,
+  `nytgames`, `nzb360`, `projectivy-launcher`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `symfonium`, `trakt`.
+- **The scope decides who gets the update.** Morphe Manager offers an update for an app only when a changelog entry since it
+  was patched names that app, by its scope or in its text. A `fix`, `feat`, `perf` or `bump` that changes patched apps
+  therefore needs their scopes, and a change to shared code lists every app it affects: `fix(calm,trakt): …`.
+  `tools/tests/test_repo_consistency.py` checks that each scope above matches its app in Manager.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
   a stable release. `chore`, `docs` and `ci` commits never publish. Use a merge commit for
