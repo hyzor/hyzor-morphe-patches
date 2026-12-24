@@ -1,7 +1,7 @@
 # Trakt
 
-Package `tv.trakt.trakt`, supported target `3.34.1` (versionCode `460`, APKM bundle, minSdk 31 /
-Android 12).
+Package `tv.trakt.trakt`, supported target `3.34.1` (versionCode `460`, APKM bundle, minSdk 32 /
+Android 12L).
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/trakt/`](../../patches/src/main/kotlin/dev/hyzor/patches/trakt/).
 
 | Patch | Default | What it does |
@@ -126,7 +126,7 @@ This is a port of the Trakt "Unlock VIP" patch in
 | VIP flag | `User.h` | same field, same position in `User.toString()` | same field, same position | same field, same position (`k=vipYears` inserted after `j`) | same field, same position (`q=joinedAt` appended after `p`) |
 | primary constructor | 14 args, `isVip` = `p8` | same signature; `isVip` still `p8` | 15 args (trailing `VipVeteran`); `isVip` still `p8` | 16 args (`Integer` after the four `Z`s, before `isDirector`); `isVip` still `p8` | 17 args (trailing `String`); `isVip` still `p8` |
 | serializer constructor | delegated to the primary constructor | stores the fields itself; `isVip` = `p9`, so it is patched separately | 16 args; stores the fields itself; `isVip` = `p9` | 17 args; stores the fields itself; `isVip` = `p9` | 18 args (trailing `String`); stores the fields itself; `isVip` = `p9` |
-| distributable | APK | APKM (base + ABI/locale/density splits; versionCode `452`) | APKM (universal base + 4 ABI, 6 dpi, 24 locale splits; versionCode `456`; minSdk `32`) | APKM (universal base + 4 ABI, 6 dpi, 24 locale splits; versionCode `457`; minSdk `32`) | APKM (arm64-v8a + 640dpi + 24 locale splits, 26 splits; versionCode `460`; minSdk `31`) |
+| distributable | APK | APKM (base + ABI/locale/density splits; versionCode `452`) | APKM (universal base + 4 ABI, 6 dpi, 24 locale splits; versionCode `456`; minSdk `32`) | APKM (universal base + 4 ABI, 6 dpi, 24 locale splits; versionCode `457`; minSdk `32`) | APKM (arm64-v8a + 640dpi + 24 locale splits, 26 splits; versionCode `460`; minSdk `31`, universal bundle `32`) |
 
 The second constructor is the one real difference in the VIP hook. Upstream's comment says the
 synthetic "default-args bridge" delegates to the primary constructor; that is no longer true in
@@ -244,8 +244,11 @@ The Crashlytics prefs manager moved again, to `Li33;` (an R8-merged class in `cl
 Its `p()Z` still reads the `i` override field with `IGET_OBJECT` and logs through `r(Z)`, so the
 fingerprint filter and `p` method name are unchanged; only the class constant moved.
 
-3.34.1 also declares `minSdkVersion 31` (down from 32 in 3.32.0), so the compatibility target
-uses `minSdk = 31`. The tested artifact is the APKMirror bundle for 3.34.1
+The two APKMirror bundles of 3.34.1 (both versionCode `460`) disagree on `minSdkVersion`: the
+universal one declares 32, like 3.32.0, and the arm64-v8a 640dpi one declares 31. The target uses
+`minSdk = 32`, because Morphe reports an error when a target declares less than the APK, and only
+a warning when it declares more. Android 12 (API 31) devices are therefore not offered 3.34.1,
+although the arm64-v8a bundle would install there. The tested artifact is the APKMirror bundle for 3.34.1
 (`tv.trakt.trakt_3.34.1-460_1arch_1dpi_24lang_apkmirror.com.apkm`, arm64-v8a, 640dpi, 24 locale
 splits, 26 splits total).
 
@@ -306,8 +309,10 @@ watching and what you want to watch next.").
 - Patched manifest: the four ad-ID / install-referrer permissions are removed, the six collection
   flags are inserted with their "off" values, and `AppMeasurementService`,
   `AppMeasurementJobService` and `SessionLifecycleService` are `android:enabled="false"`.
-- `aapt2 dump badging` on the stock and patched APK both report `minSdkVersion:'31'`; the
-  compatibility target was updated from 32 to 31 to match.
+- `aapt2 dump badging` on the arm64-v8a stock and patched APK both report `minSdkVersion:'31'`.
+  The universal bundle reports `'32'`; with `minSdk = 32` it applies with `--validate` and no
+  `ERROR` line (2026-12-24, static check, Morphe CLI 2.8.0). The arm64-v8a bundle was not
+  re-applied after that change.
 
 ### 3.34.1 device check
 
