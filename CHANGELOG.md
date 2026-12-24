@@ -1,3 +1,9 @@
+## [1.25.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.0...v1.25.1-dev.1) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* keep Firebase push registration working in re-signed apps ([49b26c1](https://github.com/hyzor/hyzor-morphe-patches/commit/49b26c18e3b51856a88c65fc0ec3bd81079bd7b6)), closes [#203](https://github.com/hyzor/hyzor-morphe-patches/issues/203)
+
 ## [1.25.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.1...v1.25.0) (2026-12-24)
 
 ### ✨ New Features
