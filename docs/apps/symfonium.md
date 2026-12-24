@@ -69,11 +69,12 @@ account, sign-in or Play purchase is needed; the only runtime permission is audi
    **Decade mix** and **Source filter**; **Recently added albums**, **Rediscover albums**,
    **Random artists** and **Random albums** all say **Nothing to display** on an empty library.
    There is no trial warning or *Unlock Symfonium* banner. The left rail has **Home**,
-   **All albums**, **Artists**, **Playlists**, **Library**, **Settings**, **Now playing** and
-   **Search**.
+   **All albums**, **Artists**, **Playlists**, **Search**, **Library**, **Settings** and
+   **Now playing**.
 5. Press **DPAD_DOWN** six times from Home to reach **Settings** in the left rail, then
-   **DPAD_CENTER**. The Settings page has a Dismissible manufacturer-optimisation warning card
-   at the top, a **Find an option or feature…** search field, and the category list. Scroll to
+   **DPAD_CENTER** (Home → All albums → Artists → Playlists → Search → Library → Settings).
+   The Settings page has a Dismissible manufacturer-optimisation warning card at the top, a
+   **Find an option or feature…** search field, and the category list. Scroll to
    the bottom: **Translations** and the **About** group (**Rate the application**, **Help**,
    **Contact support**, **Changelog**, **About**). No *Your free trial will expire on:* row is
    shown. Open **About** to confirm **Symfonium — Version 16.0.0 TV (227964)**.

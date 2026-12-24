@@ -61,6 +61,7 @@ internal object LicenseStateWriterFingerprint : Fingerprint(
  */
 internal object TrialExpiryTextFingerprint : Fingerprint(
     classFingerprint = LicenseKeyCheckFingerprint,
+    returnType = "Ljava/lang/Object;",
     strings = listOf(TRIAL_EXPIRY_TEXT_ANCHOR),
 )
 
