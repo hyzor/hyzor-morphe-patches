@@ -4,9 +4,9 @@ CI runs on pull requests into `dev` (`.github/workflows/ci.yml`). The automated
 `dev` → `main` PR repeats nothing: every commit was already checked on its PR to `dev`,
 and Release runs the Gradle gates on the `dev`/`main` push before publishing. On pushes
 to `dev`/`main`, CI only submits the Gradle dependency graph when Gradle configuration
-changes. CodeQL runs on PRs into `dev`, pushes to `main`, and weekly
-(`.github/workflows/codeql.yml`). Release itself triggers only on `dev`/`main` pushes,
-and only patch-relevant pushes run its jobs.
+changes. CodeQL runs on pushes to `main` and weekly (`.github/workflows/codeql.yml`),
+not on PRs. Release itself triggers only on `dev`/`main` pushes, and only
+patch-relevant pushes run its jobs.
 
 ## What runs where
 
@@ -23,7 +23,7 @@ and only patch-relevant pushes run its jobs.
 | dependency-review | `ci.yml` → `dependency-review` (PR to dev) | New high/critical vulnerable or disallowed dependencies on PRs |
 | dependency-submission | `ci.yml` → `dependency-submission` (push, Gradle paths only) | Keeps the GitHub dependency graph/Dependabot alerts current on `dev`/`main` |
 | semantic-release dry run | `ci.yml` → `release-dry-run` (PR to dev) | Broken `.releaserc` / npm / release config before merge |
-| CodeQL | `codeql.yml` | Java/Kotlin static analysis on PRs to dev, pushes to main, and a weekly schedule |
+| CodeQL | `codeql.yml` | Java/Kotlin static analysis on pushes to main and a weekly schedule |
 
 ## Local checks
 
