@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T18:33:12",
-  "description": "## [1.25.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.0...v1.25.1-dev.1) (2026-12-24)\n\n### 🐛 Bug Fixes\n\n* keep Firebase push registration working in re-signed apps ([49b26c1](https://github.com/hyzor/hyzor-morphe-patches/commit/49b26c18e3b51856a88c65fc0ec3bd81079bd7b6)), closes [#203](https://github.com/hyzor/hyzor-morphe-patches/issues/203)",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.25.1-dev.1/patches-1.25.1-dev.1.mpp",
+  "created_at": "2026-12-24T18:37:10",
+  "description": "## [1.25.1-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1-dev.1...v1.25.1-dev.2) (2026-12-24)\n\n### 🐛 Bug Fixes\n\n* **nova:** stop the Firebase wakelock when internet is removed ([ba067b5](https://github.com/hyzor/hyzor-morphe-patches/commit/ba067b5fb18a4ec21f398f08da366d8c511441ff)), closes [#203](https://github.com/hyzor/hyzor-morphe-patches/issues/203)",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.25.1-dev.2/patches-1.25.1-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.25.1-dev.1"
+  "version": "1.25.1-dev.2"
 }
