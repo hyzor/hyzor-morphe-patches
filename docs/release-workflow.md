@@ -6,8 +6,8 @@ local recovery requirements and a history of release incidents, so `.github/work
 and `.releaserc` intentionally diverge. This page is the merge map for syncing upstream tooling
 without losing those local fixes.
 
-Fetched upstream state: `release.yml` is 95 lines and `open_pull_request.yml` is unchanged
-from ours. Our `release.yml` is larger; most of that difference predates the scope check:
+Fetched upstream state: `release.yml` is 95 lines, and `open_pull_request.yml` differs from
+ours only in its checkout step and title quoting. Our `release.yml` is larger; most of that difference predates the scope check:
 it is the repair lane and patches-bundle hardening described below.
 
 ## Local deltas and why
@@ -22,7 +22,8 @@ it is the repair lane and patches-bundle hardening described below.
 | Backmerge | Fast-forward or merge `main` into `dev` on every main push | Same job, with `!inputs.attest_tag` in the guard and a dependency on `scope`/`release` so it still runs when `release` is skipped | Repair dispatches must not backmerge; skipped `release` runs on main pushes still sync dev. The backmerge job itself came from upstream commit `9518741`. |
 | JDK vendor | Temurin | Zulu, in every workflow | Adoptium's API was offline for hours on 2026-12-24, which failed every job at `Setup Java`. |
 
-`open_pull_request.yml` matches upstream and needs no local mapping.
+`open_pull_request.yml` differs only in its pinned checkout without kept credentials, and in how the
+PR title is quoted. For changes outside the release workflow, see [upstream-changes.md](upstream-changes.md).
 
 ## Syncing upstream
 
