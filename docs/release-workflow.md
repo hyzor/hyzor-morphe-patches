@@ -6,8 +6,8 @@ local recovery requirements and a history of release incidents, so `.github/work
 and `.releaserc` intentionally diverge. This page is the merge map for syncing upstream tooling
 without losing those local fixes.
 
-Fetched upstream state: `release.yml` is 95 lines and `open_pull_request.yml` is unchanged
-from ours. Our `release.yml` is larger; most of that difference predates the scope check:
+Fetched upstream state: `release.yml` is 95 lines, and `open_pull_request.yml` differs from
+ours only in its checkout step and title quoting. Our `release.yml` is larger; most of that difference predates the scope check:
 it is the repair lane and patches-bundle hardening described below.
 
 ## Local deltas and why

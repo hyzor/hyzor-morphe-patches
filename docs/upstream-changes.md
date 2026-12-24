@@ -41,7 +41,8 @@ Details: [quality.md](quality.md).
 
 Details and the upstream merge map: [release-workflow.md](release-workflow.md).
 
-- **Scope check**: pushes that don't touch patches, extensions or the build skip the release job.
+- **Scope check**: the release job is skipped unless patches, extensions or the build changed since the
+  last release tag. A docs-only push can therefore still release earlier changes that were left over.
 - **Quality gates first**: the release job runs the Gradle checks before it publishes.
 - **Repair lane**: finishes a release that was published without its attestation or
   `patches-bundle.json`.
