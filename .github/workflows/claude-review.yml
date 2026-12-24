@@ -60,9 +60,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           BASE: ${{ steps.pr.outputs.base }}
           HEAD: ${{ steps.pr.outputs.head }}
+        # Removed first: the PR could hold links with these names, and writing would follow them (into .git/config).
         run: |
+          rm -rf claude-review-description.md claude-review.diff
           gh pr view "$PR" --json title,body --jq '.title, "", .body' > claude-review-description.md
-          git diff "$BASE...$HEAD" > claude-review.diff
+          git diff --no-ext-diff --no-textconv "$BASE...$HEAD" > claude-review.diff
 
       # The PR's text could try to make Claude leak this job's tokens, so Claude gets no shell and reads only the
       # checkout: no bare Read, Grep or Glob below, as that would allow every path on the runner.
