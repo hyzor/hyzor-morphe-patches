@@ -267,6 +267,19 @@ online features are needed.
 
 Nothing in this flow needs an account.
 
+## Push registration on a re-signed build
+
+The shared `spoofCertificateHeaderPatch` sends the stock certificate's SHA-1 in
+`X-Android-Cert`, so re-signing alone should not make Firebase refuse the push registration
+([why](../architecture.md#signing-and-what-it-breaks)). Here, *Enable Prime* and *Disable
+telemetry* depend on it; *Remove internet & tracking permissions* does not, because it disables
+push on purpose. Checked statically on 9.0.8 (2026-12-24): the default patch set applies with
+`--validate` and the stock SHA-1 is in the patched DEX.
+
+A user's log in [issue #203](https://github.com/hyzor/hyzor-morphe-patches/issues/203) shows
+Firebase registration returning HTTP 403 on a patched 9.0.8 without this fix. The fix has not
+been run on a device for Nova, and push delivery was not tested.
+
 ## Verification
 
 ### 9.0.8 (current target)
