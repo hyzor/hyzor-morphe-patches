@@ -770,9 +770,11 @@ emulator. Leave the app installed with its data so the operator can continue tes
   already-checked commits and does not repeat them. Pushes to `dev`/`main` only give CI
   work when Gradle configuration changes (dependency-graph submission). Release triggers
   only on `dev`/`main` pushes: a `scope` job runs `Detect push scope` before any Gradle
-  and only patch-relevant pushes (`patches/**`, `extensions/**`, `gradle/**`,
-  `buildSrc/**`, root `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`) run
-  the write-enabled `release` job; docs-only and tooling/CI pushes skip it. The read-only
+  and only patch-relevant changes since the last release tag (`patches/**`, `extensions/**`,
+  `gradle/**`, `buildSrc/**`, root `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`)
+  run the write-enabled `release` job; docs-only and tooling/CI pushes skip it unless earlier
+  patch changes are still unreleased. If `dev`/`main` moves during a release run, that run
+  publishes nothing and fails; the next push (or a manual dispatch) retries it. The read-only
   `verify` compile job remains for manual dispatches on other refs. Push runs on the
   same ref serialize via `concurrency`; manual dispatches get their own group.
   `setup-java` keeps the Gradle cache. The release job runs
