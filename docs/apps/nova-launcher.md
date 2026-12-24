@@ -236,12 +236,16 @@ Services. The core launcher keeps working — home screen, drawer, gestures, wid
 backup/restore and local search are all local.
 
 The patch also adds `firebase_messaging_auto_init_enabled=false` to the manifest.
-`FirebaseInitProvider` stays enabled, so Firebase Messaging still starts, and its sync task
-(`rp/r.run()` in 9.0.8) takes the `fiid-sync` partial wakelock while it waits for a push token.
-Without `INTERNET` that wait never ended, so the wakelock was held for good and the device never
-reached deep sleep ([issue #203](https://github.com/hyzor/hyzor-morphe-patches/issues/203)).
-Stock Nova does not declare the flag. The SDK reads it before starting the task, but an
-`auto_init` value saved in the `com.google.firebase.messaging` preferences would override it.
+`FirebaseInitProvider` stays enabled, but the flag stops Firebase Messaging from starting its
+token sync task (`rp/r.run()` in 9.0.8). Without the flag, which stock Nova does not declare,
+that task takes the `fiid-sync` partial wakelock while it waits for a push token. With `INTERNET`
+removed the wait never ended, so the wakelock was held for good and the device never reached deep
+sleep ([issue #203](https://github.com/hyzor/hyzor-morphe-patches/issues/203)).
+
+The SDK would prefer an `auto_init` value saved in the `com.google.firebase.messaging`
+preferences over the flag, but nothing in Nova 9.0.5, 9.0.7 or 9.0.8 writes one: the only use of
+that key in their DEX files is the read (`setAutoInitEnabled` was stripped). Re-check this when
+porting.
 
 The cost is the internet-facing surface: weather, Nova Now promo cards, Sesame integrations,
 Nova AI and update checks stay empty. The patch is enabled by default; deselect it if those
