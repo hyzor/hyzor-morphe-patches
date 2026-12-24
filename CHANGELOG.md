@@ -1,3 +1,9 @@
+## [1.25.1-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1-dev.2...v1.25.1-dev.3) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **trakt:** require Android 12L for 3.34.1 ([9de1969](https://github.com/hyzor/hyzor-morphe-patches/commit/9de19690a1fe047c9b4f6a8ecbab3b3ac4d32e48))
+
 ## [1.25.1-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1-dev.1...v1.25.1-dev.2) (2026-12-24)
 
 ### 🐛 Bug Fixes
