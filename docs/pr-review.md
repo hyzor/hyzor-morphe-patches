@@ -20,10 +20,11 @@ request. How to request and read reviews is in [AGENTS.md](../AGENTS.md#git-and-
 - `.github/workflows/claude-review.yml` runs when an owner, member or collaborator comments `@claude review` on a PR.
   GitHub runs comment workflows from `main`, so changes to it also wait for the next `dev` → `main` merge.
 - It checks out the PR's head, so it refuses fork PRs, and its token can't push.
+- Claude has no shell there and can only read the checkout, so text in a PR can't make it leak the job's tokens.
 - It needs the repository secret `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`. The token lasts a year and uses
   the plan limits of the account that made it.
 
 ## What it replaced
 
 CodeRabbit's free allowance was too small. PR-Agent with DeepSeek V4.1 Flash 1214 through OpenRouter was slow and
-unreliable: some runs spent the whole 65,536-token output limit without an answer, and one gave none in 9 minutes.
+unreliable: some runs used up their output limit without an answer, and one in Taw had none after 9 minutes.
