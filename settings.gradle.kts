@@ -7,15 +7,18 @@ pluginManagement {
     }
 }
 
-// Security floor for the Bouncy Castle that the Morphe and Android Gradle plugins pull in
-// (GHSA-9pwp-9qqc-pr26, GHSA-574f-3g2m-x479). Keep in step with build.gradle.kts, and drop both
-// once the plugins resolve 1.85 or later themselves.
+// Security floors for libraries that the Morphe and Android Gradle plugins pull in: Bouncy Castle
+// (GHSA-9pwp-9qqc-pr26, GHSA-574f-3g2m-x479), Guava, jose4j and JDOM. Keep in step with
+// build.gradle.kts, and drop each one once the plugins resolve that version or later themselves.
 buildscript {
     dependencies {
         constraints {
             listOf("bcprov", "bcpkix", "bcutil").forEach {
                 classpath("org.bouncycastle:$it-jdk18on:1.85")
             }
+            classpath("com.google.guava:guava:33.7.2-jre")
+            classpath("org.bitbucket.b_c:jose4j:0.9.6")
+            classpath("org.jdom:jdom2:2.0.6.1")
         }
     }
 }
