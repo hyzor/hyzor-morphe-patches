@@ -32,6 +32,7 @@ conventions the repository follows.
 
 | App | Package | Sources |
 |---|---|---|
+| atvTools | `dev.vodik7.atvtools` | `patches/.../atvtools/` |
 | Calm | `com.calm.android` | `patches/.../calm/` |
 | Sleep as Android | `com.urbandroid.sleep` | `patches/.../sleep/` |
 | SnoreLab | `com.snorelab.app` | `patches/.../snorelab/` |
@@ -127,7 +128,7 @@ For example:
 .tmp/solid_explorer/<version>/screenshots/01-drawer.png
 ```
 
-The per-app folder names are `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
+The per-app folder names are `.tmp/atvTools/`, `.tmp/calm/`, `.tmp/chess_com/`, `.tmp/duolingo/`,
 `.tmp/1weather/`, `.tmp/foldersync/`, `.tmp/imdb/`, `.tmp/nova_launcher/`, `.tmp/notesnook/`, `.tmp/nyt_games/`,
 `.tmp/nzb360/`, `.tmp/projectivy_launcher/`, `.tmp/sleep_as_android/`, `.tmp/snorelab/`,
 `.tmp/solid_explorer/`, `.tmp/sparkle_tv/` and `.tmp/trakt/`. Shared, non-versioned state goes
@@ -754,7 +755,7 @@ emulator. Leave the app installed with its data so the operator can continue tes
   `fix` → patch, `feat` → minor, `perf` → patch, `bump` → “Updated App Support”,
   `build` with scope `Needs bump` → patch, `chore`/`docs`/`ci` → no release. A breaking change
   (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) bumps the major version.
-- Scopes used here: `calm`, `chesscom`, `duolingo`, `foldersync`, `imdb`, `nova`, `notesnook`, `nytgames`, `nzb360`,
+- Scopes used here: `atvtools`, `calm`, `chesscom`, `duolingo`, `foldersync`, `imdb`, `nova`, `notesnook`, `nytgames`, `nzb360`,
   `oneweather`, `projectivy`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `trakt`.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes

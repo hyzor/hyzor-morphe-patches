@@ -24,8 +24,11 @@ class VersionComparisonTest(unittest.TestCase):
 class ConstantsParsingTest(unittest.TestCase):
     def test_discovers_all_supported_apps(self):
         apps = cu.discover_apps()
-        self.assertEqual(len(apps), 16)
+        self.assertEqual(len(apps), 17)
         by_folder = {app.folder: app for app in apps}
+        self.assertEqual(by_folder["atvtools"].package, "dev.vodik7.atvtools")
+        self.assertEqual(by_folder["atvtools"].version, "2.0.0")
+        self.assertEqual(by_folder["atvtools"].min_sdk, 26)
         self.assertEqual(by_folder["chesscom"].package, "com.chess")
         self.assertEqual(by_folder["chesscom"].version, "4.10.38-googleplay")
         self.assertIn("6.110.2", by_folder["duolingo"].targets)
