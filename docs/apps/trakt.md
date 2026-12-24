@@ -283,6 +283,19 @@ Recorded on a clean 3.32.0 install (x86_64 emulator, 2026-12-12). The same four-
 tap path described above applied; the page-1 copy differed slightly ("Track what you're
 watching and what you want to watch next.").
 
+## Push registration on a re-signed build
+
+The shared `spoofCertificateHeaderPatch` sends the stock certificate's SHA-1 in
+`X-Android-Cert`, so re-signing alone should not make Firebase refuse the push registration
+([why](../architecture.md#signing-and-what-it-breaks)). Here, every public patch depends on it.
+Checked statically on 3.34.1 (2026-12-24): the default patch set applies with `--validate` and
+the stock SHA-1 is in the patched DEX. Whether this app's API key is restricted, and push
+delivery itself, were not tested.
+
+That check used the universal APKM (`_4arch_6dpi_24lang_`), which declares `minSdkVersion 32`.
+The apply finished, but Morphe printed an `ERROR` line because the target declares `minSdk = 31`,
+taken from the arm64-v8a 640dpi variant.
+
 ## Verification
 
 ### 3.34.1 static verification
