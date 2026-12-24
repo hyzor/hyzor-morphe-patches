@@ -24,11 +24,14 @@ class VersionComparisonTest(unittest.TestCase):
 class ConstantsParsingTest(unittest.TestCase):
     def test_discovers_all_supported_apps(self):
         apps = cu.discover_apps()
-        self.assertEqual(len(apps), 17)
+        self.assertEqual(len(apps), 18)
         by_folder = {app.folder: app for app in apps}
         self.assertEqual(by_folder["atvtools"].package, "dev.vodik7.atvtools")
         self.assertEqual(by_folder["atvtools"].version, "2.0.0")
         self.assertEqual(by_folder["atvtools"].min_sdk, 26)
+        self.assertEqual(by_folder["symfonium"].package, "app.symfonik.music.player")
+        self.assertEqual(by_folder["symfonium"].version, "16.0.0 TV")
+        self.assertEqual(by_folder["symfonium"].min_sdk, 29)
         self.assertEqual(by_folder["chesscom"].package, "com.chess")
         self.assertEqual(by_folder["chesscom"].version, "4.10.38-googleplay")
         self.assertIn("6.110.2", by_folder["duolingo"].targets)
@@ -91,6 +94,20 @@ class MirrorParsingTest(unittest.TestCase):
         self.assertEqual(len(releases), 1)
         self.assertEqual(releases[0].version, "1.2.3")
         self.assertTrue(releases[0].beta)
+
+    def test_apkmirror_feed_parser_keeps_tv_suffix(self):
+        feed = """<?xml version="1.0"?>
+        <rss><channel>
+          <title>Download Symfonium: Music player &amp; cast APKs for Android - APKMirror</title>
+          <item>
+            <title>Symfonium: Music player &#038; cast (Android TV) 16.0.0 TV by Tolriq</title>
+            <link>https://www.apkmirror.com/apk/tolriq/symfonium-music-player-cast-android-tv/x/</link>
+            <pubDate>Tue, 22 Dec 2026 16:47:07 +0000</pubDate>
+          </item>
+        </channel></rss>"""
+        releases = cu.parse_apkmirror_feed(feed)
+        self.assertEqual(len(releases), 1)
+        self.assertEqual(releases[0].version, "16.0.0 TV")
 
 
 if __name__ == "__main__":

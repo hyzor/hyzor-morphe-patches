@@ -135,6 +135,7 @@ TMP_DIRS = {
     "snorelab": "snorelab",
     "solidexplorer": "solid_explorer",
     "sparkle": "sparkle_tv",
+    "symfonium": "symfonium",
     "trakt": "trakt",
 }
 

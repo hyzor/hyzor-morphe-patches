@@ -224,6 +224,15 @@ and drops the advertising-ID permissions. Android TV, APK.
 
 [License model, hook map and verification →](docs/apps/sparkle.md)
 
+### Symfonium
+
+Forces the obfuscated license manager's persisted state to `42` (`0x2a`, licensed), makes its
+suspend native key check return `true`, hides the trial-expiry notice and no-ops the native
+verdict callback so the app's own premium gates open. Spoofs the stock signing certificate in
+the `X-Android-Cert` header for the re-signed build. Android TV APK; client-side features only.
+
+[Port notes, hook map and verification →](docs/apps/symfonium.md)
+
 ### Trakt
 
 Sets the VIP bit on both `User` constructors — the API mapping and the cached-session
@@ -372,6 +381,10 @@ attribution:
   [ineednotitle/Proteus-Patches](https://github.com/ineednotitle/Proteus-Patches) (GPLv3).
 - **Sparkle TV:** port of the "Unlock Plus" patch in
   [HSlightsteel/slight-patches](https://github.com/HSlightsteel/slight-patches) (GPLv3).
+- **Symfonium:** port of the "Unlock premium" patch in
+  [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches) (GPL-3.0-only),
+  re-resolved for the Android TV build; the bundle targets the plain APK instead of upstream's
+  APKS.
 - **Notesnook:** port of the "Unlock pro" and "Material You theme" patches and their Java
   extension in [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches)
   (GPL-3.0-only) (React Native moved the OkHttp callback out of
@@ -385,8 +398,8 @@ contributors. New code in this repository is © hyzor.
 
 Not affiliated with Calm, Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
 Launcher, TeslaCoil Software, Tacit Dynamics, OneLouder Apps (1Weather), tvDev (atvTools),
-IMDb, Amazon, Projectivy Launcher, Solid Explorer, nzb360, Trakt, Sparkle TV, Streetwriters
-(Notesnook), the Morphe project, or the above authors.
+IMDb, Amazon, Projectivy Launcher, Solid Explorer, nzb360, Trakt, Sparkle TV, Symfonium,
+Tolriq, Streetwriters (Notesnook), the Morphe project, or the above authors.
 
 ## ⚠️ Disclaimer
 
