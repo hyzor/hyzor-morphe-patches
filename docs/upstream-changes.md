@@ -50,6 +50,8 @@ Details and the upstream merge map: [release-workflow.md](release-workflow.md).
   that landed despite an error as a success.
 - **No silent misses**: the job fails when `dev` or `main` moved during the run and nothing was
   published.
+- **Apps named for shared changes**: `shared_change_notes.py` adds the apps that a `fix(shared)` commit
+  affects to the release notes, because Morphe Manager only offers updates to apps the changelog names.
 - **No bundle signing**: the template can sign the bundle with `MORPHE_SIGNING_KEY`. We have no such
   key, so those lines are removed. Bundles are still attested.
 
