@@ -1,3 +1,20 @@
+## [1.25.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.0-dev.1...v1.25.0-dev.2) (2026-12-24)
+
+### ✨ New Features
+
+* **symfonium:** add Android TV 16.0.0 support ([6568ebf](https://github.com/hyzor/hyzor-morphe-patches/commit/6568ebf62eccf80adb731ae06e2558018662324b))
+
+### 🐛 Bug Fixes
+
+* **symfonium:** address CodeRabbit review findings ([fb5cf66](https://github.com/hyzor/hyzor-morphe-patches/commit/fb5cf66770f4afb8f031c21c525da41c1132d5e8))
+* **symfonium:** satisfy ruff subprocess lint in workdir test ([f5039b2](https://github.com/hyzor/hyzor-morphe-patches/commit/f5039b2b0d44d3e1ee95ef18a637c02bda92ce58))
+
+## [1.25.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.1...v1.25.0-dev.1) (2026-12-24)
+
+### ✨ New Features
+
+* **atvtools:** add 2.0.0 support and disable tracking patch ([b7e4c14](https://github.com/hyzor/hyzor-morphe-patches/commit/b7e4c14e67d3a2224564db385ff4b0fd991d0c8d))
+
 ## [1.24.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0...v1.24.1) (2026-12-23)
 
 ### 🐛 Bug Fixes

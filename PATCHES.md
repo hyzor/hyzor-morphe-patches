@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.24.1** (`main`) · **64 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.25.0-dev.2** (`dev`) · **67 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -16,6 +16,19 @@
 | **Hide Shorts** | Hides the 1Weather Shorts card from the Today screen. |
 | **Hide Skyla** | Hides the Skyla AI assistant, its prompts and the Summarize buttons. |
 | **Unlock Premium** | Unlocks premium and removes ads. |
+
+---
+
+## atvTools (dev.vodik7.atvtools)
+
+<img src="https://publicmetadata.co.uk/dev.vodik7.atvtools" width="48" height="48" alt="">
+
+**Supported versions:** `2.0.0`
+
+| Patch | Details |
+|---|---|
+| **Disable tracking** | Stops Firebase Analytics, Crashlytics and Sessions, skips Google's UMP consent flow and AdMob initialisation, hides the app-open and native ad slots, and removes the advertising-ID and install-attribution permissions. Remote and device tools keep working. |
+| **Unlock Premium** | Unlocks all features and removes the ads. |
 
 ---
 
@@ -227,6 +240,18 @@
 |---|---|
 | **Disable tracking** | Stops Sparkle's Google Analytics for Firebase event reporting, keeps Crashlytics and Firebase Sessions collection off even when "Send diagnostic information" is enabled, and removes the advertising-ID and Play installer-attribution permissions. Playback, EPG, billing and the rest of the app keep working. |
 | **Enable Plus** | Unlocks the Plus subscription features, including DVR, timeshift, multiview, VOD (movies &amp; series), multi-source setup and channel/category editing. |
+
+---
+
+## Symfonium (Android TV) (app.symfonik.music.player)
+
+<img src="https://publicmetadata.co.uk/app.symfonik.music.player" width="48" height="48" alt="">
+
+**Supported versions:** `16.0.0 TV`
+
+| Patch | Details |
+|---|---|
+| **Unlock Premium** | Unlocks all premium features. |
 
 ---
 

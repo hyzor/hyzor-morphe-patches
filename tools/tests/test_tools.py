@@ -1,4 +1,7 @@
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -24,8 +27,14 @@ class VersionComparisonTest(unittest.TestCase):
 class ConstantsParsingTest(unittest.TestCase):
     def test_discovers_all_supported_apps(self):
         apps = cu.discover_apps()
-        self.assertEqual(len(apps), 16)
+        self.assertEqual(len(apps), 18)
         by_folder = {app.folder: app for app in apps}
+        self.assertEqual(by_folder["atvtools"].package, "dev.vodik7.atvtools")
+        self.assertEqual(by_folder["atvtools"].version, "2.0.0")
+        self.assertEqual(by_folder["atvtools"].min_sdk, 26)
+        self.assertEqual(by_folder["symfonium"].package, "app.symfonik.music.player")
+        self.assertEqual(by_folder["symfonium"].version, "16.0.0 TV")
+        self.assertEqual(by_folder["symfonium"].min_sdk, 29)
         self.assertEqual(by_folder["chesscom"].package, "com.chess")
         self.assertEqual(by_folder["chesscom"].version, "4.10.38-googleplay")
         self.assertIn("6.110.2", by_folder["duolingo"].targets)
@@ -61,6 +70,29 @@ class DownloadHelpersTest(unittest.TestCase):
         self.assertEqual(da.parse_arch_text("universal"), set(da.ALL_ARCHES))
         self.assertEqual(da.parse_arch_text("x86_64"), {"x86_64"})
 
+    def test_version_dir_name_normalises_spaces_to_underscores(self):
+        self.assertEqual(da.version_dir_name("16.0.0 TV"), "16.0.0_TV")
+        self.assertEqual(da.version_dir_name("4.10.38-googleplay"), "4.10.38-googleplay")
+        with self.assertRaises(ValueError):
+            da.version_dir_name("../16.0.0")
+
+    def test_new_workdir_accepts_version_with_space(self):
+        bash = shutil.which("bash")
+        self.assertIsNotNone(bash)
+        with tempfile.TemporaryDirectory() as tmp:
+            tools_dir = Path(tmp) / "tools"
+            tools_dir.mkdir()
+            script = tools_dir / "new-workdir.sh"
+            shutil.copy2(ROOT / "tools" / "new-workdir.sh", script)
+            result = subprocess.run(  # noqa: S603 - fixed repo-local script and args
+                [bash, str(script), "symfonium", "16.0.0 TV"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((Path(tmp) / ".tmp/symfonium/16.0.0_TV/in").is_dir())
+
 
 class MirrorParsingTest(unittest.TestCase):
     def test_apkpure_page_version(self):
@@ -88,6 +120,20 @@ class MirrorParsingTest(unittest.TestCase):
         self.assertEqual(len(releases), 1)
         self.assertEqual(releases[0].version, "1.2.3")
         self.assertTrue(releases[0].beta)
+
+    def test_apkmirror_feed_parser_keeps_tv_suffix(self):
+        feed = """<?xml version="1.0"?>
+        <rss><channel>
+          <title>Download Symfonium: Music player &amp; cast APKs for Android - APKMirror</title>
+          <item>
+            <title>Symfonium: Music player &#038; cast (Android TV) 16.0.0 TV by Tolriq</title>
+            <link>https://www.apkmirror.com/apk/tolriq/symfonium-music-player-cast-android-tv/x/</link>
+            <pubDate>Tue, 22 Dec 2026 16:47:07 +0000</pubDate>
+          </item>
+        </channel></rss>"""
+        releases = cu.parse_apkmirror_feed(feed)
+        self.assertEqual(len(releases), 1)
+        self.assertEqual(releases[0].version, "16.0.0 TV")
 
 
 if __name__ == "__main__":
