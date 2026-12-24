@@ -47,8 +47,9 @@ repository files through the GitHub API.
 Triggers and controls:
 
 - `pull_request` (`opened`, `reopened`, `ready_for_review`, `synchronize`) runs `/review`
-  automatically for PRs whose head is in this repository. Fork PRs are skipped because they
-  do not receive repository secrets; a maintainer can comment `/review` on a fork PR and the
+  automatically for PRs into `dev` whose head is in this repository (the `dev` → `main`
+  release PR is not reviewed again). Fork PRs are skipped because they do not receive
+  repository secrets; a maintainer can comment `/review` on a fork PR and the
   `issue_comment` event runs from the base repository.
 - `issue_comment` (`created`) accepts `/review`, `/describe`, `/improve`, `/ask` only when
   the commenter is `OWNER`, `MEMBER` or `COLLABORATOR` and the comment starts with `/`.
@@ -80,9 +81,10 @@ this repository develops against `dev` before releasing to `main`.
 Review output: one persistent issue comment headed `## PR Reviewer Guide` from
 `github-actions[bot]`, plus inline review comments for findings (committable GitHub
 suggestions when `pr_code_suggestions.committable_code_suggestions = true`). Effort scores,
-ticket analysis, test-presence sections and review labels are turned off; security review,
-risk checks and the repo-specific instructions in `.pr_agent.toml` stay on. The
-`AGENTS.md` rules are sent as repository context (read from the target branch).
+ticket analysis, test-presence sections, risk assessment and review labels are turned off;
+security review, deterministic risk checks and the repo-specific instructions in
+`.pr_agent.toml` stay on. The `AGENTS.md` rules are sent as repository context (read from
+the target branch).
 
 ## Local review
 

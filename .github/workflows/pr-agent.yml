@@ -2,6 +2,7 @@ name: PR Agent
 
 on:
   pull_request:
+    branches: [dev]
     types: [opened, reopened, ready_for_review, synchronize]
   # zizmor: ignore[dangerous-triggers] slash commands only, owner/member/collaborator
   # gated, no checkout of PR code, and the job holds only comment write scopes.
