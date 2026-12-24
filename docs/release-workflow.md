@@ -48,6 +48,5 @@ it is the repair lane and patches-bundle hardening described below.
 5. Update this page if a delta is added, dropped, or adopted from upstream.
 
 The release workflow is hand-maintained; the other shared files (`AGENTS.md` fragments,
-`.editorconfig`, `.gitattributes`, and `.coderabbit.yaml` in repos still on CodeRabbit) are
-rendered from DevNotes with `python3 "$DEVNOTES_HOME/_shared/sync.py"` and checked with
-`--check`. This repo's `.pr_agent.toml` is local, not synced.
+`.editorconfig` and `.gitattributes`) are rendered from DevNotes with
+`python3 "$DEVNOTES_HOME/_shared/sync.py"` and checked with `--check`. This repo's `cubic.yaml` is local, not synced.
