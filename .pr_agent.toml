@@ -9,13 +9,18 @@
 # 2026-12-24: context 1,048,576, max completion 262,144, prompt $0.012/M, completion $0.12/M.
 # The GitHub Action pins the PR-Agent 0.51.0 container digest; tools/local_review.sh pins
 # the matching pr-agent==0.51.0 CLI.
+#
+# max_output_tokens is explicit and generous: with no max_tokens OpenRouter/DeepSeek
+# applied a low enough cap that reasoning consumed it and returned empty content with
+# finish_reason=length (observed on PR #198's synchronize run). reasoning_effort is kept
+# low to bound reasoning tokens and latency on review-sized prompts.
 
 [config]
 model = "openrouter/deepseek/deepseek-v4.1-flash-1214"
 fallback_models = ["openrouter/deepseek/deepseek-v4.1-flash"]
 custom_model_max_tokens = 1048576
-max_output_tokens = 32000
-reasoning_effort = "high"
+max_output_tokens = 65536
+reasoning_effort = "low"
 # DeepSeek routes may reject temperature or pair it badly with reasoning; PR-Agent matches
 # these IDs through the openrouter/ prefix and omits the parameter.
 no_temperature_models = [
@@ -28,7 +33,7 @@ repo_context_files = ["AGENTS.md"]
 repo_context_max_lines = 1500
 
 [openrouter]
-reasoning_effort = "high"
+reasoning_effort = "low"
 
 [local]
 # Relative to the repository root. tools/local_review.sh creates the directory.

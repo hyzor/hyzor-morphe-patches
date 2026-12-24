@@ -49,10 +49,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENROUTER__KEY: ${{ secrets.OPENROUTER__KEY }}
           PR_AGENT_CONFIG_BRANCH: dev
-          # Mirror of .pr_agent.toml [config] model settings: env overrides the repo file
+          # Mirror of .pr_agent.toml model/limit settings: env overrides the repo file
           # and keeps the first PR working before .pr_agent.toml lands on dev.
           CONFIG__MODEL: openrouter/deepseek/deepseek-v4.1-flash-1214
           CONFIG__FALLBACK_MODELS: '["openrouter/deepseek/deepseek-v4.1-flash"]'
+          CONFIG__MAX_OUTPUT_TOKENS: '65536'
+          OPENROUTER__REASONING_EFFORT: low
           GITHUB_ACTION_CONFIG__AUTO_REVIEW: 'true'
           GITHUB_ACTION_CONFIG__AUTO_DESCRIBE: 'false'
           GITHUB_ACTION_CONFIG__AUTO_IMPROVE: 'false'

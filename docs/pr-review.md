@@ -17,7 +17,7 @@ Observed from `https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-
 | PR-Agent model string | `openrouter/deepseek/deepseek-v4.1-flash-1214` |
 | Context / max completion | 1,048,576 / 262,144 tokens |
 | Price | $0.012/M prompt, $0.12/M completion (input cache read $0.01/M) |
-| Reasoning efforts | `none`, `low`, `high`, `max` (default `high`); `.pr_agent.toml` pins `high` |
+| Reasoning efforts | `none`, `low`, `high`, `max` (model default `high`); `.pr_agent.toml` pins `low` to bound reasoning and latency |
 | Structured output / tools | `response_format`, `structured_outputs`, `tools`, `tool_choice` supported |
 
 `openrouter/deepseek/deepseek-v4.1-flash` is the configured fallback model (a different
@@ -28,9 +28,18 @@ overrides the repo config and keeps the setup PR working before `.pr_agent.toml`
 `dev`.
 
 `.pr_agent.toml` sets `custom_model_max_tokens = 1048576` (LiteLLM 1.110.1 has no context
-metadata for this model yet), `max_output_tokens = 32000`, and lists both DeepSeek slugs in
+metadata for this model yet), `max_output_tokens = 65536`, and lists both DeepSeek slugs in
 `no_temperature_models` because not every OpenRouter upstream provider accepts `temperature`.
-`repo_context_max_lines = 1500` lets the full `AGENTS.md` through (default is 500).
+`repo_context_max_lines = 1500` lets the full `AGENTS.md` through (default is 500). The
+workflow mirrors `model`, `fallback_models`, `max_output_tokens` and `openrouter.reasoning_effort`
+as env vars because env overrides the repo file and the first PR runs before `.pr_agent.toml`
+lands on `dev`.
+
+`max_output_tokens` must stay explicit: with no limit, a live run on PR #198 hit
+`EmptyTruncatedResponseError: Empty content in model response (finish_reason: length)` on
+both the primary and fallback models because reasoning consumed the provider's service-side
+cap (~2 min on the primary, ~7 min on the fallback). Keeping `reasoning_effort = "low"` avoids
+long reasoning loops as well.
 
 ## GitHub Action
 
@@ -117,9 +126,10 @@ Requirements and behavior:
    released after the pinned LiteLLM needs `custom_model_max_tokens` (and possibly
    `additional_reasoning_effort_models` if LiteLLM does not report reasoning support).
 2. Update `[config] model` and `fallback_models` in `.pr_agent.toml`, the matching
-   `CONFIG__MODEL`/`CONFIG__FALLBACK_MODELS` env values in `.github/workflows/pr-agent.yml`,
-   and `no_temperature_models` if the new model rejects `temperature`. Check the effort
-   levels OpenRouter advertises and keep `[openrouter] reasoning_effort` within them.
+   `CONFIG__MODEL`/`CONFIG__FALLBACK_MODELS`/`CONFIG__MAX_OUTPUT_TOKENS`/`OPENROUTER__REASONING_EFFORT`
+   env values in `.github/workflows/pr-agent.yml`, and `no_temperature_models` if the new
+   model rejects `temperature`. Check the effort levels OpenRouter advertises and keep
+   `[openrouter] reasoning_effort` within them.
 3. To bump PR-Agent, resolve the immutable tag's digest and update both the workflow pin and
    the `uvx --from pr-agent==<version>` pin in `tools/local_review.sh`:
 
@@ -148,15 +158,17 @@ Requirements and behavior:
   for `openrouter/deepseek/deepseek-v4.1-flash-1214`.
 - 2026-12-24: `pr-agent==0.51.0` config loaded `.pr_agent.toml` via `--extra_config_url`;
   a full local-provider review ran against a mock OpenAI-compatible endpoint: request used
-  `deepseek/deepseek-v4.1-flash-1214`, `reasoning: {effort: high}`, `max_tokens: 32000`,
+  `deepseek/deepseek-v4.1-flash-1214`, `reasoning: {effort: low}`, `max_tokens: 65536`,
   no `temperature`, the `extra_instructions` and `AGENTS.md` context, and wrote
   `.tmp/pr-agent/review.md`.
+- 2026-12-24: PR #198 live GitHub Action runs (with the repository `OPENROUTER__KEY`
+  secret): the first `opened` run succeeded in 1m29s and posted a summary comment, one
+  review with four inline findings and a review-effort label (defaults, because
+  `.pr_agent.toml` was not yet on `dev`). The first `synchronize` run failed after 9m44s
+  with `EmptyTruncatedResponseError` (`finish_reason: length`) on both the primary and
+  fallback models when no `max_tokens` was sent; the explicit `max_output_tokens` and
+  `reasoning_effort = "low"` fix was then added to `.pr_agent.toml` and the workflow env.
 - 2026-12-24: `actionlint` (all workflows), `zizmor` (0 findings, 1 inline-ignored
   `dangerous-triggers`), `shellcheck tools/local_review.sh`, `ruff check tools .github/scripts`,
   `typos .`, Python tests (22 passed), and DevNotes `sync.py --check` for this repo and taw
   all passed locally.
-- Not exercised without a live key: a real OpenRouter completion and a GitHub Action run on
-  a PR. Add the repository secret and watch the first PR's `PR Agent` check and summary
-  comment; if the live model rejects a parameter, read the workflow log and adjust
-  `no_temperature_models`/`reasoning_effort` in `.pr_agent.toml` (and the workflow env for
-  the model fields).
