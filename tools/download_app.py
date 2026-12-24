@@ -119,6 +119,7 @@ HOST_DELAYS = (
 DEFAULT_HOST_DELAY = 0.5
 
 TMP_DIRS = {
+    "atvtools": "atvTools",
     "calm": "calm",
     "chesscom": "chess_com",
     "duolingo": "duolingo",

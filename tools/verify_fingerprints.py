@@ -25,6 +25,7 @@ import zipfile
 # App -> class descriptor prefix used to pick the target set below.
 MARKERS = {
     "1Weather": "Lcom/oneweather/",
+    "atvTools": "Ldev/vodik7/atvtools/",
     "Calm": "Lcom/calm/android/",
     "Sleep as Android": "Lcom/urbandroid/sleep/",
     "SnoreLab": "Lcom/snorelab/",
@@ -44,6 +45,29 @@ MARKERS = {
 
 # App -> (class descriptor, method name) -> (return type, required, patch, description)
 TARGETS = {
+    # atvTools 2.0.0 build 66:
+    #   The billing helper and Play Billing Purchase model are R8-renamed; the Kotlin
+    #   fingerprints match them by constructor shape + error strings and by the
+    #   "Purchase. Json: " literal, so the names below are the current target's fast pre-check
+    #   only. PremiumActivity ships unobfuscated.
+    "atvTools": {
+        ("LN8/e;", "<init>"):
+            ("V", True, "Unlock Premium", "billing helper constructor; seeds the purchases StateFlow with a fake Purchase"),
+        ("LH4/j;", "toString"):
+            ("Ljava/lang/String;", True, "Unlock Premium", "Play Billing Purchase model, anchored by the Purchase. Json: literal"),
+        ("Ldev/vodik7/atvtools/PremiumActivity;", "onCreate"):
+            ("V", True, "Unlock Premium", "premium upsell activity; finished before it renders"),
+        ("Lcom/google/android/gms/internal/consent_sdk/Y0;", "c"):
+            ("V", True, "Disable tracking", "UMP consent request/forms entry; made a no-op"),
+        ("LI8/j;", "invokeSuspend"):
+            ("Ljava/lang/Object;", True, "Disable tracking", "MobileAds init coroutine; returns Unit"),
+        ("LI8/l;", "b"):
+            ("V", True, "Disable tracking", "app Crashlytics non-fatal reporter; made a no-op"),
+        ("Ldev/vodik7/atvtools/MainActivity;", "n"):
+            ("V", True, "Disable tracking", "app-open ad loader; made a no-op"),
+        ("LS8/k;", "e"):
+            ("V", True, "Disable tracking", "Compose native-ad slot; hidden"),
+    },
     # 1Weather:
     #   The R8 pass renames every CommonPrefManager / EntitlementsPrefManager getter to a
     #   one-letter id (they move with the release); the Kotlin fingerprints anchor on the
@@ -591,6 +615,18 @@ TARGETS = {
 # App -> (class, method) -> parameter lists that must each be present.
 # Fingerprint `parameters` are matched with startswith(), so "L" pins any reference type.
 REQUIRED_PARAMS = {
+    "atvTools": {
+        ("LN8/e;", "<init>"): [["Ldev/vodik7/atvtools/App;", "Ljava/util/List;"]],
+        ("LH4/j;", "toString"): [[]],
+        ("Ldev/vodik7/atvtools/PremiumActivity;", "onCreate"): [["Landroid/os/Bundle;"]],
+        ("Lcom/google/android/gms/internal/consent_sdk/Y0;", "c"): [
+            ["Landroid/app/Activity;", "L", "L", "L"],
+        ],
+        ("LI8/j;", "invokeSuspend"): [["Ljava/lang/Object;"]],
+        ("LI8/l;", "b"): [["Ljava/lang/Exception;"]],
+        ("Ldev/vodik7/atvtools/MainActivity;", "n"): [[]],
+        ("LS8/k;", "e"): [["L", "L", "I"]],
+    },
     "1Weather": {
         ("Lcom/oneweather/common/preference/CommonPrefManager;", "H2"): [[]],
         ("Lcom/oneweather/common/preference/CommonPrefManager;", "I2"): [[]],
@@ -985,6 +1021,26 @@ REQUIRED_PARAMS = {
 # only anchor is a string literal: an obfuscated class or method name would not survive an update,
 # so the name tables above cannot check them.
 STRINGS = {
+    # atvTools: the billing helper constructor and Purchase model fingerprints anchor on
+    # these literals because the class names are R8-renamed.
+    "atvTools": {
+        "Please provide a valid listener for purchases updates.":
+            "Unlock Premium: BillingHelper constructor anchor",
+        "Pending purchases for one-time products must be supported.":
+            "Unlock Premium: BillingHelper constructor anchor",
+        "Purchase. Json: ":
+            "Unlock Premium: Purchase class anchor",
+        "X-Android-Cert":
+            "signature spoof: certificate header anchor",
+        "6D3A016B65DB4EDF76645932523C39CB":
+            "Disable tracking: MobileAds init coroutine anchor",
+        "FirebaseCrashlytics component is not present.":
+            "Disable tracking: app Crashlytics non-fatal reporter anchor",
+        "ca-app-pub-1323206818029944/1991905103":
+            "Disable tracking: app-open ad unit anchor",
+        "ca-app-pub-1323206818029944/7002676903":
+            "Disable tracking: native ad unit anchor",
+    },
     # 1Weather: the two CommonPrefManager premium fingerprints anchor only on these
     # literals (the getters are R8-renamed), so the string table is the fast pre-check for
     # them.

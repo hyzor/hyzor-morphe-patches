@@ -64,6 +64,18 @@ dialog).
 
 [Port notes, hook map and verification →](docs/apps/1weather.md)
 
+### atvTools
+
+Seeds the Play Billing helper's purchases `StateFlow` with a synthetic `Purchase`, closes the
+`PremiumActivity` upsell before it renders, disables the two native anti-tamper checks in
+`liba.so` for arm32/arm64/x86_64, and spoofs the stock certificate in the `X-Android-Cert`
+header so the re-signed build keeps looking like the original. Disable tracking also turns off
+the Firebase Analytics/Crashlytics/Sessions flags and upload components, removes the ad-ID and
+install-attribution permissions, no-ops Google UMP consent and AdMob initialisation, and hides
+the app-open and native ad slots. Plain APK.
+
+[Port notes, hook map and verification →](docs/apps/atvtools.md)
+
 ### Calm
 
 Forces the `Subscription.valid` flag and its repository helper, neutralises the free-session
@@ -302,6 +314,11 @@ attribution:
   [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches)
   (GPL-3.0-only); the fingerprints resolved unchanged and the bundle targets the plain
   APK instead of upstream's APKS.
+- **atvTools:** port of the atvTools patches and shared signature/native-check helpers in
+  [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches) (GPL-3.0-only),
+  re-resolved for 2.0.0 build 66 (the Java fingerprints resolved unchanged; the native
+  `liba.so` byte patterns were re-resolved for all three supported ABIs, and the bundle
+  targets the plain APK instead of upstream's XAPK).
 - **Calm:** port of the "Unlock Premium" patch in
   [rushiforai/morphe-patches](https://github.com/rushiforai/morphe-patches) (GPLv3);
   repositories moved to `data.repository`, the refresh DTO was removed and the pack-cell
@@ -366,9 +383,9 @@ rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel, ru
 contributors. New code in this repository is © hyzor.
 
 Not affiliated with Calm, Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
-Launcher, TeslaCoil Software, Tacit Dynamics, OneLouder Apps (1Weather), IMDb, Amazon,
-Projectivy Launcher, Solid Explorer, nzb360, Trakt, Sparkle TV, Streetwriters (Notesnook), the
-Morphe project, or the above authors.
+Launcher, TeslaCoil Software, Tacit Dynamics, OneLouder Apps (1Weather), tvDev (atvTools),
+IMDb, Amazon, Projectivy Launcher, Solid Explorer, nzb360, Trakt, Sparkle TV, Streetwriters
+(Notesnook), the Morphe project, or the above authors.
 
 ## ⚠️ Disclaimer
 

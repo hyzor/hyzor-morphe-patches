@@ -78,6 +78,8 @@ class Listing:
 # to the canonical app page). Add the new app's slugs here when an app is added; leave
 # a field unset when that source has no usable listing for it.
 LISTINGS = {
+    # atvTools: APKPure only; it resolves from the package name.
+    "atvtools": Listing(),
     "calm": Listing(apkmirror="calm-com/calm-sleep-meditate"),
     "chesscom": Listing(
         apkmirror="chess-com/chess-play-learn",
