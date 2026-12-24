@@ -1,3 +1,9 @@
+## [1.25.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.1...v1.25.0-dev.1) (2026-12-24)
+
+### ✨ New Features
+
+* **atvtools:** add 2.0.0 support and disable tracking patch ([b7e4c14](https://github.com/hyzor/hyzor-morphe-patches/commit/b7e4c14e67d3a2224564db385ff4b0fd991d0c8d))
+
 ## [1.24.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.24.0...v1.24.1) (2026-12-23)
 
 ### 🐛 Bug Fixes

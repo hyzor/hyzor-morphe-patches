@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.24.1** (`main`) · **64 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.25.0-dev.1** (`dev`) · **66 patches** across **17 apps** · back to [README](README.md)
 
 ---
 
@@ -16,6 +16,19 @@
 | **Hide Shorts** | Hides the 1Weather Shorts card from the Today screen. |
 | **Hide Skyla** | Hides the Skyla AI assistant, its prompts and the Summarize buttons. |
 | **Unlock Premium** | Unlocks premium and removes ads. |
+
+---
+
+## atvTools (dev.vodik7.atvtools)
+
+<img src="https://publicmetadata.co.uk/dev.vodik7.atvtools" width="48" height="48" alt="">
+
+**Supported versions:** `2.0.0`
+
+| Patch | Details |
+|---|---|
+| **Disable tracking** | Stops Firebase Analytics, Crashlytics and Sessions, skips Google's UMP consent flow and AdMob initialisation, hides the app-open and native ad slots, and removes the advertising-ID and install-attribution permissions. Remote and device tools keep working. |
+| **Unlock Premium** | Unlocks all features and removes the ads. |
 
 ---
 

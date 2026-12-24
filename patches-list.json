@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.24.1",
+  "version": "1.25.0-dev.1",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -459,6 +459,38 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable tracking",
+      "description": "Stops Firebase Analytics, Crashlytics and Sessions, skips Google's UMP consent flow and AdMob initialisation, hides the app-open and native ad slots, and removes the advertising-ID and install-attribution permissions. Remote and device tools keep working.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "dev.vodik7.atvtools",
+          "name": "atvTools",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2F2F2F",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 66,
+                "ARMEABI_V7A": 66,
+                "X86_64": 66,
+                "X86": 66
+              },
+              "isExperimental": false,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -1736,6 +1768,38 @@
                 "ARMEABI_V7A": 541,
                 "X86_64": 541,
                 "X86": 541
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Premium",
+      "description": "Unlocks all features and removes the ads.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "dev.vodik7.atvtools",
+          "name": "atvTools",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2F2F2F",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 66,
+                "ARMEABI_V7A": 66,
+                "X86_64": 66,
+                "X86": 66
               },
               "isExperimental": false,
               "minSdk": 26,
