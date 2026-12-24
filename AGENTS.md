@@ -763,7 +763,9 @@ emulator. Leave the app installed with its data so the operator can continue tes
   `nytgames`, `nzb360`, `projectivy-launcher`, `sleep`, `snorelab`, `solidexplorer`, `sparkle`, `symfonium`, `trakt`.
 - **The scope decides who gets the update.** Morphe Manager offers an update for an app only when a changelog entry since it
   was patched names that app, by its scope or in its text. A `fix`, `feat`, `perf` or `bump` that changes patched apps
-  therefore needs their scopes, and a change to shared code lists every app it affects: `fix(calm,trakt): …`.
+  therefore needs their scopes. For shared patch code (`shared/`, `util/`), use the scope `shared`: the release adds a
+  line naming every app that uses the changed files (`.github/scripts/shared_change_notes.py`). Use `chore` when a shared
+  change doesn't alter the patched apps, or they are all offered an update.
   `tools/tests/test_repo_consistency.py` checks that each scope above matches its app in Manager.
 - Pushing a release-triggering commit (`fix`, `feat`, `bump`, `perf`, or `build` with scope
   `Needs bump`) to `dev` publishes a pre-release (`vX.Y.Z-dev.N`); the same on `main` publishes
