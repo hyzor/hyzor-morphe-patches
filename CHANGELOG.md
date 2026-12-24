@@ -1,3 +1,14 @@
+## [1.25.1-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1-dev.3...v1.25.1-dev.4) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **shared:** keep Firebase push registration working in re-signed apps ([402e997](https://github.com/hyzor/hyzor-morphe-patches/commit/402e9977e4c19b2ef0af63a6c00af501dbbdef1c)), closes [#203](https://github.com/hyzor/hyzor-morphe-patches/issues/203)
+
+
+### 📱 Apps affected by shared changes
+
+* keep Firebase push registration working in re-signed apps: 1Weather, atvTools, Calm, Chess.com, Duolingo, IMDb, Nova Launcher, NYT Games, SnoreLab, Symfonium, Trakt
+
 ## [1.25.1-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1-dev.2...v1.25.1-dev.3) (2026-12-24)
 
 ### 🐛 Bug Fixes
