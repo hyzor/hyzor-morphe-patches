@@ -460,6 +460,10 @@ state, and an anonymous user stays anonymous — the patch reports *subscribed*,
 *signed in*. Game **Packs** are one-time purchases rather than a subscription and are not
 covered by this patch.
 
+**Google sign-in needs no patch.** It opens in the browser, so Google never checks the app's
+certificate. Signing in with a Google account created an NYT account on the patched 6.53.0
+(default set, `Pixel_9_20GB` emulator, Android 16, 2026-12-25).
+
 `Disable tracking` does not cover everything in the APK: Statsig (feature flags), DataDome
 (bot protection) and Firebase Installations/Remote Config/Messaging (push and flags) remain,
 and the Fides consent blocker still runs. See [Third-party tracking](#third-party-tracking)
