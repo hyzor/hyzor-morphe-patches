@@ -127,7 +127,7 @@ Hides IMDb's own "Sponsored" banners and the video ads before trailers, stops th
 Publisher Services and Google Mobile Ads SDKs from starting, and blocks the third-party trackers
 (comScore, Branch, AWS Pinpoint, the Amazon clickstream and the Play install-referrer lookup) while
 removing the advertising-ID and tracking permissions. Google sign-in and push notifications are
-routed through MicroG-RE; a separate, off-by-default *Disable Braze* patch turns off Braze
+routed through Morphe MicroG; a separate, off-by-default *Disable Braze* patch turns off Braze
 (including push), and *Hide rating prompt* removes the rate-app dialog. IMDb is free with no paid
 ad-removal tier, so nothing paid is unlocked. APK only; arm64-v8a/armeabi-v7a, Android 11+.
 
