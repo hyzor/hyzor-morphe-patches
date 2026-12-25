@@ -185,7 +185,7 @@ migrate it before adding new work:
 | JDK 27 | everything | CI uses Azul Zulu 27. Verified locally with OpenJDK 27.0.1.1 and Morphe Gradle plugin 2.3.1 (AGP 9.5.3): its `JdkImageTransform` accepts the Android SDK's `core-for-system-modules.jar`. The earlier JDK 27/jlink failure was seen on plugin 2.1.2/AGP 9.1.0 and no longer reproduces. Build with `JAVA_HOME=/usr/lib/jvm/java-27-openjdk` (this machine's `/usr/lib/jvm/default`). Gradle comes from the wrapper (9.9.4). |
 | GitHub token | ~~building~~ | **Not needed.** The `software.morphe.patches` plugin resolves from the Gradle Plugin Portal and Patcher from Maven Central, unauthenticated; a fresh `GRADLE_USER_HOME` with no token builds clean. Pre-2.3.0 GitHub Packages history is in [docs/archive/release-incidents.md](docs/archive/release-incidents.md). |
 | Android SDK | the `extensions/*` modules | The Android Gradle plugin needs a platform and build-tools. Point Gradle at it with `ANDROID_HOME` or `local.properties` (`sdk.dir=…`, gitignored). GitHub-hosted runners already have it. |
-| `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `/opt/android-sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
+| `apksigner` | verifying a patched APK's signer | Part of the Android SDK build-tools and not always on `PATH`. This machine has it at `~/Android/Sdk/build-tools/36.0.0/apksigner`; otherwise use `$ANDROID_HOME/build-tools/<version>/apksigner` (or put that directory on `PATH`). |
 | `adb` | device testing | From platform-tools. |
 | Android virtual device | default runtime testing | `tools/check-device.sh` reports the attached emulator; if none is attached, ask the user to start one. |
 | Morphe CLI | applying and testing the bundle | Installed globally with Homebrew as `morphe` (`/home/linuxbrew/.linuxbrew/bin/morphe`). `brew upgrade` moves it often: run `morphe --version` at the start of a round and record that observation; the compatibility that matters to users is the patcher pin in `gradle/libs.versions.toml`, not the CLI build. See [Morphe CLI and signing](#morphe-cli-and-signing). |
@@ -328,7 +328,7 @@ too. `--unsigned` is for static checks only and cannot be installed over an exis
 Verify the output signer:
 
 ```bash
-APKSIGNER="${ANDROID_HOME:-/opt/android-sdk}/build-tools/36.0.0/apksigner"
+APKSIGNER="${ANDROID_HOME:-$HOME/Android/Sdk}/build-tools/36.0.0/apksigner"
 "$APKSIGNER" verify --min-sdk-version 24 --print-certs \
   .tmp/<app>/<version>/out/<app>-<version>-patched.apk
 # Signer #1 certificate SHA-256 digest: 07c15a63…
