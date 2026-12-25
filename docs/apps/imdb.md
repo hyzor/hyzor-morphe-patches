@@ -204,6 +204,11 @@ logged out.
   Signing in with IMDb credentials works on the re-signed build (verified 2026-12-21);
   Amazon sign-in may still refuse a re-signed build, and such a refusal is a login failure,
   not an account ban.
+- **"No matching IMDb account found" after Google sign-in is IMDb's answer, not a patch failure.**
+  `GoogleAuthTokenProvider` gets the Google token, then a `www.imdb.com` web page decides whether
+  that Google account belongs to an IMDb account. Creating an Amazon account with the same email
+  address doesn't link the two: on 2026-12-25 the next Google sign-in got a valid token and the same
+  answer. Sign in with Amazon instead. The stock app was not compared.
 - **No server-side change.** `Hide ads` stops the client from requesting/rendering ads; it does
   not change anything on IMDb's servers. IMDb's own ad-free tier does not exist.
 - **Morphe MicroG is matched by package name when patched.** The redirects and manifest queries
