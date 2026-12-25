@@ -288,8 +288,8 @@ morphe patch --patches patches/build/libs/patches-1.23.0.mpp \
   fingerprints.
 - Output signer: certificate SHA-256
   `07c15a6321fd80eafe963933d590453d83ef28f64a7cb9cde65c421831ecc21a` (the project key).
-- Installed with `adb install` on the physical **Pixel 9** (`tokay`, Android 17 / API 37,
-  serial `48050DLAQ007ZS`; clean install — Calm was not installed before). App left
+- Installed with `adb install` on the physical **Pixel 9** (`tokay`, Android 17 / API 37;
+  clean install — Calm was not installed before). App left
   installed, with data, after the round.
 - Cold start / onboarding: notification permission prompt denied; "What brings you to Calm?"
   → Better Sleep → Continue; "How often do you have trouble sleeping?" → Skip for now; account
