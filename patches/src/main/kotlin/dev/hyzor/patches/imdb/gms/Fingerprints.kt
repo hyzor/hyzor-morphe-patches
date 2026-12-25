@@ -11,7 +11,7 @@ import dev.hyzor.patches.imdb.shared.Constants.IMDB_APPLICATION
 
 /**
  * `GooglePlayServicesUtilLight.isGooglePlayServicesAvailable(Context, int)I` — checks that
- * Play services is installed and signed by Google; MicroG-RE has its own signature. The
+ * Play services is installed and signed by Google; Morphe MicroG has its own signature. The
  * class and method names are Play services internals (GMS is minified in the app), so the
  * anchor is the method's signature plus its unique resource-missing log string instead of
  * the obfuscated name.
@@ -25,7 +25,7 @@ internal object GooglePlayServicesAvailableFingerprint : Fingerprint(
     ),
 )
 
-/** `IMDbApplication.onCreate()V` — the place to tell the user when MicroG-RE is missing. */
+/** `IMDbApplication.onCreate()V` — the place to tell the user when Morphe MicroG is missing. */
 internal object ApplicationOnCreateFingerprint : Fingerprint(
     definingClass = IMDB_APPLICATION,
     name = "onCreate",
