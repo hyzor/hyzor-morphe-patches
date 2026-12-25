@@ -208,7 +208,8 @@ logged out.
   `GoogleAuthTokenProvider` gets the Google token, then a `www.imdb.com` web page decides whether
   that Google account belongs to an IMDb account. Creating an Amazon account with the same email
   address doesn't link the two: on 2026-12-25 the next Google sign-in got a valid token and the same
-  answer. Sign in with Amazon instead. The stock app was not compared.
+  answer. The IMDb website gives the same answer in a browser, without the patched app. Sign in
+  with Amazon instead.
 - **No server-side change.** `Hide ads` stops the client from requesting/rendering ads; it does
   not change anything on IMDb's servers. IMDb's own ad-free tier does not exist.
 - **Morphe MicroG is matched by package name when patched.** The redirects and manifest queries
