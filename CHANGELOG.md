@@ -1,3 +1,10 @@
+## [1.26.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.0-dev.1...v1.26.0-dev.2) (2026-12-25)
+
+### ✨ New Features
+
+* **duolingo:** add GmsCore support for Google sign-in ([97b0c1d](https://github.com/hyzor/hyzor-morphe-patches/commit/97b0c1dd77b5b49b2990a105e973540be06b6a7d))
+* **snorelab:** add GmsCore support for Google sign-in ([5148619](https://github.com/hyzor/hyzor-morphe-patches/commit/51486198ef1bd9049ffbb3d344941682b90bfd93))
+
 ## [1.26.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.2-dev.1...v1.26.0-dev.1) (2026-12-25)
 
 ### ✨ New Features

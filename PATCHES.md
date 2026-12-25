@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.26.0-dev.1** (`dev`) · **68 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.26.0-dev.2** (`dev`) · **70 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -90,6 +90,7 @@
 | **Disable tracking** | Stops third-party tracking at the source: Sentry crash reporting, performance tracing and session replay, Adjust install attribution, Google Analytics for Firebase, and the ad SDKs' advertising-ID collection. Removes the advertising-ID and install-referrer permissions. Push notifications and sign-in keep working. |
 | **Enable Premium** | Enables app features locked behind the subscription paywall. Some features like AI video calls may not work.<br><sub>Options: Type</sub> |
 | **Enable debug mode** | Enables hidden debug menu in settings. |
+| **GmsCore support** | Makes signing in with Google work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it. |
 | **Unlimited RampUp time** | The timer for RampUp challenges will never decrease. |
 
 ---
@@ -215,6 +216,7 @@
 |---|---|
 | **Disable tracking** | Stops AppsFlyer attribution and events, Google Analytics for Firebase, Crashlytics, Firebase Performance and Sessions, and Customer.io's analytics pipeline. Removes the advertising-ID and install-referrer permissions. Push notifications and sign-in keep working. |
 | **Enable Premium** | Enables app features locked behind the subscription paywall. |
+| **GmsCore support** | Makes signing in with Google work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it. |
 
 ---
 
