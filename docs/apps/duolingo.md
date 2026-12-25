@@ -215,7 +215,7 @@ Static, on the 6.110.2 APKM (arm64-v8a + 480/640dpi, versionCode 2523) with the 
 | Launcher | manifest goes from 218 `activity-alias` / 216 `LAUNCHER` entries to 4 / 2 (the second launcher entry is a stock `HOME`-category activity, not an icon alias) |
 | MAX variant DEX | `T0` = true and `E0` = `GOLD`; three `VIDEO_CALL_IN_PATH` / `VIDEO_CALL_IN_PRACTICE_HUB` checks forced to `const/16 …, 1`; `Lzvf0` (`VideoCallTabCtaButtonState`) constructor zeroes the two upsell boolean parameters |
 
-6.110.2 device round, on the physical Pixel 9 (`48050DLAQ007ZS`, Android 17), Super variant,
+6.110.2 device round, on the physical Pixel 9 (Android 17), Super variant,
 clean install — the old 6.104.3 install (older key) was uninstalled first, so this round also
 covers the clean-install login path and records the first-run flow above:
 

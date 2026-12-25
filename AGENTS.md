@@ -718,6 +718,17 @@ emulator. Leave the app installed with its data so the operator can continue tes
 - Add GPLv3-compatible attribution when porting: file header (see the chess.com clone
   patch), `NOTICE`, and the README credits.
 - Don't commit APKs, signing keys, tokens, `node_modules/`, or `.tmp/`.
+- **Ask before adding private information.** This repository is public, and removing something later
+  doesn't take it out of the git history. Always ask the user, and wait for a yes, before writing
+  private details about them or anyone else anywhere public: files, commit messages, branch names,
+  PRs, issues, comments, release notes and uploaded screenshots or logs.
+  - That covers real names, email addresses, account names, postal addresses, locations, phone
+    numbers, device serial numbers and other device IDs, IP addresses, host and network names, and
+    private server or playlist URLs. If you aren't sure whether something counts, ask.
+  - In the question, say what you want to add and where. A yes covers only that detail in that place.
+  - Usually the detail isn't needed: write "a free test account" or "a physical Pixel 9" instead.
+  - Attribution that a license or ported code requires (file headers, `NOTICE`, credits) and the
+    commit author set in git don't need a question.
 - Don't hand-edit generated files: `patches-list.json`, `patches-bundle.json`, `PATCHES.md`,
   the README block between `<!-- PATCHES_START … -->` and `<!-- PATCHES_END -->`, or
   `CHANGELOG.md` (all produced by the release CI).
