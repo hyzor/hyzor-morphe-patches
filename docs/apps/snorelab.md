@@ -8,6 +8,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/snorelab/`](../../patches/sr
 |---|---|---|
 | Enable Premium | on | Unlocks the in-app premium features. |
 | Disable tracking | on | Stops AppsFlyer, Google Analytics for Firebase, Crashlytics, Performance/Sessions and Customer.io's analytics pipeline; removes the advertising-ID and install-referrer permissions. |
+| GmsCore support | off | Signs in with Google through Morphe MicroG instead of Google Play services. |
 
 ## How the app decides you are premium
 
@@ -130,8 +131,29 @@ adb shell pm grant com.snorelab.app android.permission.RECORD_AUDIO   # skips th
 and the premium surface to check first is *Settings → Profile → Your Subscription*, which
 reports "You're managing your snoring with SnoreLab Premium" without touching the wizard.
 
-FILL: the individual welcome pages were not recorded by title on 2.34.0.8791; the next clean
-install should list them and note where the microphone prompt sits.
+Page order on 2.34.0.8791 (2026-12-25), all by **Continue** unless noted: *Welcome to SnoreLab!*,
+*Understand Your Snoring*, *Discover Solutions*, *What brings you to SnoreLab?*, *Chosen by over 15
+million users*, *Tell us about yourself* (**Do This Later** is offered here), then the personal
+questions (sex, birth year, height, weight, sleeping position, breathing, dry mouth, tiredness; all
+have **Skip**, and birth year can't be continued while empty), *You're in the right place!*, *Set a
+Reminder* (**Maybe Later**), *Device Placement* and *Let's set up your SnoreLab account* (**Continue
+with Email**, **Continue with Google**, **Maybe Later**). The flow ends on the **Record** tab.
+
+FILL: where the microphone prompt sits on 2.34.0.8791; the permission was already granted when the
+pages were listed.
+
+## Google sign-in through Morphe MicroG
+
+Google refuses the re-signed app, so **Continue with Google** only returns to the account page
+(`UNREGISTERED_ON_API_CONSOLE` in `logcat`). *GmsCore support* (off by default) sends it to Morphe
+MicroG 8.0 or newer; the hooks are shared with Chess.com and explained on
+[its page](chess-com.md#google-sign-in-through-morphe-microg).
+
+- **Verified 2026-12-25** on 2.34.0.8791 on the `Pixel_9_20GB` emulator (Android 16, x86_64) with
+  MicroG 8.0.0. The default set alone was refused as above. With the patch, MicroG's account sheet
+  opened, Firebase Auth reported a signed-in user, and the app went on to its main screen.
+- **Not exercised:** cloud sync, push notifications and purchases through MicroG, and Android 13
+  and older.
 
 ## Push registration on a re-signed build
 
