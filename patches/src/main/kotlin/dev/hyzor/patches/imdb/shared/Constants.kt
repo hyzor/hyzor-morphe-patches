@@ -18,15 +18,6 @@ object Constants {
      */
     const val SIGNATURE = "a773ecf7e3304a9482d4c3df40b12a49b7b2a002"
 
-    /**
-     * Package prefix of Morphe MicroG 8.0 and newer. Version 7 and older were called MicroG-RE and
-     * used `app.revanced`; the two install side by side, and only the new one is supported.
-     */
-    const val VENDOR = "app.morphe"
-
-    /** The Morphe MicroG package Google sign-in and push notifications are routed through. */
-    const val GMS_CORE_PACKAGE = "$VENDOR.android.gms"
-
     /** The Java extension folded into the patched app by [EXTENSION_FILE]. */
     const val EXTENSION_FILE = "extensions/imdb.mpe"
 

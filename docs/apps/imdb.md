@@ -81,7 +81,8 @@ tracking* on, IMDb then sends no push notifications at all), the patch is off by
 Morphe re-signs the APK, so Google Play services rejects it. `GmsCore support` routes Google
 sign-in and FCM push through [Morphe MicroG](https://github.com/MorpheApp/MicroG-RE) 8.0 or newer
 (`app.morphe.android.gms`). Version 7 and older were called MicroG-RE and used
-`app.revanced.android.gms`; see [MicroG 8 migration](#microg-8-migration). The patch does this:
+`app.revanced.android.gms`; see [MicroG 8 migration](#microg-8-migration). The rewrite lives in
+`shared/gms/` and is shared with Chess.com. The patch does this:
 
 - rewrite `AndroidManifest.xml` attributes that hold `com.google.android.c2dm` (to
   `app.morphe.android.c2dm`) or one of the GMS permission names (from `com.google…` to
@@ -99,7 +100,7 @@ sign-in and FCM push through [Morphe MicroG](https://github.com/MorpheApp/MicroG
   95 const-strings;
 - make `GooglePlayServicesUtilLight.isGooglePlayServicesAvailable(Context, int)I` return `0`
   (available) — this method is matched structurally because its class/method names are
-  minified GMS internals: `public static (Context, int)I` plus the unique resource-missing log
+  minified GMS internals: `public static (Context, int)I` plus the unique invalid-signature log
   string;
 - call `dev.hyzor.extension.imdb.GmsCoreCheck.check(Context)V` at the start of
   `IMDbApplication.onCreate()`, which warns once with a toast as soon as an activity is in the
