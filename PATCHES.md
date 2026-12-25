@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.25.1** (`main`) · **67 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.25.2-dev.1** (`dev`) · **67 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -116,7 +116,7 @@
 |---|---|
 | **Block tracking** | Stops the third-party trackers: comScore audience measurement, Branch attribution, the AWS Pinpoint analytics and endpoint SDK, the Amazon clickstream and the Play install-referrer lookup. Push notifications still come through Braze. Browsing, search and your watchlist aren't touched. |
 | **Disable Braze** | Stops the Braze (Appboy) marketing SDK from starting. This also turns off Braze push notifications (with Block tracking on, IMDb then sends no push notifications at all), content cards and in-app messages, so it is off by default; turn it on only if you don't want Braze at all. |
-| **GmsCore support** | Makes signing in with Google (and push notifications) work through MicroG-RE instead of Google Play services. A patched app can't use Play services, because it is no longer signed by IMDb. Needs MicroG-RE (app.revanced.android.gms) installed, with your Google account added to it; without it the app says once that MicroG-RE is missing. |
+| **GmsCore support** | Makes signing in with Google (and push notifications) work through Morphe MicroG instead of Google Play services. A patched app can't use Play services, because it is no longer signed by IMDb. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it; without it the app says once that Morphe MicroG is missing. |
 | **Hide ads** | Hides IMDb's own "Sponsored" banners (on the home screen, title pages, search and the video feed) and the video ads before trailers, and doesn't start the ad networks (Amazon Publisher Services and Google Ad Manager). IMDb is free with no paid ad-removal tier, so nothing you pay for is unlocked. |
 | **Hide rating prompt** | Hides the "Like the IMDb app?" dialog that asks you to rate the app on Google Play. |
 | **Remove unneeded permissions** | Removes the permissions that only serve advertising and tracking: the advertising ID, Android's ad services (ad ID, attribution and topics), the Play install referrer, the phone-state read and Amazon's metrics collection. With the ad and tracking patches on, nothing in the app uses them. |

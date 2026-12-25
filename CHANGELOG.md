@@ -1,3 +1,9 @@
+## [1.25.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1...v1.25.2-dev.1) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **imdb:** use Morphe MicroG 8 for Google sign-in and notifications ([b382e0a](https://github.com/hyzor/hyzor-morphe-patches/commit/b382e0a60a0ebb8e97248b9a8d8e2fd18e743089)), closes [#212](https://github.com/hyzor/hyzor-morphe-patches/issues/212)
+
 ## [1.25.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.0...v1.25.1) (2026-12-24)
 
 ### 🐛 Bug Fixes
