@@ -513,7 +513,7 @@ OAuth2.0" (`UNREGISTERED_ON_API_CONSOLE`), which the app sees as "[16] Account r
   4.10.36 without the patch was refused as above. 4.10.38 with it, installed as an update with the
   default set except *Stockfish analysis*, showed MicroG's account picker, and Chess.com then asked
   the new user for a username. The apply passed `--validate` (111 strings moved). The version-check
-  hook was added after that test; with it, only the apply was repeated.
+  hook was added after that test; with it, a clean install opened MicroG's account picker again.
 - **Not exercised:** finishing the sign-up, an existing Google-linked account, push notifications,
   ads or purchases through MicroG, Android 13 and older, and *Clone Chess.com* with this patch.
 
