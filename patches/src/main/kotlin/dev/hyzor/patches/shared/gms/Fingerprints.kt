@@ -12,10 +12,10 @@ import com.android.tools.smali.dexlib2.AccessFlags
  * Play services is installed and signed by Google; Morphe MicroG has its own signature. The
  * class and method names are Play services internals (GMS is minified in the app), so the
  * anchor is the method's signature plus its unique invalid-signature log string instead of
- * the obfuscated name.
+ * the obfuscated name. It has no access flags: R8 inlines the static method into the instance
+ * method `GoogleApiAvailabilityLight` calls it from in some apps (Duolingo, SnoreLab).
  */
 internal object GooglePlayServicesAvailableFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "I",
     parameters = listOf("Landroid/content/Context;", "I"),
     strings = listOf(
@@ -34,4 +34,15 @@ internal object CredentialProviderFactoryFingerprint : Fingerprint(
     custom = { method, classDef ->
         method.parameterTypes.map { it.toString() } == listOf(classDef.type, "Ljava/lang/Object;")
     },
+)
+
+/**
+ * androidx.credentials' `CredentialProviderPlayServicesImpl.isAvailableOnDevice(int)Z`: whether
+ * Play services is at least the given version. The app's manifest names the class, so it keeps
+ * its name; the no-argument overload is excluded by the parameters.
+ */
+internal object CredentialProviderVersionCheckFingerprint : Fingerprint(
+    definingClass = "Landroidx/credentials/playservices/CredentialProviderPlayServicesImpl;",
+    returnType = "Z",
+    parameters = listOf("I"),
 )
