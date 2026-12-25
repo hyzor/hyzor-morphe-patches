@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-25T18:31:47",
-  "description": "## [1.26.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.2-dev.1...v1.26.0-dev.1) (2026-12-25)\n\n### ✨ New Features\n\n* **chesscom:** add GmsCore support for Google sign-in ([b96d29f](https://github.com/hyzor/hyzor-morphe-patches/commit/b96d29f0f72b17d80dabff1aebedae3fba23c681))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.26.0-dev.1/patches-1.26.0-dev.1.mpp",
+  "created_at": "2026-12-25T18:35:22",
+  "description": "## [1.26.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.0-dev.1...v1.26.0-dev.2) (2026-12-25)\n\n### ✨ New Features\n\n* **duolingo:** add GmsCore support for Google sign-in ([97b0c1d](https://github.com/hyzor/hyzor-morphe-patches/commit/97b0c1dd77b5b49b2990a105e973540be06b6a7d))\n* **snorelab:** add GmsCore support for Google sign-in ([5148619](https://github.com/hyzor/hyzor-morphe-patches/commit/51486198ef1bd9049ffbb3d344941682b90bfd93))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.26.0-dev.2/patches-1.26.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.26.0-dev.1"
+  "version": "1.26.0-dev.2"
 }
