@@ -1,3 +1,9 @@
+## [1.26.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.2-dev.1...v1.26.0-dev.1) (2026-12-25)
+
+### ✨ New Features
+
+* **chesscom:** add GmsCore support for Google sign-in ([b96d29f](https://github.com/hyzor/hyzor-morphe-patches/commit/b96d29f0f72b17d80dabff1aebedae3fba23c681))
+
 ## [1.25.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1...v1.25.2-dev.1) (2026-12-25)
 
 ### 🐛 Bug Fixes

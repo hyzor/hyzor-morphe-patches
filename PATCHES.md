@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.25.2-dev.1** (`dev`) · **67 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.26.0-dev.1** (`dev`) · **68 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -60,6 +60,7 @@
 | **Clone Chess.com** | Renames the app to com.chess.hyzor so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install. |
 | **Customize Home screen** | Choose which tiles and sections the Home screen shows, and the order of the tiles. |
 | **Customize bottom bar** | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train) and their order, in hyzor's Patches → Bottom bar. |
+| **GmsCore support** | Makes signing in with Google work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it. |
 | **Hide Premium-only content** | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked. |
 | **Lichess Puzzles** | Puzzles from Lichess becomes the Puzzles tab's big button, with chess.com's Solve Puzzles above it. Lichess's puzzles play in chess.com's own puzzle screen (board, coach, sounds), rated on the phone the way Lichess rates them; nothing is sent to chess.com. |
 | **Limits as toasts** | When a free limit is reached (Game Review, puzzles, lessons, drills, videos…) a short toast says so instead of a full-screen Premium offer, and promotional pop-ups are not shown. Nothing is unlocked: the limits stay exactly as they are. |
