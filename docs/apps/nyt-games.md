@@ -390,7 +390,7 @@ state.
 | Wordle archive | “Access all past Wordle puzzles.” + Subscribe | December 2026 calendar opens; no paywall |
 | Me page (anonymous) | “Ready to unveil your stats and badges?” | same (the patch does not sign in) |
 
-The same build was then signed in to the free account (`jesper.hansson.f@gmail.com`):
+The same build was then signed in to a free account:
 
 - Me → Settings reads `NYT GAMES SUBSCRIBER` above the account email, with no Subscribe row;
 - the Me page renders the stats and badges (“Hi, puzzle pro.”, Spelling Bee counts) and does
