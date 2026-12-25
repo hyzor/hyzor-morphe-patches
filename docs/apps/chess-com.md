@@ -479,6 +479,33 @@ the app's ABIs" message after the ABI list grew — `--striplibs x86` cannot fak
 merge, because the merge keeps the `x86_64` split alongside it and the patch then writes the
 x86_64 engine.
 
+## Google sign-in through Morphe MicroG
+
+*GmsCore support* (off by default) routes the app's Play services calls to
+[Morphe MicroG](https://github.com/MorpheApp/MicroG-RE) 8.0 or newer (`app.morphe.android.gms`).
+Without it, **Continue with Google** opens Google's account picker and then drops back to the
+login screen. Google refuses the re-signed app: "This android application is not registered to use
+OAuth2.0" (`UNREGISTERED_ON_API_CONSOLE`), which the app sees as "[16] Account reauth failed".
+
+- **The rewrite is shared with IMDb** (`shared/gms/`): manifest, Play services strings, the
+  availability check and the spoofing metadata; [IMDb's page](imdb.md) explains each part. The
+  original certificate's SHA-1 (`c4ec83315f230ffd8627c998b156985b34f619cf`) is read from the stock
+  APK while patching.
+- **Chess.com needs one more hook.** It signs in with `androidx.credentials`, which on Android 14
+  and newer asks the system's Credential Manager, and that asks the real Play services whatever
+  the strings say. `CredentialProviderFactoryFingerprint` finds
+  `CredentialProviderFactory.getBestAvailableProvider` (`h91.a` on 4.10.38), and the patch makes it
+  return the library's Play services provider, which then binds MicroG's
+  `identity.service.signin.START`.
+- **Off by default**, because the app then depends on MicroG for everything it uses Play services
+  for. There is no message when MicroG is missing.
+- **Verified 2026-12-25** on the `Pixel_9` emulator (Android 16, x86_64) with Morphe MicroG 8.0.0.
+  4.10.36 without the patch was refused as above. 4.10.38 with it, installed as an update with the
+  default set except *Stockfish analysis*, showed MicroG's account picker, and Chess.com then asked
+  the new user for a username. The apply passed `--validate` (111 strings moved).
+- **Not exercised:** finishing the sign-up, an existing Google-linked account, push notifications,
+  ads or purchases through MicroG, Android 13 and older, and *Clone Chess.com* with this patch.
+
 ## Lichess puzzles in the puzzle screen
 
 *Puzzles from Lichess* opens chess.com's `RatedPuzzlesGameActivity` in guest mode. The
