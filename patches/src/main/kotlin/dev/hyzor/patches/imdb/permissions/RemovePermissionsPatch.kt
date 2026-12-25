@@ -7,9 +7,9 @@ package dev.hyzor.patches.imdb.permissions
 
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
-import dev.hyzor.patches.imdb.shared.Constants.GMS_CORE_PACKAGE
 import dev.hyzor.patches.imdb.shared.Constants.IMDB
 import dev.hyzor.patches.imdb.shared.removeNamed
+import dev.hyzor.patches.shared.gms.GMS_CORE_PACKAGE
 import dev.hyzor.patches.shared.signature.spoofCertificateHeaderPatch
 
 /**

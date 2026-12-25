@@ -1120,7 +1120,7 @@ STRINGS = {
             "Disable telemetry: ad-mediation config fetch anchor",
     },
     "IMDb": {
-        "The Google Play services resources were not found. Check your project configuration to ensure that the resources are included.":
+        " requires Google Play services, but their signature is invalid.":
             "GmsCore support: GooglePlayServicesAvailableFingerprint signature + log-string anchor",
     },
 }
