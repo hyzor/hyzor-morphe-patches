@@ -6,8 +6,8 @@ review, on request. Cubic reviews PRs by itself while its allowance lasts. How t
 
 ## CodeRabbit CLI
 
-- Sign in with `coderabbit auth login`, then check with `coderabbit auth status`. The free allowance is 3 reviews in a
-  rolling hour; `coderabbit usage` shows what is left.
+- Sign in with `coderabbit auth login`, then check with `coderabbit auth status`. `coderabbit usage`
+  shows what is left of the free allowance.
 - `-c cubic.yaml` passes this repository's review rules, so they live in one file. Add another file with `-c` to focus a
   single review, such as "look for lost information" on a documentation cut.
 - `Invalid organization` (403) or a sign-in that stops at "Loading your account" was fixed on 2026-12-26 by signing in
