@@ -34,9 +34,8 @@ Details: [quality.md](quality.md).
   declared target app.
 - **`generate_patches_readme.py --check`**: fails when the generated README index or `PATCHES.md` was
   edited by hand.
-- **PR reviews**: the CodeRabbit CLI before every PR, Claude on request for big or risky ones, and Cubic when it has
-  allowance left
-  ([pr-review.md](pr-review.md)).
+- **PR reviews**: the CodeRabbit CLI before PRs with non-trivial changes, Claude on request for big or risky ones, and
+  Cubic when it has allowance left ([pr-review.md](pr-review.md)).
 
 ## Releases
 

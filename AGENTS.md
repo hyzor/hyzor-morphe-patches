@@ -210,20 +210,25 @@ Use the headings that apply:
 - CI runs on PRs into `dev`; the release job runs only on `dev`/`main` pushes with patch-relevant changes. How it
   works and [how to recover a failed release](docs/release-workflow.md#recovering-a-release) are in
   [docs/release-workflow.md](docs/release-workflow.md).
-- **Every change into `dev` is reviewed.** Big or risky here means a new app, shared extension or build
+- **Reviews are for changes that need them**; small ones go in on green CI. Big or risky here means a new app, shared extension or build
   plumbing, many files, signing, downloads, or release and CI logic.
 <!-- BEGIN SHARED: pr-reviews source=DevNotes/_shared/agent-workflow/pr-reviews.md -->
 - **How reviews run.** Say in the PR which ones ran.
-  - **CodeRabbit CLI** (local, before opening the PR): commit, then run this in the background; it can take 15 minutes.
-    Fix the valid findings before the first push, and list the declined ones in the PR.
+  - **CodeRabbit CLI** (local, before opening the PR), only for changes that earn it. The free allowance is 3 reviews an
+    hour across all repositories, so spend it on new features, non-trivial logic and anything big or risky. Skip it for
+    small or insignificant changes: docs, comments, configuration, routine version bumps and small fixes that the tests
+    or a manual check already cover. When unsure, skip it and say so in the PR.
+
+    Run it once, when the branch is complete and committed, in the background; it can take 15 minutes. Fix the valid
+    findings before the first push, and list the declined ones in the PR.
 
     ```bash
     coderabbit review --agent --committed --base origin/<base branch> -c cubic.yaml
     ```
 
-    The free allowance is 3 reviews an hour (`coderabbit usage`). Don't pass `--use-credits`, and re-run only when
-    fixing a Critical or Major finding changed a lot of code. If it asks for a login, the user signs in. If it can't
-    run, say so in the PR and ask for a Claude review instead.
+    `coderabbit usage` shows what is left. Don't pass `--use-credits`, and re-run only when fixing a Critical or Major
+    finding changed a lot of code. If it asks for a login, the user signs in. If it can't run, say so in the PR; for a
+    big or risky change the Claude review covers it.
   - **Cubic** (a GitHub app; settings and review rules in `cubic.yaml`, read from the default branch) is a bonus: it
     reviews a PR by itself when it opens, but only while its allowance lasts. If it says it has none left, note that in
     the PR and carry on. Handle what it does report: P0 and P1 count as Critical and Major, P2 and P3 as Minor.

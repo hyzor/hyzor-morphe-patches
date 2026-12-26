@@ -1,8 +1,9 @@
 # PR review with CodeRabbit, Claude and Cubic
 
-Every change into `dev` gets a local CodeRabbit CLI review before its PR opens. Big or risky PRs also get a Claude
-review, on request. Cubic reviews PRs by itself while its allowance lasts. How to run and read reviews is in
-[AGENTS.md](../AGENTS.md#git-and-releases); this page covers the setup.
+Changes into `dev` with non-trivial logic get a local CodeRabbit CLI review before their PR opens; small ones don't,
+because the allowance is small. Big or risky PRs also get a Claude review, on request. Cubic reviews PRs by itself
+while its allowance lasts. How to run and read reviews is in [AGENTS.md](../AGENTS.md#git-and-releases); this page
+covers the setup.
 
 ## CodeRabbit CLI
 
