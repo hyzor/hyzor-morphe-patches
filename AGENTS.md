@@ -227,16 +227,16 @@ Use the headings that apply:
     ```
 
     `coderabbit usage` shows what is left. Don't pass `--use-credits`, and re-run only when fixing a Critical or Major
-    finding changed a lot of code. If it asks for a login, the user signs in. If it can't run, say so in the PR; for a
-    big or risky change the Claude review covers it.
+    finding changed a lot of code. If it asks for a login, the user signs in. If it can't run, say so in the PR.
   - **Cubic** (a GitHub app; settings and review rules in `cubic.yaml`, read from the default branch) is a bonus: it
     reviews a PR by itself when it opens, but only while its allowance lasts. If it says it has none left, note that in
     the PR and carry on. Handle what it does report: P0 and P1 count as Critical and Major, P2 and P3 as Minor.
-  - **Claude as well** for big or risky changes, as this repository defines them: once the branch is complete and
-    the other findings are handled, comment `@claude review` on the PR (`.github/workflows/claude-review.yml`, run from the
-    default branch). It uses the user's Claude plan limits, so ask once per PR, and again only when fixing a Critical or
-    Major finding changed a lot of code. It answers with inline comments and a `## Claude review` comment. The run
-    doesn't show in `gh pr checks`: find it with `gh run list --workflow claude-review.yml`.
+  - **Claude** only for big or risky changes, as this repository defines them, and only after the user says yes: it uses
+    the plan limits they need for their own work. Ask once the branch is complete and the other findings are handled,
+    then comment `@claude review` on the PR, followed by what to focus on (`.github/workflows/claude-review.yml`, run
+    from the default branch). One review per PR: the workflow refuses a second one unless the comment starts with
+    `@claude review again`, which also needs the user's yes. It answers with inline comments and a `## Claude review`
+    comment. The run doesn't show in `gh pr checks`: find it with `gh run list --workflow claude-review.yml`.
 <!-- END SHARED: pr-reviews -->
 <!-- BEGIN SHARED: review-policy source=DevNotes/_shared/agent-workflow/review-policy.md -->
 - **One push per review round.** Every push costs a CI run, so batch the round's fixes, docs and measurements into one

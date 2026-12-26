@@ -34,6 +34,9 @@ covers the setup.
   GitHub runs comment workflows from `main`, so changes to it also wait for the next `dev` → `main` merge.
 - It checks out the PR's head, so it refuses fork PRs, and its token can't push.
 - Claude has no shell there and can only read the checkout, so text in a PR can't make it leak the job's tokens.
+- It runs Opus at high effort, because a CI token otherwise defaults to Sonnet, which found next to nothing. That costs
+  more of the plan, so each PR gets one review; `@claude review again` allows another.
+- Text after `@claude review` is passed on, so use it to say what to focus on.
 - It needs the repository secret `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`. The token lasts a year and uses
   the plan limits of the account that made it.
 
