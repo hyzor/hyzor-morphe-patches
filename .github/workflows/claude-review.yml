@@ -80,7 +80,9 @@ jobs:
       # checkout: no bare Read, Grep or Glob below, as that would allow every path on the runner.
       - name: Review
         id: review
-        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        # A commit on main, not a release: v1.0.298 installs Claude Code 2.1.345, and Opus 5.6 needs 2.1.354. Move to the
+        # next release after v1.0.298.
+        uses: anthropics/claude-code-action@a1c1ca95b1c7d4bc259239f197fef687e3c00ebf # main, 2026-12-24
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -110,9 +112,9 @@ jobs:
             or Minor), then the failure scenario and the smallest fix. Your final message is posted on the PR as is: head
             it "## Claude review", name the head commit, list the findings by severity or say there are none, and end with
             what you did not check.
-          # Set here because a CI token defaults to Sonnet. Opus 5.6 needs Claude Code 2.1.354; this action installs 2.1.345.
+          # Set here because a CI token defaults to Sonnet.
           claude_args: |
-            --model claude-opus-5-5
+            --model claude-opus-5-6
             --effort high
             --allowedTools "mcp__github_inline_comment__create_inline_comment"
             --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**)"
