@@ -8,6 +8,7 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/duolingo/`](../../patches/sr
 |---|---|---|
 | Enable Premium | on | Reports the signed-in account as Super (or MAX) so the client unlocks subscriber features. |
 | Disable tracking | on | Stops Sentry (crash reporting, tracing, session replay), Adjust attribution, Firebase Analytics and the ad SDKs' advertising-ID collection. |
+| GmsCore support | off | Signs in with Google through Morphe MicroG instead of Google Play services. |
 | AMOLED dark theme | off | Replaces the dark theme background with pure black. |
 | Disable dynamic app icon | off | Removes the disabled launcher aliases so only the default icon remains. |
 | Enable debug mode | off | Adds the hidden **Debug options** menu to Settings. |
@@ -178,6 +179,21 @@ profile; its **Settings** gear sits close to the status bar — tap the lower ha
 (around y≈200 on a 1080×2424 screen) because a tap at y≈160 is swallowed by the status bar
 region and did not open Settings.
 
+## Google sign-in through Morphe MicroG
+
+Google refuses the re-signed app, so **SIGN IN WITH GOOGLE** only returns to the sign-in screen
+(`UNREGISTERED_ON_API_CONSOLE` in `logcat`). *GmsCore support* (off by default) sends it to Morphe
+MicroG 8.0 or newer; the hooks are shared with Chess.com and explained on
+[its page](chess-com.md#google-sign-in-through-morphe-microg). Duolingo is the app that needs the
+version-check hook described there: without it, tapping the button did nothing visible.
+
+- **Verified 2026-12-25** on 6.110.2 on the `Pixel_9_20GB` emulator (Android 16, x86_64) with
+  MicroG 8.0.0. The default set alone was refused as above. With the patch, MicroG's account sheet
+  opened and Duolingo answered "There's no Duolingo profile with this Google account", so Google
+  had accepted the sign-in. 6.107.4 only had the patch applied with `--validate`.
+- **Not exercised:** creating a profile, an existing Google-linked profile, push notifications and
+  purchases through MicroG, and Android 13 and older.
+
 ## Push registration on a re-signed build
 
 The shared `spoofCertificateHeaderPatch` sends the stock certificate's SHA-1 in
@@ -215,7 +231,7 @@ Static, on the 6.110.2 APKM (arm64-v8a + 480/640dpi, versionCode 2523) with the 
 | Launcher | manifest goes from 218 `activity-alias` / 216 `LAUNCHER` entries to 4 / 2 (the second launcher entry is a stock `HOME`-category activity, not an icon alias) |
 | MAX variant DEX | `T0` = true and `E0` = `GOLD`; three `VIDEO_CALL_IN_PATH` / `VIDEO_CALL_IN_PRACTICE_HUB` checks forced to `const/16 …, 1`; `Lzvf0` (`VideoCallTabCtaButtonState`) constructor zeroes the two upsell boolean parameters |
 
-6.110.2 device round, on the physical Pixel 9 (`48050DLAQ007ZS`, Android 17), Super variant,
+6.110.2 device round, on the physical Pixel 9 (Android 17), Super variant,
 clean install — the old 6.104.3 install (older key) was uninstalled first, so this round also
 covers the clean-install login path and records the first-run flow above:
 

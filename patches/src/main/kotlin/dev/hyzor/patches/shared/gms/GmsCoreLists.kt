@@ -10,7 +10,7 @@
 
 // The lists below are copied unchanged from GmsCoreSupportPatch.kt in morphe-patches.
 
-package dev.hyzor.patches.imdb.gms
+package dev.hyzor.patches.shared.gms
 
 internal object GmsCoreLists {
     /**

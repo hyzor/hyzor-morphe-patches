@@ -390,7 +390,7 @@ state.
 | Wordle archive | “Access all past Wordle puzzles.” + Subscribe | December 2026 calendar opens; no paywall |
 | Me page (anonymous) | “Ready to unveil your stats and badges?” | same (the patch does not sign in) |
 
-The same build was then signed in to the free account (`jesper.hansson.f@gmail.com`):
+The same build was then signed in to a free account:
 
 - Me → Settings reads `NYT GAMES SUBSCRIBER` above the account email, with no Subscribe row;
 - the Me page renders the stats and badges (“Hi, puzzle pro.”, Spelling Bee counts) and does
@@ -459,6 +459,10 @@ Only the client-side decision is changed. Anything the NYT backend decides for i
 state, and an anonymous user stays anonymous — the patch reports *subscribed*, not
 *signed in*. Game **Packs** are one-time purchases rather than a subscription and are not
 covered by this patch.
+
+**Google sign-in needs no patch.** It opens in the browser, so Google never checks the app's
+certificate. Signing in with a Google account created an NYT account on the patched 6.53.0
+(default set, `Pixel_9_20GB` emulator, Android 16, 2026-12-25).
 
 `Disable tracking` does not cover everything in the APK: Statsig (feature flags), DataDome
 (bot protection) and Firebase Installations/Remote Config/Messaging (push and flags) remain,

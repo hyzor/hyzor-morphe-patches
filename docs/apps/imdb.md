@@ -76,36 +76,55 @@ otherwise runs the app's own `disableBraze()` path: the SDK is disabled and Braz
 eligible. Because disabling Braze also turns off Braze push notifications (and with *Block
 tracking* on, IMDb then sends no push notifications at all), the patch is off by default.
 
-### Google sign-in and push through MicroG-RE
+### Google sign-in and push through Morphe MicroG
 
 Morphe re-signs the APK, so Google Play services rejects it. `GmsCore support` routes Google
-sign-in and FCM push through [MicroG-RE](https://github.com/WSTxda/MicroG-RE)
-(`app.revanced.android.gms`), the GmsCore build Morphe and ReVanced use:
+sign-in and FCM push through [Morphe MicroG](https://github.com/MorpheApp/MicroG-RE) 8.0 or newer
+(`app.morphe.android.gms`). Version 7 and older were called MicroG-RE and used
+`app.revanced.android.gms`; see [MicroG 8 migration](#microg-8-migration). The rewrite lives in
+`shared/gms/` and is shared with Chess.com. The patch does this:
 
 - rewrite `AndroidManifest.xml` attributes that hold `com.google.android.c2dm` (to
-  `app.revanced.android.c2dm`) or one of the GMS permission names (from `com.google…` to
-  `app.revanced…`);
-- add `<meta-data>` entries `app.revanced.android.gms.SPOOFED_PACKAGE_NAME`
-  (`com.imdb.mobile`), `app.revanced.android.gms.SPOOFED_PACKAGE_SIGNATURE` (IMDb's certificate
+  `app.morphe.android.c2dm`) or one of the GMS permission names (from `com.google…` to
+  `app.morphe…`);
+- add `<meta-data>` entries `app.morphe.android.gms.SPOOFED_PACKAGE_NAME`
+  (`com.imdb.mobile`), `app.morphe.android.gms.SPOOFED_PACKAGE_SIGNATURE` (IMDb's certificate
   SHA-1 `a773ecf7e3304a9482d4c3df40b12a49b7b2a002`) and
-  `app.revanced.MICROG_PACKAGE_NAME` (`app.revanced.android.gms`), so MicroG-RE answers Google
+  `app.revanced.MICROG_PACKAGE_NAME` (`app.morphe.android.gms`), so Morphe MicroG answers Google
   with IMDb's original package and certificate;
-- append `app.revanced.android.gms` to the manifest's `<queries>` so Android 11+ package
-  visibility finds MicroG-RE;
+- append `app.morphe.android.gms` to the manifest's `<queries>` so Android 11+ package
+  visibility finds Morphe MicroG;
 - replace matching Play services string constants in dex (`com.google`,
   `com.google.android.gms`, the GmsCore permission/action/authority lists and `content://`
-  authority prefixes) with their `app.revanced` equivalents. On 9.3.8.109380300 this rewrote
+  authority prefixes) with their `app.morphe` equivalents. On 9.3.8.109380300 this rewrote
   95 const-strings;
 - make `GooglePlayServicesUtilLight.isGooglePlayServicesAvailable(Context, int)I` return `0`
   (available) — this method is matched structurally because its class/method names are
-  minified GMS internals: `public static (Context, int)I` plus the unique resource-missing log
+  minified GMS internals: `public static (Context, int)I` plus the unique invalid-signature log
   string;
 - call `dev.hyzor.extension.imdb.GmsCoreCheck.check(Context)V` at the start of
   `IMDbApplication.onCreate()`, which warns once with a toast as soon as an activity is in the
-  foreground and genuine MicroG-RE is not installed, and resets the warning flag when it is
-  installed again. The check verifies the installed `app.revanced.android.gms` package is
-  signed with MicroG-RE's certificate (SHA-256 `0b6c9515…43e7`), so a different package using
+  foreground and genuine Morphe MicroG is not installed, and resets the warning flag when it is
+  installed again. The check verifies the installed `app.morphe.android.gms` package is
+  signed with Morphe MicroG's certificate (SHA-256 `0b6c9515…43e7`), so a different package using
   the same name does not suppress the warning. Background starts do not consume the warning.
+
+### MicroG 8 migration
+
+MicroG-RE was renamed to Morphe MicroG in 8.0 (2026-12-25), with the package
+`app.morphe.android.gms`
+([issue #212](https://github.com/hyzor/hyzor-morphe-patches/issues/212)). Android installs it next
+to version 7, and it copies the accounts from there on first use.
+
+- **Only the new package is supported**, as in Morphe's own patches. The provider's name is written
+  into the manifest and the dex strings, so one patched APK can't use both. Users must re-patch
+  and install Morphe MicroG 8; an IMDb patched before this keeps using MicroG 7.
+- **The signing certificate did not change** (SHA-256 `0b6c9515…43e7`), checked on the 8.0.0 APK.
+- **Apart from the package prefix, the manifest is the same.** A diff of the vendor names in the
+  7.6.2 and 8.0.0 manifests shows only two added services, so the `GmsCoreLists` still apply.
+- **`app.revanced.MICROG_PACKAGE_NAME` keeps its old name.** MicroG 8 reads that entry
+  (`LegacyMicroG.usesOldMicroG`) to see which apps still need version 7 before it offers to
+  uninstall it. Don't rename it with the vendor prefix.
 
 ## What the patches change
 
@@ -114,8 +133,8 @@ sign-in and FCM push through [MicroG-RE](https://github.com/WSTxda/MicroG-RE)
 | Hide ads | Ads, on | Manifest provider `MobileAdsInitProvider`; `AmazonAdInitter.init()V`; `AmazonPublisherServiceCoordinator.updateThirdPartyAdsEligibility(Boolean)V`; `ConsumerIMDbAdsZukoDataService.displayAdsForApp(...)Flow`; `IMDbAdsDataService.videoPlayback(...)Flow` | Removes the GMA init provider; makes `init()` and the eligibility writer return at index 0 (APS and GMA never start, `thirdPartyAdsEligible` stays false); returns `FlowKt.emptyFlow()` from the consumer ads query; injects `const/16 p3, 0x0` so trailers are requested with `showPreroll = false`. |
 | Block tracking | Privacy, on | `Comscore.notifyStart()V`; `BranchInjectable.initSessionWhenSafe(CoroutineScope, Continuation)Object`; `PinpointCoordinator.isActive()Z`; `PinpointCoordinator.getPinpointManager()PinpointManager`; `PinpointEventCoordinator.firstLaunch()V`; `PinpointCoordinator.reportSubscriptionMetrics()V`; `ClickStreamBufferImpl.add(ClickStreamInfo)V`; `ClickstreamTimer.start()V`; `InstallReferrerRetriever.retrieve()V` | `return-void` / `false` / `null` at index 0 for comScore, Pinpoint, clickstream and install-referrer; returns `Lkotlin/Unit;->INSTANCE` from the suspend Branch init. |
 | Disable Braze | Privacy, **off** | `UserPrivacy.isBrazeAllowed()Z` | Returns `false`, taking the app's own Braze-disabled path. Also turns off Braze push, content cards and in-app messages. |
-| Remove unneeded permissions | Privacy, on | `AndroidManifest.xml` `<uses-permission>` names | Removes `com.google.android.gms.permission.AD_ID` (and the `app.revanced.android.gms.permission.AD_ID` form GmsCore support renames it to when it runs first), `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `BIND_GET_INSTALL_REFERRER_SERVICE`, `READ_PHONE_STATE` and `amazon.permission.COLLECT_METRICS`. Fails if none are present. |
-| GmsCore support | App, on | `AndroidManifest.xml`; `replaceStrings` over all dex const-strings; `GooglePlayServicesAvailableFingerprint`; `IMDbApplication.onCreate()V` | Rewrites Play services manifest attributes and dex strings to MicroG-RE, adds the spoofing metadata and `<queries>` package, makes the Play services check return `0`, and inserts the `GmsCoreCheck.check(this)` call. Folded in as `extensions/imdb.mpe` via an internal extension patch. |
+| Remove unneeded permissions | Privacy, on | `AndroidManifest.xml` `<uses-permission>` names | Removes `com.google.android.gms.permission.AD_ID` (and the `app.morphe.android.gms.permission.AD_ID` form GmsCore support renames it to when it runs first), `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `BIND_GET_INSTALL_REFERRER_SERVICE`, `READ_PHONE_STATE` and `amazon.permission.COLLECT_METRICS`. Fails if none are present. |
+| GmsCore support | App, on | `AndroidManifest.xml`; `replaceStrings` over all dex const-strings; `GooglePlayServicesAvailableFingerprint`; `IMDbApplication.onCreate()V` | Rewrites Play services manifest attributes and dex strings to Morphe MicroG, adds the spoofing metadata and `<queries>` package, makes the Play services check return `0`, and inserts the `GmsCoreCheck.check(this)` call. Folded in as `extensions/imdb.mpe` via an internal extension patch. |
 | Hide rating prompt | App, on | `RateAppDialog.shouldAlwaysShow()Z`; `RateAppDialog.wantToShow()Z` | Both return `false`, so `show()` takes its own "not now" branch (`onDismissed.invoke()`) and the remaining startup dialogs still run. |
 
 ## First-run onboarding
@@ -136,11 +155,12 @@ Applies to 9.3.8.109380300, recorded 2026-12-21 on a clean install on the `Pixel
    the hero trailer, "Best Of 2026" and "Featured today", with Home / Search / Profile at the
    bottom). No sign-in is required.
 
-The **GmsCore support** toast ("Install MicroG-RE to sign in to IMDb with Google and get
-notifications.") appears when the first activity comes to the foreground and MicroG-RE is not
+The **GmsCore support** toast ("Install Morphe MicroG 8 to sign in to IMDb with Google and
+get notifications.") appears when the first activity comes to the foreground and Morphe MicroG is not
 installed. Its `hyzor_imdb_gmscore` preference remembers it was shown; a relaunch stays quiet
-until MicroG-RE appears and disappears again, and a background start does not consume the
-warning. A direct `HomeActivity` launch works once onboarding is complete,
+until Morphe MicroG appears and disappears again, and a background start does not consume the
+warning. The flag's name includes the MicroG package, so a flag left by a build for MicroG-RE 7
+does not hide the message about the new one. A direct `HomeActivity` launch works once onboarding is complete,
 but the clean-install flow above is the only route through the first-run prompts. There is no
 account shortcut needed for the ad/tracking checks: all three (Home, Search, title page) work
 logged out.
@@ -167,7 +187,7 @@ logged out.
   included), 0.08%, and only the classes holding a matching literal plus the hooked app
   classes are rewritten.
 - **Permissions after patching:** `dumpsys package`/`aapt2` on the patched APK shows
-  `app.revanced.android.c2dm.permission.RECEIVE` replacing the Google C2DM permission, no
+  `app.morphe.android.c2dm.permission.RECEIVE` replacing the Google C2DM permission, no
   `AD_ID` (either package), no `ACCESS_ADSERVICES_*`, no install-referrer permission, no
   `READ_PHONE_STATE` and no `amazon.permission.COLLECT_METRICS`; the manifest keeps the
   `com.amazon.identity…` and `com.amazon.dcp…` permissions used by Amazon sign-in and DCP.
@@ -179,18 +199,24 @@ logged out.
 - **ARM only.** The APK carries only `arm64-v8a` and `armeabi-v7a` native libraries
   (including comScore, Amazon weblab, Pryon, Crashlytics NDK). It runs on ARM phones; an x86_64
   emulator needs an ARM-translation image and may still hit native-library limits.
-- **MicroG-RE is required for Google sign-in and push.** Without `app.revanced.android.gms`
+- **Morphe MicroG 8 is required for Google sign-in and push.** Without `app.morphe.android.gms`
   installed and a Google account added to it, the app shows the one-time missing-MicroG toast
   and Google sign-in/push do not work. Browsing, search and title pages work logged out.
   Signing in with IMDb credentials works on the re-signed build (verified 2026-12-21);
   Amazon sign-in may still refuse a re-signed build, and such a refusal is a login failure,
   not an account ban.
+- **"No matching IMDb account found" after Google sign-in is IMDb's answer, not a patch failure.**
+  `GoogleAuthTokenProvider` gets the Google token, then a `www.imdb.com` web page decides whether
+  that Google account belongs to an IMDb account. Creating an Amazon account with the same email
+  address doesn't link the two: on 2026-12-25 the next Google sign-in got a valid token and the same
+  answer. The IMDb website gives the same answer in a browser, without the patched app. Sign in
+  with Amazon instead.
 - **No server-side change.** `Hide ads` stops the client from requesting/rendering ads; it does
   not change anything on IMDb's servers. IMDb's own ad-free tier does not exist.
-- **MicroG-RE is matched by package name when patched.** The redirects and manifest queries
-  target `app.revanced.android.gms`, the standard Morphe/ReVanced convention; the startup
+- **Morphe MicroG is matched by package name when patched.** The redirects and manifest queries
+  target `app.morphe.android.gms`, the name Morphe's own patches use; the startup
   warning checks that package's signer (SHA-256 `0b6c9515…43e7`), and only the official
-  MicroG-RE release should be installed under that name.
+  Morphe MicroG release should be installed under that name.
 - **Disable Braze turns off push** (and content cards/in-app messages). It is off by default for
   that reason.
 - **GooglePlayServicesAvailableFingerprint is structural.** If a future GMS update changes the
@@ -256,15 +282,29 @@ app's API key is restricted, and push delivery itself, were not tested.
   profile; an IMDb account backed by Google was not completed. The extension also checks the
   provider's signing certificate now, so a same-named package with another signer is treated
   as missing.
+- **Morphe MicroG 8 (2026-12-25):** JDK 27, Morphe Desktop v2.8.0, Patcher 2.9.0. The default set
+  applies with `--validate` (`Moved 95 Play services strings to Morphe MicroG`, 71 of 91,190
+  classes mutable) and is signed with the project key. The patched manifest carries the
+  `app.morphe` permissions, metadata and query, with no `com.google.android.c2dm` left. The records
+  around this one that name `app.revanced.android.gms` are from builds for MicroG-RE 7.
+  On the `Pixel_9` emulator, installed over the MicroG-RE 7 build: the IMDb session survived. With
+  only MicroG-RE 7.6.2 installed, the first launch showed the new toast (`14-microg8-toast.png`) and
+  a relaunch did not. Morphe MicroG 8.0.0 then copied the account from 7.6.2 and reported that no
+  installed app uses the old one (`15-microg8-migration.png`). No fatal exception.
+  **Sign in with Google** opened the Morphe MicroG account picker. MicroG asked Google for a token
+  with IMDb's package and original certificate, and got a one-hour token
+  (`harness/logcat-microg8-google-signin.txt`). IMDb then answered "No matching IMDb account found:
+  This Google account wasn't found on IMDb" (`17-google-signin-no-imdb-account.png`), so its server
+  handled the Google account. IMDb creates new accounts only through Amazon, so this is as far as
+  a Google account without an older IMDb link gets. Push was not exercised.
 - **Patched output:** `.tmp/imdb/9.3.8.109380300/out/imdb-9.3.8.109380300-patched.apk` and
   `apply-9.3.8.109380300.json`; manifest checked with `apkanalyzer` (permissions removed,
   MicroG metadata/queries added, `MobileAdsInitProvider` gone); `dexdump` of the rebuilt dex
   confirms the injected prologues in all 18 hooked methods and the extension classes in
   `classes13.dex`.
-- **Not exercised:** a completed Google-sign-in IMDb profile (MicroG-RE 7.6.2 handled the
-  account picker and permission prompt and returned to IMDb, but the test Google account has
-  no IMDb account), an Amazon-account sign-in, push-notification delivery through
-  MicroG-RE/FCM, trailer playback past the title-page hero, *Disable Braze* on-device (applied
+- **Not exercised:** a completed Google-sign-in IMDb profile (sign-in works up to IMDb's own
+  account lookup, but the test Google account has no IMDb account), an Amazon-account sign-in, push-notification delivery through
+  MicroG/FCM, trailer playback past the title-page hero, *Disable Braze* on-device (applied
   and validated statically only; off by default), and *Hide rating prompt* end to end (the
   dialog's scheduling conditions were not reached in the short session; both predicates are
   no-oped in the patched dex).

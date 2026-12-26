@@ -3,7 +3,7 @@
  * GPLv3, and re-resolved for IMDb 9.3.8.109380300.
  */
 
-package dev.hyzor.patches.imdb.shared
+package dev.hyzor.patches.shared.gms
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.classDefForEach
