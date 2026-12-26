@@ -11,7 +11,7 @@ attribution:
   APK instead of upstream's APKS.
 - **atvTools:** port of the atvTools patches and shared signature/native-check helpers in
   [hxreborn/morphe-patches](https://github.com/hxreborn/morphe-patches) (GPL-3.0-only),
-  re-resolved for 2.0.0 build 66 (the Java fingerprints resolved unchanged; the native
+  re-resolved for the supported build (the Java fingerprints resolved unchanged; the native
   `liba.so` byte patterns were re-resolved for all three supported ABIs, and the bundle
   targets the plain APK instead of upstream's XAPK).
 - **Calm:** port of the "Unlock Premium" patch in

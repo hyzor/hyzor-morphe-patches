@@ -72,9 +72,9 @@ Applies to 3.4.18, recorded 2026-12-08 on a clean install:
    "no sync" dialog.
 3. Lands on the notes screen ("Login to encrypt and sync notes / You are not logged in").
 
-The Unlock Pro hook only bites on a signed-in account, so exercising it on the emulator needs
-a real email for the verification code — not done here. Notesnook's offline mode makes no
-`/users/me` request at all.
+The Unlock Pro hook only bites on a signed-in account, because offline mode makes no `/users/me`
+request at all. Creating an account needs a real email for the verification code. The signed-in result
+is under [Verification](#verification).
 
 ## Telemetry audit (no tracking patch)
 

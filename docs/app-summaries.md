@@ -13,8 +13,9 @@ come up on a clean install. Hide Shorts drops the `SHORTS` key from the Today sc
 card order, Hide Skyla switches the AI assistant's remote-config gate off, and Disable
 tracking kills the telemetry stack: AppsFlyer, Google's UMP consent flow and startup
 dialog, the Blend/InMobi/CloudX ad stack, Firebase Analytics events and user properties,
-Crashlytics, MoEngage, and the app's own DataStore/Swish backend including its INSTALL
-beacon, plus the Firebase manifest flags and the advertising-ID permissions. The InMobi
+Crashlytics, MoEngage events and user attributes, and the app's own DataStore/Swish backend
+including its INSTALL beacon, plus the Firebase manifest flags and the advertising-ID
+permissions. MoEngage's SDK still starts for push and may report its own session data. The InMobi
 SingleHandshake compliance call stays (killing it makes the app show a fake-EEA privacy
 dialog).
 

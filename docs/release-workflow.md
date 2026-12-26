@@ -35,7 +35,7 @@ instead.
   requests* (Settings → Actions → General → Workflow permissions).
 - Creating a non-semver release, such as Chess.com's `chess-engines`, takes GitHub's *Latest* flag from the
   newest bundle release. Move it back with
-  `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -F make_latest=true`.
+  `gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f make_latest=true`.
 
 ## Recovering a release
 
