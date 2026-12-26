@@ -49,7 +49,7 @@ jobs:
           reviews=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '.[]
             | select(.user.login == "github-actions[bot]" and (.body | startswith("## Claude review"))) | .id')
           if [ -n "$reviews" ] && [[ "$COMMENT" != "@claude review again"* ]]; then
-            gh pr comment "$PR" --body 'Claude has already reviewed this PR. Comment `@claude review again` for another one.'
+            gh pr comment "$PR" --body 'Claude has already reviewed this PR. Comment "@claude review again" for another one.'
             echo "::error::Already reviewed; a repeat needs '@claude review again'"; exit 1
           fi
           jq -r '"head=\(.headRefOid)", "base=\(.baseRefOid)"' <<< "$pr" >> "$GITHUB_OUTPUT"
