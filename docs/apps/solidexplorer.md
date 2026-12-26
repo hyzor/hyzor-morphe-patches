@@ -179,6 +179,31 @@ Shortcut that skips step 3's settings screen:
 during the flow; reinstalling the app resets it). There is no usage-statistics consent page: the
 `analytics_enabled` preference defaults to false.
 
+## Known issues and limits
+
+- **On-demand modules (FTP Server) fail with `-15` on a default patched build.** The FTP Server
+  feature is not in the stock APKM; `base.apk` only carries `FTPServerPluginProxy`
+  (`pl.solidexplorer.plugins.ftpserver`), which loads
+  `pl.solidexplorer.plugins.ftpserver.FTPServerPlugin` reflectively once the Play dynamic
+  feature module `ftpserver` is installed. The manifest fuses only `base,iconpacks`
+  (`com.android.dynamic.apk.fused.modules`), and the APKMirror APKM ships only `base.apk` plus
+  the `arm64-v8a` config split. Tapping **Install** goes through `ms2`
+  (`FeatureInstallManager`) into Play Core's real `SplitInstallManager`, which asks the Play
+  Store for the module. A re-signed/sideloaded build is not Play-owned, so Play returns
+  `APP_NOT_OWNED` (`-15`) and `yb5` shows `Installation failed. (-15)`. This is not caused by
+  the Pro patch; a stock APKM installed outside Play fails the same way. The module's code is
+  not in the APK, and Play will not deliver it to a different signing key. Unlike the shared
+  `X-Android-Cert` spoof (a header the app itself sends), this check runs in the Play Store
+  process against the installed package's real certificate, which a patch in
+  `pl.solidexplorer2` cannot alter. The app contains Play Core's local-testing path
+  (`local_testing_dir` / `FakeSplitInstallManager`), but it needs a version-matched split APK
+  from a Play-owned stock install and no shipped patch wires it up. The legacy standalone
+  `pl.solidexplorer.plugins.ftpserver` 1.2.5 plugin is not compatible with 3.7.x (`g.n` excludes
+  it, and the plugin API classes it uses are gone). The same limitation applies to the other
+  on-demand feature modules (`pcloud`, `s3`, `webfs`). FTP Server itself is not a paid add-on:
+  `ProFeaturesFragment` lists only **Secure FTP with TLS** (`FTPES`) as Pro, and Play's
+  "paid add-on" footnote belongs to Mega.
+
 ## Verification
 
 Morphe CLI 2.8.0 (2026-12-21), applied with `--validate`: 4 classes mutable, all hooks and the twelve
