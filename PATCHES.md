@@ -227,7 +227,7 @@
 
 <img src="https://publicmetadata.co.uk/pl.solidexplorer2" width="48" height="48" alt="">
 
-**Supported versions:** `3.7.3b`
+**Supported versions:** `3.7.3b` `3.6.9`
 
 | Patch | Details |
 |---|---|
