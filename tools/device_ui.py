@@ -15,9 +15,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-DUMP_PATH = "/sdcard/device-test-ui.xml"
 # Android's three-button navigation bar. A tap on a row underneath it hits Home instead.
 NAVIGATION_BAR_DP = 48
+# How long to wait for a screen that keeps moving, such as a video.
+SETTLE_SECONDS = 1.5
 
 
 class FlowChanged(Exception):
@@ -26,6 +27,8 @@ class FlowChanged(Exception):
 
 class Shell(Protocol):
     def shell(self, *command: str) -> str: ...
+
+    def screen_xml(self) -> str: ...
 
     def screenshot(self, path: Path) -> None: ...
 
@@ -76,18 +79,19 @@ class Ui:
 
     def screen(self) -> list[Node]:
         """The app's visible elements. Fails when another app is in front, so nothing taps it."""
-        for _ in range(3):
-            # uiautomator gives up while a screen is still animating, so try again.
-            if "dumped to" in self.device.shell("uiautomator", "dump", DUMP_PATH):
-                break
-            time.sleep(1)
-        else:
-            raise FlowChanged("the screen never became idle, so it could not be read")
-        nodes = parse_screen(self.device.shell("cat", DUMP_PATH, ";", "rm", DUMP_PATH))
+        nodes = parse_screen(self.device.screen_xml())
         own = [node for node in nodes if node.package == self.package]
         if not own:
             raise FlowChanged(f"{nodes[0].package if nodes else 'nothing'} is in front of the app")
         return own
+
+    def settle(self) -> None:
+        """Wait until the screen stops changing, so a tap doesn't land where a button used to be."""
+        deadline = time.monotonic() + SETTLE_SECONDS
+        time.sleep(0.3)  # Gives the app time to react, or the old screen would count as settled.
+        previous = None
+        while (current := self.device.screen_xml()) != previous and time.monotonic() < deadline:
+            previous = current
 
     def find(self, target: str, timeout: float = 10) -> Node | None:
         deadline = time.monotonic() + timeout
@@ -113,12 +117,12 @@ class Ui:
             self.device.shell(
                 "input", "swipe", x, str(int(height * 0.7)), x, str(int(height * 0.4)), "400"
             )
-            time.sleep(1)
+            self.settle()
             node = self.require(target)
             if node.center[1] >= navigation_bar_top:
                 raise FlowChanged(f"'{target}' stays under the navigation bar after scrolling")
         self.device.shell("input", "tap", *map(str, node.center))
-        time.sleep(1.5)
+        self.settle()
 
     def tap_at(self, x: float, y: float) -> None:
         """Tap a point given as shares of the screen, for icons without a label or ID.
@@ -128,11 +132,11 @@ class Ui:
         self.screen()
         width, height = self.display_size()
         self.device.shell("input", "tap", str(int(width * x)), str(int(height * y)))
-        time.sleep(1.5)
+        self.settle()
 
     def back(self) -> None:
         self.device.shell("input", "keyevent", "KEYCODE_BACK")
-        time.sleep(1.5)
+        self.settle()
 
     def display_size(self) -> tuple[int, int]:
         # An "Override size" line follows the physical one when the user changed the resolution.
