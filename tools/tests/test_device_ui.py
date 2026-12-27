@@ -13,7 +13,6 @@ from check_updates import discover_apps  # noqa: E402
 APP = "com.example.app"
 # Published before flows were required. Remove an app when its flow is added; never add one.
 APPS_WITHOUT_FLOW = {
-    "atvtools",
     "calm",
     "chesscom",
     "duolingo",
