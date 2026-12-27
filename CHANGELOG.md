@@ -1,3 +1,10 @@
+## [1.28.2-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.1...v1.28.2-dev.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **nova-launcher:** enable location permission removal by default ([8c02350](https://github.com/hyzor/hyzor-morphe-patches/commit/8c023502cd2d0da3465f3a38ab05af3a45a24fe1))
+* **nova-launcher:** stop the usage recorder that uses location ([09b98d6](https://github.com/hyzor/hyzor-morphe-patches/commit/09b98d69dff83a9b9698dcd7020bc3d86a7ec2bc))
+
 ## [1.28.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.0...v1.28.1) (2026-12-27)
 
 ### 🐛 Bug Fixes
