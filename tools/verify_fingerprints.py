@@ -312,6 +312,16 @@ TARGETS = {
             ("Ljava/lang/Object;", True, "Disable telemetry", "Novalytics raw upload, returns TRUE"),
         ("Lbf0/d;", "a"):
             ("Lbf0/n;", True, "Disable telemetry", "ad-mediation config fetch, returns null"),
+        ("Lxg0/d;", "b"):
+            ("Ljava/lang/String;", True, "Remove AI and promotions", "local switch override, answers false"),
+        ("La00/c;", "run"):
+            ("V", True, "Remove AI and promotions", "adds or removes the Nova Agents icon"),
+        ("Lix/a;", "m"):
+            ("V", True, "Remove AI and promotions", "promo cards in settings"),
+        ("Laj0/k1;", "a"):
+            ("Ljava/lang/Object;", True, "Remove AI and promotions", "settings rows"),
+        ("Lsi0/c;", "c"):
+            ("Z", True, "Remove AI and promotions", "beta feature check, false for AI widgets"),
     },
     # Duolingo:
     #   Most Duolingo fingerprints are structural (toString literals, field-usage shapes,
@@ -828,6 +838,11 @@ REQUIRED_PARAMS = {
         ("Lwf0/b;", "c"): [["Landroid/content/Context;", "Z", "L", "Z"]],
         ("Lrj0/b;", "a"): [["J", "J", "[B", "L"]],
         ("Lbf0/d;", "a"): [[]],
+        ("Lxg0/d;", "b"): [["Ljava/lang/String;"]],
+        ("La00/c;", "run"): [[]],
+        ("Lix/a;", "m"): [["Ljava/lang/String;", "Z", "L", "L", "F", "F", "F", "L", "I"]],
+        ("Laj0/k1;", "a"): [["Ljava/lang/Object;", "Ljava/lang/Object;"]],
+        ("Lsi0/c;", "c"): [["Z", "Z", "Z", "Z", "Z"]],
     },
     "Duolingo": {
         ("Lcom/duolingo/data/signuplogin/LoginRequest$EmailLoginRequest;", "<init>"): [

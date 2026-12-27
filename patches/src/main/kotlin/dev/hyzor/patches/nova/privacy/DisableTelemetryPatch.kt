@@ -43,7 +43,7 @@ import dev.hyzor.patches.util.returnEarlyVoid
  * feature flags from it, so forcing it to fail would silently pin those flags to the bundled
  * defaults — a functional change. Cutting the network is [removeInternetPatch]'s job; that
  * separate patch is enabled by default, but can be deselected to keep weather, Nova Now, Sesame,
- * Nova AI and update checks available. If the internet-removal patch is deselected to keep Nova
+ * and update checks available. If the internet-removal patch is deselected to keep Nova
  * online, the Firebase SDK's own plumbing still runs: `FirebaseInitProvider` initialises
  * `FirebaseApp`, and Nova's Remote Config fetch plus its Firebase Installations registration
  * still reach Google. Those are
