@@ -4,7 +4,8 @@ Package `com.teslacoilsw.launcher`, supported target `9.0.9` (versionCode `90900
 `90900 (9.0.9)`).
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/nova/`](../../patches/src/main/kotlin/dev/hyzor/patches/nova/).
 
-All three patches are on by default.
+All patches but one are on by default. *Remove location permissions* is opt-in because it disables
+location-dependent features.
 
 8.9.5 is not supported: its settings switches change the preference but don't repaint until the screen is
 reopened, on the stock APK too. 8.9.6 fixed that in the app.
@@ -35,7 +36,7 @@ upload string and one constant in the Amplitude initialiser:
 | Amplitude holder | `wf0.b` | unchanged |
 | Novalytics raw upload | `rj0.b` | unchanged |
 | ad-mediation config fetch | `bf0.d` | unchanged |
-| Firebase/Crashlytics wrapper | `xg0.c` | unchanged |
+| Firebase/Crashlytics and Remote Config wrapper | `xg0.c` | unchanged |
 
 - **The static gate is matched by shape:** instance and static boolean reads, then a static `(Context)Z`
   call, in a `()Z` public final static method.
@@ -100,7 +101,7 @@ account.
 ## Privacy patches
 
 From [issue #71](https://github.com/hyzor/hyzor-morphe-patches/issues/71). They are independent: one edits
-DEX, the other the manifest.
+DEX, and the other two edit the manifest.
 
 ### Disable telemetry
 
@@ -153,6 +154,23 @@ The third collection-enable site, `xe0.u.a(Context)`, reads the raw opt-in prefe
 the GA4 and Crashlytics singletons. It is left alone: both writes are null-guarded and those singletons are
 never created.
 
+### Remove location permissions
+
+A manifest-only, opt-in patch. Nova 9.0.9 declares `ACCESS_COARSE_LOCATION` and
+`ACCESS_FINE_LOCATION`, but not `ACCESS_BACKGROUND_LOCATION`. Removing only the background
+permission would leave the two foreground permissions in place; the patch therefore removes
+both location permissions (and also removes `ACCESS_BACKGROUND_LOCATION` if a later target
+adds it). It fails if either foreground permission is missing, so a manifest change cannot
+silently turn the patch into a no-op.
+
+With both permissions removed, Nova cannot read approximate or precise device location. The
+visible effect with the default patches is **Style → Mode → Auto → Location enhancement**, which
+uses the location for exact sunrise and sunset times: it now answers "Permission required". Auto
+itself still works and takes its times from the time zone. Weather can't use the device location
+either, but it already needs the `INTERNET` permission that *Remove internet & tracking
+permissions* removes by default. The patch is opt-in so users who want these features can keep
+them, and it is independent of the other two privacy patches.
+
 ### Remove internet & tracking permissions
 
 A manifest-only patch. It removes seven permissions — `INTERNET`, `AD_ID`,
@@ -179,8 +197,44 @@ preferences over the flag, but nothing in Nova 9.0.5 to 9.0.9 writes one: the on
 that key in their DEX files is the read (`setAutoInitEnabled` was stripped). Re-check this when
 porting.
 
-The cost is the online surface: weather, Nova Now promo cards, Sesame integrations, Nova AI and update
-checks stay empty. Deselect the patch to keep them.
+The cost is the online surface: weather, Nova Now promo cards, Sesame integrations and update
+checks stay empty. Deselect the patch to keep them. Nova AI also needs *Remove AI and promotions* deselected.
+
+## Remove AI and promotions
+
+Nova puts nearly everything beyond the launcher itself behind Firebase Remote Config switches. All readers are static
+methods of `xg0.c` (`b(String)`, `c(String, Z)`, `e`, `f`, `h`, `j`, …), the bundled defaults are in the XML resource
+`remote_config_defaults`, and the server can change the values. Every reader first calls `xg0.d.b(String)String`, a
+local override left over from Nova's debug screen. The patch answers `"false"` there for a list of switch names, so
+one hook covers all readers and the server can't turn the features on again.
+
+| What | Where | How |
+|---|---|---|
+| AI, Agents, Quick Actions, eSIM, rewards, Plus offers, rating and win-back prompts | `xg0.d.b` | switches forced off |
+| "Nova Agents" home screen icon | `a00.c.run` | takes Nova's own path for "opted out of Agents", which removes the icon |
+| promo cards at the top of settings | `ix.a.m` | behaves as during a settings search, when Nova hides them |
+| *Manage Subscription* row | `aj0.k1.a` | the call that draws the row is removed |
+| AI widgets | `si0.c.c` and `di0.g2.<clinit>` | the feature check answers no, the settings row is dropped |
+| links, the icon's alias, the eSIM carrier service | manifest | three activities no longer exported, alias and service disabled |
+
+- **"Nova Agents" is not an app.** It is the activity alias `ai.NovaAgentOsLauncher`, which isn't exported. When the
+  home screen loads, `NovaLauncher` runs `a00.c`, which writes the icon into the layout once and remembers that in
+  `agent_os_home_icon_added`. Disabling the alias alone leaves a blank icon behind.
+- **Only entry points are switched off**, not the roughly 70 `ai_nova_agent_os_*` switches that tune the agent screens.
+  The code stays in the APK.
+- **Activities stay enabled.** Two buttons start `NovaMobileActivity` (`ai0.u`, `df0.lg`), and starting a disabled
+  activity crashes the launcher. So the three that links could open are only marked as not exported.
+- **`beta_program_enabled` doesn't take beta features away.** `si0.c.c` answers yes for every feature except AI widgets
+  when the program is off; there are three: Agents, Themes and AI widgets.
+- **Buying Prime still works without *Enable Prime*.** A locked row opens `NovaPaywallActivity` directly (`di0.z2`).
+  `paywall_enabled` only controls the paywall page in onboarding, `plus_plan_enabled` the Plus plan on that screen.
+  An existing subscription has to be managed in Google Play, because the settings row is gone.
+- **A real Nova Plus subscriber still passes the AI check:** it is `x00.c(ctx) || ag0.h1.B(ctx) || nova_ai_enabled`.
+  Agents and Quick Actions have their own switches and stay off.
+- **The "Games" entry on the Cards page stays.** It comes from the card list saved in the app's data
+  (`GamesCard:Games`), next to cards the user made. `gamesnacks_enabled` turns that card on once per install, so a clean
+  install of the patched app may never get it. That was not tested.
+- Themes are kept as a real feature. Only their AI card, home screen icon and promo card are gone.
 
 ## First-run onboarding
 
@@ -204,7 +258,7 @@ checks stay empty. Deselect the patch to keep them.
    ```
 
 5. In settings the version row is the last group — scroll past **App drawer**,
-   **Manage Subscription** (still listed; it is the store paywall, not a gate) and **Select
+   **Manage Subscription** (only without *Remove AI and promotions*) and **Select
    default launcher**. `App drawer` → scroll to **Hide apps** is the quickest Prime-gated row to
    tap, and it can render an empty list until the drawer has been opened once (see
    below).
@@ -213,9 +267,8 @@ Nothing in this flow needs an account.
 
 ## Push registration on a re-signed build
 
-*Enable Prime* and *Disable telemetry* depend on `spoofCertificateHeaderPatch`
-([why](../architecture.md#signing-and-what-it-breaks)); *Remove internet & tracking permissions* does not,
-because it disables push on purpose. A user's log in
+All patches except *Remove internet & tracking permissions* depend on `spoofCertificateHeaderPatch`
+([why](../architecture.md#signing-and-what-it-breaks)); that one disables push on purpose. A user's log in
 [issue #203](https://github.com/hyzor/hyzor-morphe-patches/issues/203) shows Firebase registration
 returning HTTP 403 on a patched 9.0.8 without the fix. Checked statically on 9.0.8 (2026-12-24): the stock
 SHA-1 is in the patched DEX. On 9.0.9 the build without
@@ -235,17 +288,26 @@ and the messaging flag were confirmed in the patched APK. On a physical Pixel 9 
   (`android_getaddrinfo failed: EAI_NODATA`/`EPERM`).
 - With `INTERNET` kept: no `Amplitude`, `rawDataLog` or mediation lines at cold start, and no denied network calls.
   The stock build was not run for comparison this time; on 9.0.8 it logged 3 `Amplitude` lines.
+- *Remove location permissions* (2026-12-27, same phone, updated in place): applied with `--validate` alone and on top
+  of the default set. Nova declares both permissions twice, as `uses-permission` and `uses-permission-sdk-23`, and all
+  four entries are gone. `pm grant` has no effect, and home, drawer and settings work without a crash. Weather with
+  `INTERNET` kept was not tested.
+
+*Remove AI and promotions* (2026-12-27, same phone, updated in place, on `1.28.0-dev.1`): applied with `--validate` alone
+and in the default set, 17 of 57,287 classes mutable. The Nova Agents icon and its dock button are gone, both settings tabs
+have no promo card or subscription row, and ten settings pages were scrolled through for AI, reward, eSIM and Plus
+entries. No crash. Not checked: onboarding, notifications, rating prompts, a build with `INTERNET` kept, and a Plus
+account.
 
 Checked on 9.0.8 and not repeated: local search, and the `fiid-sync` wakelock (issue #203), which an older build held from
 launch and the build with the messaging flag did not. Real deep sleep was not measured. Checked on 9.0.7: the Themes
 page and the local Nova Now cards.
 
 Not exercised: updating from 9.0.8 in place, weather, Nova Now's cloud cards, Sesame, Nova AI, widgets, local
-backup/restore, the Plus tier, the Korean consent flow and a packet capture. *Manage Subscription* still appears as a
-settings row and was not opened.
+backup/restore, the Plus tier, the Korean consent flow and a packet capture.
 
 The **Hide apps** list can be empty if settings are opened before the app drawer has been opened once.
 
 `tools/device_test.py` on a physical Pixel 9 (Android 17, 2026-12-27, the installed 9.0.9 build) passes: the
-version row says **Nova Prime**. It doesn't cover the home screen, telemetry or the removed permissions. The
+version row says **Nova Prime**, and settings show no AI, promo or subscription rows. It doesn't cover the home screen, telemetry or the removed permissions. The
 unpatched app was not rerun, because that would erase the app's data.
