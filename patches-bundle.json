@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T02:36:24",
-  "description": "## [1.27.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0-dev.3...v1.27.0-dev.4) (2026-12-27)\n\n### 🚀 Updated App Support\n\n* **trakt:** support 3.34.2 ([06c980f](https://github.com/hyzor/hyzor-morphe-patches/commit/06c980fe5932696f91a3a454765230d4c2268554))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.27.0-dev.4/patches-1.27.0-dev.4.mpp",
+  "created_at": "2026-12-27T03:51:11",
+  "description": "## [1.27.0-dev.5](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0-dev.4...v1.27.0-dev.5) (2026-12-27)\n\n### 🚀 Updated App Support\n\n* **solidexplorer:** declare 3.6.9 as XAPK ([c5a8a6c](https://github.com/hyzor/hyzor-morphe-patches/commit/c5a8a6cfd17260cadb2b494cf8ff9b086cf61674))\n* **solidexplorer:** support 3.6.9 and 3.7.3b ([fa9812e](https://github.com/hyzor/hyzor-morphe-patches/commit/fa9812e1e7af068620d32e292d104fd183c0e2a1))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.27.0-dev.5/patches-1.27.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.4"
+  "version": "1.27.0-dev.5"
 }
