@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -99,6 +100,14 @@ class MirrorParsingTest(unittest.TestCase):
     def test_apkpure_page_version(self):
         body = '{"versionName": "1.2.3", "datePublished": "2026-03-01"}'
         self.assertEqual(cu.apkpure_version_from_page(body), "1.2.3")
+
+    def test_uptodown_reads_the_download_page(self):
+        # Solid Explorer's main page returned 404 while its download page still worked.
+        page = '<p>com.example.app</p><div class="version">1.2</div>'
+        with mock.patch.object(cu, "fetch", return_value=(page, "final")) as fetch:
+            releases = cu.fetch_uptodown("example", "com.example.app")
+        fetch.assert_called_once_with("https://example.en.uptodown.com/android/download")
+        self.assertEqual([release.version for release in releases], ["1.2"])
 
     def test_uptodown_page_version(self):
         self.assertEqual(

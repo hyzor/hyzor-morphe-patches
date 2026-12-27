@@ -77,6 +77,7 @@ from check_updates import (
     format_age,
     parse_apkmirror_feed,
     split_version,
+    uptodown_page_url,
     uptodown_version_from_page,
 )
 
@@ -1466,13 +1467,9 @@ def fetch_uptodown_stock(ctx: "DownloadContext") -> tuple[Path, str]:
     listing = LISTINGS.get(ctx.app.folder, Listing())
     if not listing.uptodown:
         raise SourceUnavailable("no Uptodown listing configured")
-    app_url = f"https://{listing.uptodown}.en.uptodown.com/android"
-    ctx.links.append(app_url)
-    download_page_url = app_url + "/download"
-    ctx.links.append(download_page_url)
-    page, _final = ctx.fetcher.text(
-        app_url, headers=DEFAULT_HEADERS, allowed_hosts=allowed
-    )
+    page_url = uptodown_page_url(listing.uptodown)
+    ctx.links.append(page_url)
+    page, _final = ctx.fetcher.text(page_url, headers=DEFAULT_HEADERS, allowed_hosts=allowed)
     if ctx.app.package not in page:
         raise SourceUnavailable("Uptodown page does not mention the package")
     page_version = uptodown_version_from_page(page)
@@ -1483,27 +1480,17 @@ def fetch_uptodown_stock(ctx: "DownloadContext") -> tuple[Path, str]:
             f"Uptodown has {page_version}, not {ctx.version}"
         )
     app_id, file_id = _detail_app_name_ids(page)
-    dl_page = None
-    if not app_id or not file_id:
-        dl_page, _final = ctx.fetcher.text(
-            download_page_url, headers=DEFAULT_HEADERS, allowed_hosts=allowed
-        )
-        app_id, file_id = _detail_app_name_ids(dl_page)
     if not app_id or not file_id:
         raise SourceUnavailable("Uptodown page has no app/file id on detail-app-name")
-    file_type_source = page if "File type" in page else (dl_page or page)
-    file_type_match = re.search(
-        r"File type\s*</th>\s*<td>\s*([^<]+)", file_type_source
-    ) or re.search(r"File type\s*</td>\s*<td>\s*([^<]+)", file_type_source)
+    file_type_match = re.search(r"File type\s*</t[hd]>\s*<td>\s*([^<]+)", page)
     ext = ""
     if file_type_match:
         file_type = file_type_match.group(1).strip().casefold()
         ext = "xapk" if "xapk" in file_type else "apk"
     if not ext:
-        button_source = page if 'id="detail-download-button"' in page else (dl_page or page)
         button_match = re.search(
             r'<button[^>]*id="detail-download-button"[^>]*class="([^"]*)"',
-            button_source,
+            page,
         )
         button_class = button_match.group(1).casefold() if button_match else ""
         ext = "xapk" if "xapk" in button_class else "apk"
@@ -1793,7 +1780,7 @@ def fetch_latest_version(app: App, fetcher: Fetcher) -> str:
     if listing.uptodown:
         try:
             page, _final = fetcher.text(
-                f"https://{listing.uptodown}.en.uptodown.com/android",
+                uptodown_page_url(listing.uptodown),
                 headers=DEFAULT_HEADERS,
                 allowed_hosts=ALLOWED_HOSTS["uptodown"],
             )
@@ -1850,7 +1837,7 @@ def manual_links_for(app: App, ctx_links: list[str]) -> list[str]:
         links.append(f"https://www.apkmirror.com/apk/{listing.apkmirror}/")
     links.append(f"https://apkpure.com/x/{app.package}")
     if listing.uptodown:
-        links.append(f"https://{listing.uptodown}.en.uptodown.com/android/download")
+        links.append(uptodown_page_url(listing.uptodown))
     if app.folder in GITHUB_REPOS:
         links.append(f"https://github.com/{GITHUB_REPOS[app.folder]}/releases")
     deduped: list[str] = []
