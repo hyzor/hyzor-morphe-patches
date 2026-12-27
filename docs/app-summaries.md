@@ -108,9 +108,9 @@ Returns `true` from the static Prime gate and the subscription-on-record check, 
 app's own direct-license state; the newer Plus tier stays gated. Telemetry off forces the
 app's own "consent not granted" state and stops Amplitude and the ad fetch; the internet patch
 removes `INTERNET` outright and is enabled by default. *Remove AI and promotions* holds Nova's own
-feature switches off, which hides Nova AI, Nova Agents, rewards, eSIM plans and Plus offers. An opt-in manifest patch removes both
-location permissions, so Nova cannot read device location (at the cost of location-dependent
-features).
+feature switches off, which hides Nova AI, Nova Agents, rewards, eSIM plans and Plus offers. Another manifest patch,
+also on by default, removes both location permissions, so Nova cannot read device location (at the cost of
+location-dependent features).
 
 [Port notes, hook map and on-device verification →](apps/nova-launcher.md)
 

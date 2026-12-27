@@ -4,8 +4,8 @@ Package `com.teslacoilsw.launcher`, supported target `9.0.9` (versionCode `90900
 `90900 (9.0.9)`).
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/nova/`](../../patches/src/main/kotlin/dev/hyzor/patches/nova/).
 
-All patches but one are on by default. *Remove location permissions* is opt-in because it disables
-location-dependent features.
+All patches are on by default. Deselect *Remove location permissions* to keep
+[the features that use location](#remove-location-permissions).
 
 8.9.5 is not supported: its settings switches change the preference but don't repaint until the screen is
 reopened, on the stock APK too. 8.9.6 fixed that in the app.
@@ -164,7 +164,7 @@ never created.
 
 ### Remove location permissions
 
-A manifest-only, opt-in patch. Nova 9.0.9 declares `ACCESS_COARSE_LOCATION` and
+A manifest-only patch. Nova 9.0.9 declares `ACCESS_COARSE_LOCATION` and
 `ACCESS_FINE_LOCATION`, but not `ACCESS_BACKGROUND_LOCATION`. Removing only the background
 permission would leave the two foreground permissions in place; the patch therefore removes
 both location permissions (and also removes `ACCESS_BACKGROUND_LOCATION` if a later target
@@ -176,8 +176,11 @@ visible effect with the default patches is **Style → Mode → Auto → Locatio
 uses the location for exact sunrise and sunset times: it now answers "Permission required". Auto
 itself still works and takes its times from the time zone. Weather can't use the device location
 either, but it already needs the `INTERNET` permission that *Remove internet & tracking
-permissions* removes by default. The patch is opt-in so users who want these features can keep
-them, and it is independent of the other two privacy patches.
+permissions* removes by default. It is independent of the other two privacy patches.
+
+It is on by default since [PR #246](https://github.com/hyzor/hyzor-morphe-patches/pull/246), because the default set
+loses little by it: weather is already offline, and on a clean install the gate below never opens, so exact sunset times
+and Wi-Fi cards are blocked anyway. Users who update from a Nova that had internet can lose those two.
 
 **Without this patch, the default set can still read location** if the user granted it
 ([PR #246](https://github.com/hyzor/hyzor-morphe-patches/pull/246)). Whether it does depends on Nova's Korea gate,
@@ -324,6 +327,10 @@ install of the default set from before *Remove AI and promotions*, on the home s
 an in-place update to a build with `INTERNET`, Nova read location at launch and for the search, and still did after
 updating back. A build that also has *Remove AI and promotions* read it at launch too. With the permission denied there
 was no new access and no crash. Night mode's location option and a card with a Wi-Fi condition were not tested.
+
+Default set with *Remove location permissions* and the recorder hook together (2026-12-27, same phone, updated in place,
+system location on): no location permission, no location-aware Wi-Fi callback, no location use at launch or on a Wi-Fi
+reconnect, and `tools/device_test.py` passes.
 
 Novalytics recorder (2026-12-27, Pixel 9, Android 17, default set, updated in place, location granted for the test, read
 with `dumpsys appops` and `dumpsys connectivity`): without the hook, one location-aware Wi-Fi callback, and location use
