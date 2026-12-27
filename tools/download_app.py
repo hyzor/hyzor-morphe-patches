@@ -139,6 +139,9 @@ TMP_DIRS = {
     "trakt": "trakt",
 }
 
+# Uptodown's Solid Explorer bundles include the on-demand modules (FTP, pCloud, S3, WebFS).
+PREFERRED_SOURCES = {"solidexplorer": "uptodown"}
+
 ALLOWED_HOSTS = {
     "apkmirror": ("apkmirror.com",),
     # APKMirror's download.php redirects the final file download to a presigned URL in
@@ -2061,9 +2064,12 @@ def download_and_publish(
 
 
 def source_order(app: App) -> list[str]:
+    order = ["apkmirror", "uptodown", "apkpure"]
     if app.folder in GITHUB_REPOS:
-        return ["apkmirror", "github", "uptodown", "apkpure"]
-    return ["apkmirror", "uptodown", "apkpure"]
+        order.insert(1, "github")
+    preferred = PREFERRED_SOURCES.get(app.folder)
+    # The sort is stable, so the other sources keep their order as fallbacks.
+    return sorted(order, key=lambda source: source != preferred)
 
 
 def guard_requested_version(

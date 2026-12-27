@@ -138,6 +138,14 @@ class MirrorParsingTest(unittest.TestCase):
 
 
 
+class SourceOrderTest(unittest.TestCase):
+    def test_a_preferred_source_comes_first(self):
+        orders = {app.folder: da.source_order(app) for app in cu.discover_apps()}
+        self.assertEqual(orders["solidexplorer"], ["uptodown", "apkmirror", "apkpure"])
+        self.assertEqual(orders["projectivy"], ["apkmirror", "github", "uptodown", "apkpure"])
+        self.assertEqual(orders["trakt"], ["apkmirror", "uptodown", "apkpure"])
+
+
 class FeatureModulesTest(unittest.TestCase):
     PACKAGE = "com.example.app"
 
