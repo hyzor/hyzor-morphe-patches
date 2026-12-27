@@ -35,6 +35,7 @@ upload string and one constant in the Amplitude initialiser:
 | consent applier | `le0.e.E()` (positive form `C()`) | `vm.e0.F()` (positive form `D()`) |
 | Amplitude holder | `wf0.b` | unchanged |
 | Novalytics raw upload | `rj0.b` | unchanged |
+| Novalytics recorder | not looked up | `sx0.p0` |
 | ad-mediation config fetch | `bf0.d` | unchanged |
 | Firebase/Crashlytics and Remote Config wrapper | `xg0.c` | unchanged |
 
@@ -127,18 +128,25 @@ client through `zzez.F(Boolean)`), Crashlytics off (`Lno/c;c(Z)`, which persists
 still requires `defaulted && !answered`, so the hook does not introduce a prompt on a device
 that never entered that flow.
 
-On top of that the patch keeps three network-level kills, so it still holds if something
+On top of that the patch keeps four more kills, so it still holds if something
 re-enables consent:
 
 - the Amplitude initialiser (`wf0.b.c`) returns before creating the instance, so no Session
   Replay plugin is loaded (`wf0.b.b` stays null; every static wrapper null-checks it),
 - the Novalytics raw upload (`rj0.b.a`) returns `Boolean.TRUE`,
+- the Novalytics recorder (`sx0.p0.b(Activity)`) never starts,
 - the ad-mediation config fetch (`bf0.d.a`) returns `null`.
 
 The Novalytics polarity matters. `SubmitRawDataLogWork` deletes the local batch when the upload
 returns `true` and schedules a WorkManager retry when it returns `false`, so returning `true`
 discards the batch without sending it and stops retrying. `false` would loop the worker against a
 removed permission.
+
+The recorder logs app launches, screen changes, profile changes and Wi-Fi changes for that upload. Its Wi-Fi source
+(`sj0.d` with the callback `sj0.f`) is created with `FLAG_INCLUDE_LOCATION_INFO`, so Android logs a location use by Nova
+at launch and when Wi-Fi reconnects with the home screen showing. It needs no Wi-Fi card, only the location permission
+and an open Korea gate ([below](#remove-location-permissions)). While the gate is closed Nova skips the same method
+itself, so the launcher copes without it.
 
 The bundled Sentry SDK (`classes5/io/sentry`) is left alone: the app never calls `Sentry.init`,
 so it never runs.
@@ -183,9 +191,11 @@ them, and it is independent of the other two privacy patches.
   that search, and offers the Wi-Fi condition.
 
 Denying the permission in Android stops the reads. The weather client (`sl0.c0`) isn't the cause: it returns before
-reading location when `INTERNET` is missing. The Wi-Fi card condition registers a network callback (`se0.r`) with
-`FLAG_INCLUDE_LOCATION_INFO` and has no gate check of its own, so it may count as repeated location use. That is from the
-code only.
+reading location when `INTERNET` is missing. The reads at launch came at least partly from the Novalytics recorder, which
+*Disable telemetry* now keeps from starting. The Wi-Fi card condition registers a similar callback (`se0.r`), but only
+with the permission granted and the gate open (`ul0.a.g`). That is from the code only.
+
+Not explained yet: a user in PR #246 saw location in use while in other apps, on a build that never had internet.
 
 ### Remove internet & tracking permissions
 
@@ -314,6 +324,11 @@ install of the default set from before *Remove AI and promotions*, on the home s
 an in-place update to a build with `INTERNET`, Nova read location at launch and for the search, and still did after
 updating back. A build that also has *Remove AI and promotions* read it at launch too. With the permission denied there
 was no new access and no crash. Night mode's location option and a card with a Wi-Fi condition were not tested.
+
+Novalytics recorder (2026-12-27, Pixel 9, Android 17, default set, updated in place, location granted for the test, read
+with `dumpsys appops` and `dumpsys connectivity`): without the hook, one location-aware Wi-Fi callback, and location use
+at launch and on a Wi-Fi reconnect on the home screen. With it, no such callback and no use. Neither build used location
+while Settings was open. Applied with `--validate`, 18 of 57,287 classes mutable, and `tools/device_test.py` passes.
 
 *Remove AI and promotions* (2026-12-27, same phone, updated in place, on `1.28.0-dev.1`): applied with `--validate` alone
 and in the default set, 17 of 57,287 classes mutable. The Nova Agents icon and its dock button are gone, both settings tabs
