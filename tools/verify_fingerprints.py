@@ -273,19 +273,19 @@ TARGETS = {
             ("Ljava/lang/String;", True, "Disable tracking", "AppsFlyer device ID read by CrosswordApplication"),
     },
     # Nova Launcher:
-    #   ve0.l1.b()                   the static "is Prime or Prime APK" gate; the patch
+    #   ve0.m1.b()                   the static "is Prime or Prime APK" gate; the patch
     #                                replaces its body with return true
     #   jj0.g2.a(SharedPreferences)  derives Prime (jj0.g2.h) from the persisted "1" value;
     #                                the patch overwrites the getInt() result with 0x200
-    #   ag0.g1.w(Context)            subscription-on-record check, which also gates the
+    #   ag0.h1.A(Context)            subscription-on-record check, which also gates the
     #                                licence revocation path; the patch returns true. 9.0.1
     #                                split 8.9.7's xx.b0.w() in two and every later release
-    #                                keeps that split (9.0.8: w() is the subscription check,
-    #                                x() additionally requires the Plus tier).
-    #   le0.e.V(Context)             "consent NOT granted": 9.0.5 inverted the 9.0.2 consent
+    #                                keeps that split (9.0.9: A() is the subscription check,
+    #                                B() additionally requires the Plus tier).
+    #   vm.e0.R(Context)             "consent NOT granted": 9.0.5 inverted the 9.0.2 consent
     #                                predicate and 9.0.7 factored the positive form into
-    #                                le0.e.C() (optIn && !V), so Disable telemetry forces
-    #                                V to true and le0.e.E() applies the declined state
+    #                                vm.e0.D() (optIn && !R), so Disable telemetry forces
+    #                                R to true and vm.e0.F() applies the declined state
     #                                (GA4, Crashlytics, Amplitude, the reporting flag).
     #   wf0.b.c(Context, Z, Lwf0/a;, Z)
     #                                the Amplitude initialiser; forced to return early.
@@ -298,13 +298,13 @@ TARGETS = {
     # shapes (field access, literal sequence, string + opcode) or a unique string literal, so
     # re-resolve these anchors when bumping the supported version.
     "Nova Launcher": {
-        ("Lve0/l1;", "b"):
+        ("Lve0/m1;", "b"):
             ("Z", True, "Enable Prime", "static isPrime gate"),
         ("Ljj0/g2;", "a"):
             ("V", True, "Enable Prime", "prime state initialiser"),
-        ("Lag0/g1;", "w"):
+        ("Lag0/h1;", "A"):
             ("Z", True, "Enable Prime", "subscription-on-record check"),
-        ("Lle0/e;", "V"):
+        ("Lvm/e0;", "R"):
             ("Z", True, "Disable telemetry", "consent-not-granted predicate, forced true"),
         ("Lwf0/b;", "c"):
             ("V", True, "Disable telemetry", "Amplitude initialiser, early return"),
@@ -845,10 +845,10 @@ REQUIRED_PARAMS = {
         ],
     },
     "Nova Launcher": {
-        ("Lve0/l1;", "b"): [[]],
+        ("Lve0/m1;", "b"): [[]],
         ("Ljj0/g2;", "a"): [["Landroid/content/SharedPreferences;"]],
-        ("Lag0/g1;", "w"): [["Landroid/content/Context;"]],
-        ("Lle0/e;", "V"): [["Landroid/content/Context;"]],
+        ("Lag0/h1;", "A"): [["Landroid/content/Context;"]],
+        ("Lvm/e0;", "R"): [["Landroid/content/Context;"]],
         ("Lwf0/b;", "c"): [["Landroid/content/Context;", "Z", "L", "Z"]],
         ("Lrj0/b;", "a"): [["J", "J", "[B", "L"]],
         ("Lbf0/d;", "a"): [[]],
