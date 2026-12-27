@@ -11,6 +11,7 @@ package dev.hyzor.patches.chesscom.tracking
 
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByStrings
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -190,6 +191,19 @@ private fun Method.queuesEngineLog() = implementation?.instructions?.any {
     it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type in ENGINE_LOG_WORKERS
 } == true
 
+/**
+ * Crashlytics' own "may I send?" check. It prefers the answer saved by an earlier run over the manifest,
+ * and it runs before the consent state is known, so an updated install could still send waiting reports.
+ */
+private fun stopCrashlytics() {
+    val check: (Method) -> Boolean = { it.returnType == "Z" && it.parameterTypes.isEmpty() }
+    val arbiters = classDefByStrings("firebase_crashlytics_collection_enabled")
+        .filter { classDef -> classDef.methods.count(check) == 1 }
+    val arbiter = arbiters.singleOrNull()
+        ?: throw PatchException("Expected one class deciding Crashlytics collection, found ${arbiters.map { it.type }}")
+    onlyMethod(arbiter.type, "the Crashlytics collection check", check).returnEarly(false)
+}
+
 /** The two methods that queue an upload of the chess engine's logs. */
 private fun stopEngineLogUploads() {
     val schedulers = mutableListOf<Pair<String, Method>>()
@@ -230,6 +244,7 @@ val disableTrackingPatch = patch(
         stopActivityTracker()
         stopGameMetrics()
         refuseConsent()
+        stopCrashlytics()
         stopEngineLogUploads()
 
         // Starts the SDK and, on a push-token change, reports the token for uninstall tracking.

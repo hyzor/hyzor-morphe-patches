@@ -481,6 +481,7 @@ it starts:
 | Usage events, metrics, log events, experiment exposures | `useractivity/Tracker`: the event method answers null, the two metric methods and the sending loop return | `analytics/q` and the metric helpers all end here. Null is what callers already get when the event flag is off |
 | Live-game connection and move metrics (`client-metrics-cf.chess.com`) | `ClientMetricsHelperImpl`: every void method of its interface except `clear()` | The game code only calls the interface |
 | Crashlytics, personalised ad targeting | Both consent states answer `false` for every `TrackingCategory` | `CrashlyticsAndBugsnagMonitoring` and `AditudeAdsInitializer` follow that answer. The state for accounts without a banner otherwise allows everything |
+| Crashlytics at startup | The SDK's collection check (the class with `firebase_crashlytics_collection_enabled` and one no-argument boolean method) answers `false` | It prefers the answer an earlier run saved over the manifest, and runs before consent is known |
 | AppsFlyer | `AppsFlyerManager.initialize()` and the push-token report | The SDK never starts |
 | UID2 advertising identity | `UID2Identity`'s void methods | It is made from the account's email address |
 | Engine log uploads | The two methods in `compengine/` that queue `UciLogUploadWorker` and `BinaryCeeLogUploadWorker` | WorkManager keeps those names |
@@ -509,7 +510,7 @@ the log can come from another app, such as the Play Store.
 ## Verification
 
 **4.10.40, `Pixel_9` emulator** (Android 16, x86_64), 2026-12-27, Morphe Desktop 2.8.0. The default set
-applied with `--validate` (21 of 21, 88 of 92,785 classes mutable), and so did *GmsCore support* and *Clone
+applied with `--validate` (21 of 21, 89 of 92,785 classes mutable), and so did *GmsCore support* and *Clone
 Chess.com* on top of it. Updated in place over 4.10.38 with a signed-in session:
 
 - Cold start without a fatal exception, the session intact, and Home renders with the hooked sections.
