@@ -71,6 +71,12 @@ class UiTest(unittest.TestCase):
         ui.tap("#menu")
         self.assertEqual(self.device.taps, [(100, 200), (100, 200)])
 
+    def test_names_only_the_permissions_that_are_left(self):
+        ui = self.ui(node())
+        self.device.shell = lambda *_: "permission.AD_ID: granted\npermission.READ_PHONE_STATE_OTHER"
+        ui.check_removed_permissions("permission.AD_ID", "permission.READ_PHONE_STATE")
+        self.assertEqual(ui.results, [("permissions removed", False, "permission.AD_ID")])
+
     def test_a_missing_element_means_the_flow_changed(self):
         ui = self.ui(node("Something new"))
         with mock.patch.object(du.Ui.find, "__defaults__", (0,)):

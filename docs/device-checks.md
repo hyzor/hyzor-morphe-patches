@@ -69,6 +69,9 @@ follow it with a `ui.require`, so a moved button is noticed. Never sign in, buy 
 except permissions the first run asks for. Set `DISABLES_ANALYTICS = True` if the default patches turn Google
 Analytics off.
 
+`ui.restart` starts the app again, for changes that only show then. `ui.check_removed_permissions` checks permissions
+other than the ad ones, and `ui.device.screen_colors` returns the colors on the screen, for a theme patch.
+
 On a TV, use `ui.select` instead of `ui.tap`. It presses a direction key until the target has the focus, then presses
 OK, so an extra menu item doesn't break the flow. `ui.press` sends any other key and `ui.type` fills in a
 text field. If the app needs a file from the network, such as a playlist, `ui.device.serve` offers one to the device.

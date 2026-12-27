@@ -91,6 +91,16 @@ class ScreenReaderTest(unittest.TestCase):
                 self.device().screen_xml()
 
 
+class ScreenColorsTest(unittest.TestCase):
+    def test_skips_the_header_and_lists_each_color_once(self):
+        with mock.patch.object(dt, "android_tool", return_value="adb"):
+            device = dt.Device("serial")
+        header = (2).to_bytes(4, "little") + (1).to_bytes(4, "little") + bytes(8)
+        green = bytes.fromhex("008837ff")
+        with mock.patch.object(dt, "run_binary", return_value=header + green + green):
+            self.assertEqual(device.screen_colors(), {"#008837"})
+
+
 class ServeTest(unittest.TestCase):
     def test_serves_a_file_and_removes_the_port_afterwards(self):
         with mock.patch.object(dt, "android_tool", return_value="adb"), mock.patch.object(dt, "run") as run:
