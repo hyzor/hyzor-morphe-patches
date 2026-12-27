@@ -58,7 +58,8 @@ An app missing from any of these is only half-added:
 6. A `## <App>` paragraph in [app-summaries.md](app-summaries.md), in alphabetical order, and a row in
    [device-checks.md](device-checks.md#per-app-checks).
 7. `AGENTS.md`: a row in the app table and the commit scope.
-8. Build, apply with `--validate`, run the device checks, and record what was not exercised.
+8. A [flow](device-checks.md#automated-checks) in `tools/device_flows/`.
+9. Build, apply with `--validate`, run the device checks, and record what was not exercised.
 
 If a new app needs another file or step, add it here in the same PR.
 
@@ -77,7 +78,8 @@ match both builds, so apply and test each one.
 4. Update `shared/Constants.kt` (version string, `versionCode`, `minSdk`, `apkFileType`) and `TARGETS` in
    `tools/verify_fingerprints.py`. Never bump the version before the fingerprints are verified: Morphe would show
    it as compatible while the patch fails or patches the wrong method.
-5. Build, apply, and run the [device checks](device-checks.md).
+5. Build, apply, and run the [device checks](device-checks.md). Update the app's flow in `tools/device_flows/`, or add
+   it if there is none.
 6. Walk the first-run flow on a clean install and re-record it. Onboarding changes between releases, so the old tap
    path is not evidence for the new target.
 7. Update the handbook: replace the old target's names and verification record. Shared files don't name versions,
