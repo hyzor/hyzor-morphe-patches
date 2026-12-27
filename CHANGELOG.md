@@ -1,3 +1,9 @@
+## [1.28.3-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.2...v1.28.3-dev.1) (2026-12-27)
+
+### 🚀 Updated App Support
+
+* **duolingo:** support 6.109.5 ([2507e5e](https://github.com/hyzor/hyzor-morphe-patches/commit/2507e5e665154d087876ea41afde27665f572d9a))
+
 ## [1.28.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.1...v1.28.2) (2026-12-27)
 
 ### 🐛 Bug Fixes
