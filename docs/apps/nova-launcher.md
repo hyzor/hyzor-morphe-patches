@@ -4,7 +4,8 @@ Package `com.teslacoilsw.launcher`, supported target `9.0.9` (versionCode `90900
 `90900 (9.0.9)`).
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/nova/`](../../patches/src/main/kotlin/dev/hyzor/patches/nova/).
 
-All three patches are on by default.
+The three existing patches are on by default. *Remove location permissions* is opt-in because it disables
+location-dependent features.
 
 8.9.5 is not supported: its settings switches change the preference but don't repaint until the screen is
 reopened, on the stock APK too. 8.9.6 fixed that in the app.
@@ -100,7 +101,7 @@ account.
 ## Privacy patches
 
 From [issue #71](https://github.com/hyzor/hyzor-morphe-patches/issues/71). They are independent: one edits
-DEX, the other the manifest.
+DEX, and the other two edit the manifest.
 
 ### Disable telemetry
 
@@ -152,6 +153,20 @@ Installations still reach Google. GA4 and Crashlytics collection stay off, becau
 The third collection-enable site, `xe0.u.a(Context)`, reads the raw opt-in preference and re-applies it to
 the GA4 and Crashlytics singletons. It is left alone: both writes are null-guarded and those singletons are
 never created.
+
+### Remove location permissions
+
+A manifest-only, opt-in patch. Nova 9.0.9 declares `ACCESS_COARSE_LOCATION` and
+`ACCESS_FINE_LOCATION`, but not `ACCESS_BACKGROUND_LOCATION`. Removing only the background
+permission would leave the two foreground permissions in place; the patch therefore removes
+both location permissions (and also removes `ACCESS_BACKGROUND_LOCATION` if a later target
+adds it). It fails if either foreground permission is missing, so a manifest change cannot
+silently turn the patch into a no-op.
+
+With both permissions removed, Nova cannot read approximate or precise device location. This
+also disables features that depend on location, including automatic location for weather. The
+patch is opt-in so users who want those features can keep them. It is independent of *Disable
+telemetry* and *Remove internet & tracking permissions*.
 
 ### Remove internet & tracking permissions
 
