@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import dev.hyzor.patches.chesscom.misc.settings.settingsPatch
 import dev.hyzor.patches.chesscom.shared.Constants
+import dev.hyzor.patches.chesscom.shared.classHolding
 import dev.hyzor.patches.chesscom.shared.indexOfFirstOrThrow
 import dev.hyzor.patches.chesscom.shared.indexOfLast
 import dev.hyzor.patches.chesscom.shared.markFeaturePatched
@@ -63,10 +64,9 @@ val shortTimeControlsPatch = patch(
         }
 
         // The custom time row: the shared stepper (i) and the minutes row (b) in gamesetup.
-        // The composable file was renamed g -> i in 4.10.27, i -> f in 4.10.33, f -> j in
-        // 4.10.36 and j -> h in 4.10.38 (same methods, same shapes; each release gave the old
-        // name to a class of its own).
-        val gamesetup = mutableClassDefBy("Lcom/chess/features/gamesetup/compose/h;")
+        // Every release renames the composable file (h in 4.10.38, l in 4.10.40) and gives the
+        // old name to a class of its own; the methods and their shapes stay.
+        val gamesetup = mutableClassDefBy(classHolding("moreToggleArrow"))
         // 1) The slider range: 0..max -> sliderMin()..max for the minutes stepper (max 120).
         val stepper = gamesetup.methods.single {
             it.name == "i" && it.returnType == "V" && it.parameterTypes.size == 7
