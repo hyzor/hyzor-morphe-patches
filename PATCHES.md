@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.27.0-dev.1** (`dev`) · **71 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.27.0-dev.2** (`dev`) · **71 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -143,7 +143,7 @@
 
 <img src="https://publicmetadata.co.uk/com.teslacoilsw.launcher" width="48" height="48" alt="">
 
-**Supported versions:** `90800 (9.0.8)`
+**Supported versions:** `90900 (9.0.9)`
 
 | Patch | Details |
 |---|---|

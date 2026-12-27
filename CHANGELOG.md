@@ -1,3 +1,9 @@
+## [1.27.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0-dev.1...v1.27.0-dev.2) (2026-12-27)
+
+### 🚀 Updated App Support
+
+* **nova-launcher:** support 9.0.9 ([932538f](https://github.com/hyzor/hyzor-morphe-patches/commit/932538f792e93651263f315edd852744049c29f2))
+
 ## [1.27.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.1-dev.1...v1.27.0-dev.1) (2026-12-27)
 
 ### ✨ New Features
