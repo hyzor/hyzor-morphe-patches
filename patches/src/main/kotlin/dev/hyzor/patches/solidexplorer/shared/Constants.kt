@@ -17,7 +17,7 @@ object Constants {
     val SOLID_EXPLORER_STABLE = Compatibility(
         name = "Solid Explorer",
         packageName = "pl.solidexplorer2",
-        apkFileType = ApkFileType.XAPK,
+        apkFileType = ApkFileType.XAPK_REQUIRED,
         appIconColor = 0x039BE5,
         targets = listOf(
             AppTarget(
