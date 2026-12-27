@@ -198,36 +198,36 @@ TARGETS = {
             ("V", True, "Disable tracking", "SDK collection switch; no-op keeps the manifest default off"),
     },
     # SnoreLab:
-    #   kub.<init>(ZZZZZZL…;L…;Z)V
+    #   igc.<init>(ZZZZZZL…;L…;Z)V
     #                     SnoreLabPremiumStatus, the merged premium status the UI reads (303
     #                     references, most of them field reads). 2.34.0 removed the
     #                     `remotePremiumActive` getter the 2.33.x patch hooked (R8 inlined the
     #                     delegated property) and the merged status object replaced the
     #                     repository merge, so the patch now forces the constructor's flags.
-    #                     The obfuscated name moves (`kub` here); STRINGS below pins the real
+    #                     The obfuscated name moves (`igc` here); STRINGS below pins the real
     #                     anchor, its `toString()` literal.
-    #   jnd.<init>/jnd.a()  UserDataSharedPreferences: the constructor now stores
+    #   wde.<init>/wde.a()  UserDataSharedPreferences: the constructor now stores
     #                     `remotePremiumActive=true` and the expiry getter returns a far-future
     #                     date, because the `()Z` active-flag getter no longer exists.
     #   AFa1tSDK.*        AppsFlyer's SDK implementation; every method is on the class that
     #                     extends AppsFlyerLib, so the renamed impl class only affects this
-    #                     exact-name pre-check. `ez2` is Customer.io's DataPipelinesModuleConfig.
+    #                     exact-name pre-check. `g53` is Customer.io's DataPipelinesModuleConfig.
     "SnoreLab": {
-        ("Lkub;", "<init>"):
+        ("Ligc;", "<init>"):
             ("V", True, "Enable Premium", "SnoreLabPremiumStatus constructor, premium flags"),
-        ("Ljnd;", "<init>"):
+        ("Lwde;", "<init>"):
             ("V", True, "Enable Premium", "UserDataSharedPreferences, stores remotePremiumActive"),
-        ("Ljnd;", "a"):
-            ("Lm87;", True, "Enable Premium", "remotePremiumExpirationDate getter, future date"),
+        ("Lwde;", "a"):
+            ("Lij7;", True, "Enable Premium", "remotePremiumExpirationDate getter, future date"),
         ("Lcom/appsflyer/internal/AFa1tSDK;", "init"):
             ("Lcom/appsflyer/AppsFlyerLib;", True, "Disable tracking", "AppsFlyer SDK start"),
         ("Lcom/appsflyer/internal/AFa1tSDK;", "start"):
             ("V", True, "Disable tracking", "AppsFlyer session start"),
         ("Lcom/appsflyer/internal/AFa1tSDK;", "logEvent"):
             ("V", True, "Disable tracking", "AppsFlyer event sink"),
-        ("Lez2;", "<init>"):
+        ("Lg53;", "<init>"):
             ("V", True, "Disable tracking", "Customer.io DataPipelines config toggles"),
-        ("Lund;", "<init>"):
+        ("Lgee;", "<init>"):
             ("V", True, "Disable tracking", "user-data model; Third Party Tracking forced off"),
     },
     # NYT Games:
@@ -759,11 +759,11 @@ REQUIRED_PARAMS = {
     "SnoreLab": {
         # The premium-status constructor: six booleans, then the expiry date and order id
         # reference types, then freeTrialAvailable.
-        ("Lkub;", "<init>"):
+        ("Ligc;", "<init>"):
             [["Z", "Z", "Z", "Z", "Z", "Z", "L", "L", "Z"]],
-        ("Ljnd;", "<init>"):
+        ("Lwde;", "<init>"):
             [["Landroid/content/SharedPreferences;", "L"]],
-        ("Ljnd;", "a"):
+        ("Lwde;", "a"):
             [[]],
         # AppsFlyer: the listener typealias resolves to com.appsflyer.share in DEX.
         ("Lcom/appsflyer/internal/AFa1tSDK;", "init"):
@@ -784,12 +784,12 @@ REQUIRED_PARAMS = {
                     "Lcom/appsflyer/share/attribution/AppsFlyerRequestListener;",
                 ],
             ],
-        ("Lez2;", "<init>"):
+        ("Lg53;", "<init>"):
             [["L", "L", "I", "I", "Ljava/util/List;", "Z", "Z", "Z", "L"]],
         # The user-data model has the 18-argument constructor (also used by the generated
         # copy) and the 19-argument masked synthetic for default arguments; both default
         # permissionThirdPartyTracking to true and both are patched.
-        ("Lund;", "<init>"):
+        ("Lgee;", "<init>"):
             [
                 [
                     "L", "L", "L", "L", "L", "L", "Z",
