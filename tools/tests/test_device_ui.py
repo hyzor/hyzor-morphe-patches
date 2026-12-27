@@ -19,7 +19,6 @@ APPS_WITHOUT_FLOW = {
     "foldersync",
     "imdb",
     "notesnook",
-    "nova",
     "nytgames",
     "nzb360",
     "oneweather",
