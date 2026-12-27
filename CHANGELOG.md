@@ -1,3 +1,9 @@
+## [1.28.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.0...v1.28.1-dev.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **solidexplorer:** require the XAPK for 3.6.9 ([5ba84a0](https://github.com/hyzor/hyzor-morphe-patches/commit/5ba84a0fe776659ad7e04749d260d7d02aadbd7c)), closes [#224](https://github.com/hyzor/hyzor-morphe-patches/issues/224)
+
 ## [1.28.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0...v1.28.0) (2026-12-27)
 
 ### ✨ New Features

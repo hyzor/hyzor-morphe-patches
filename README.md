@@ -21,7 +21,7 @@ by the same Morphe key keeps its data.
 [How each app's patches work](docs/app-summaries.md) covers the mechanics, limits and test records.
 
 <!-- PATCHES_START -->
-> **[v1.28.0](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.28.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**73 patches** across **18 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.28.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.28.1-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**73 patches** across **18 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
