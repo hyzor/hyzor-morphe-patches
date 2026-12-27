@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T01:19:17",
-  "description": "## [1.26.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.0...v1.26.1-dev.1) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* **chesscom:** stop the bonus time slider at zero ([79adcca](https://github.com/hyzor/hyzor-morphe-patches/commit/79adccaaed6bf90a8ee2523a1730929e95868762))\n\n### 🚀 Updated App Support\n\n* **chesscom:** support 4.10.40-googleplay ([02c0d8f](https://github.com/hyzor/hyzor-morphe-patches/commit/02c0d8f8df54814e8ad81d7e6777d7c643774029))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.26.1-dev.1/patches-1.26.1-dev.1.mpp",
+  "created_at": "2026-12-27T01:25:10",
+  "description": "## [1.27.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.1-dev.1...v1.27.0-dev.1) (2026-12-27)\n\n### ✨ New Features\n\n* **chesscom:** add Disable tracking ([01d3e70](https://github.com/hyzor/hyzor-morphe-patches/commit/01d3e70d3d48f681c80e09c445dcde7dcdfd4269))\n\n### 🐛 Bug Fixes\n\n* **chesscom:** stop Crashlytics before consent is known ([2ef7a7a](https://github.com/hyzor/hyzor-morphe-patches/commit/2ef7a7aff653f343482e9373ffb189fa294a4cb7))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.27.0-dev.1/patches-1.27.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.26.1-dev.1"
+  "version": "1.27.0-dev.1"
 }
