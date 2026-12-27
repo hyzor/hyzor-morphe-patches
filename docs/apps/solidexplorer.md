@@ -2,7 +2,7 @@
 
 Package `pl.solidexplorer2`, supported targets `3.6.9` (stable, versionCode `306091`,
 minSdk 23) and `3.7.3b` (beta, versionCode `307031`, minSdk 29),
-declared as XAPK and APKM.
+declared as `XAPK_REQUIRED` and `APKM`.
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/`](../../patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/).
 
 Both patches are on by default.
@@ -15,9 +15,15 @@ the modules from Play ([details](#known-issues-and-limits)). When this was writt
 **Morphe Manager's download button doesn't lead to that file**, so users have to download it themselves and select it
 in Manager, which accepts the XAPK. Morphe's server picks the link, and its maintainer says it uses Uptodown only when
 APKMirror has no match ([morphe-manager#1408](https://github.com/MorpheApp/morphe-manager/issues/1408)). 3.6.9 is
-declared as XAPK because that is the file to use, but this didn't steer the link: on 2026-12-27, after v1.27.0-dev.5
-was released, 3.6.9 went to APKCube and 3.7.3b to a web search. The notes on the targets in `Constants.kt` also tell
-users, but the download dialog lists them only in expert mode.
+declared as `XAPK_REQUIRED`, as Morphe suggested in
+[morphe-manager#1722](https://github.com/MorpheApp/morphe-manager/issues/1722#issuecomment-8114786217). Whether that
+steers the link is not known yet: recheck it after the release. Plain `XAPK` didn't: on 2026-12-27, after v1.27.0-dev.5,
+3.6.9 went to APKCube, later that day to APKMirror, and 3.7.3b to a web search. The notes on the targets in
+`Constants.kt` also tell users, but the download dialog lists them only in expert mode.
+
+Keep 3.7.3b as `APKM`, the only type found for it, and don't list 3.6.9 before it: Manager keeps the first file type it
+finds for a package, so the beta would count as `XAPK_REQUIRED` too. Manager's search URL doesn't include the type, and
+Manager enforces `_REQUIRED` only for plain APKs, so it still accepts an APKM for 3.6.9.
 
 To check the link again, include the versionCode as Manager does, because the result differs without it: request
 `https://api.morphe.software/v2/web-search/pl.solidexplorer2~3.6.9~arm64-v8a~306091` and follow the redirects.
