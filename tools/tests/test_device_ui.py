@@ -20,7 +20,6 @@ APPS_WITHOUT_FLOW = {
     "notesnook",
     "oneweather",
     "sleep",
-    "snorelab",
 }
 
 
