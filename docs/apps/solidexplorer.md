@@ -210,6 +210,10 @@ during the flow; reinstalling the app resets it). There is no usage-statistics c
   - The standalone `pl.solidexplorer.plugins.ftpserver` 1.2.5 plugin doesn't work with 3.7.x: `g.n` excludes it and the
     plugin API classes it uses are gone.
   - FTP Server isn't a paid add-on: `ProFeaturesFragment` lists only **Secure FTP with TLS** (`FTPES`) as Pro.
+- **WebFS shows `Unable to start file sharing` for any startup error.** `WeBFSServerFragment` catches every exception
+  and only logs it, under the `SolidExplorer` tag, so ask for a logcat. One confirmed cause is another app using its
+  default port, 8081 (`BindException`, `EADDRINUSE`). **⋮ → Change port** on the File sharing screen gets around it.
+  [#224](https://github.com/hyzor/hyzor-morphe-patches/issues/224) reports the same message; its cause isn't confirmed.
 
 ## Verification
 
@@ -221,6 +225,10 @@ changed. 3.6.9 came from an XAPK, not APKMirror's APKM.
 storage analyzer opens, all paid icon sets listed, `FA: App measurement deactivated via the manifest`. By hand:
 **Paper** applies with no paywall, and no ads in the drawer or file list. The ad permissions stay in the manifest,
 because *Disable telemetry* only turns collection off.
+
+WebFS on the same phone and version (2026-12-27, by hand, patched from Uptodown's XAPK with the CLI): it starts, serves
+its login page to a desktop browser, restarts, and runs alongside FTP Server. With port 8081 taken it fails as described
+above, and works on 8090.
 
 The unpatched 3.6.9 was run on the same phone with a Play account that owns the one-time purchase. It thanks the user
 for the purchase, but has no **Pro** badge and no Paper or Shadow icon sets, so those two checks prove the patch works.
@@ -253,5 +261,6 @@ Not exercised:
   spins forever and "Unable to restore purchase" snackbars appear, on the stock app too. That is not a patch
   regression.
 - **Analytics actually stopping**: there is no upload to observe either way.
+- **WebFS after its login page**: signing in, browsing and transferring files.
 - Folder encryption, backup sync and the paywall screens in general.
 - A real `SUBSCRIBER` account, which the patch deliberately leaves alone.

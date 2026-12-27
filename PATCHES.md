@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.28.1** (`main`) · **73 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.28.2-dev.1** (`dev`) · **73 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -147,7 +147,7 @@
 
 | Patch | Details |
 |---|---|
-| **Disable telemetry** | Stops Nova's telemetry and ad traffic at the source: the analytics consent gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session Replay), the Novalytics raw-data upload, and the ad-mediation configuration fetch. Nothing the launcher does changes; for a fully offline launcher use the internet patch. |
+| **Disable telemetry** | Stops Nova's telemetry and ad traffic at the source: the analytics consent gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session Replay), the Novalytics usage recorder and its upload, and the ad-mediation configuration fetch. Nothing the launcher does changes; for a fully offline launcher use the internet patch. |
 | **Enable Prime** | Unlocks Nova Launcher Prime by starting the app in the prime state and reporting an active subscription, so the settings and features gated on Prime are available. |
 | **Remove AI and promotions** | Removes what is not part of a launcher: Nova AI, Nova Agents, Quick Actions, Nova Mobile, rewards, the beta program, Nova Plus offers, rating prompts and win-back notifications. |
 | **Remove internet &amp; tracking permissions** | Removes the INTERNET permission for an OS-enforced offline mode, together with the ad-tracking and licence-check permissions, and disables the Branch Search, Audience Network, FCM and Google Play Services measurement components. |
