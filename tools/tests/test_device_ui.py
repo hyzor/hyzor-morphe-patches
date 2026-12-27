@@ -20,7 +20,6 @@ APPS_WITHOUT_FLOW = {
     "imdb",
     "notesnook",
     "nytgames",
-    "nzb360",
     "oneweather",
     "sleep",
     "snorelab",
