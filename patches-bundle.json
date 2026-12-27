@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T02:22:17",
-  "description": "## [1.27.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0-dev.2...v1.27.0-dev.3) (2026-12-27)\n\n### 🚀 Updated App Support\n\n* **snorelab:** support 2.34.1.8988 ([42bb0b9](https://github.com/hyzor/hyzor-morphe-patches/commit/42bb0b9ea346d0b26cd5f30c0709c22882fa59d7))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.27.0-dev.3/patches-1.27.0-dev.3.mpp",
+  "created_at": "2026-12-27T02:36:24",
+  "description": "## [1.27.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0-dev.3...v1.27.0-dev.4) (2026-12-27)\n\n### 🚀 Updated App Support\n\n* **trakt:** support 3.34.2 ([06c980f](https://github.com/hyzor/hyzor-morphe-patches/commit/06c980fe5932696f91a3a454765230d4c2268554))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.27.0-dev.4/patches-1.27.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.3"
+  "version": "1.27.0-dev.4"
 }
