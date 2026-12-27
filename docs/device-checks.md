@@ -44,12 +44,17 @@ If the user asks for an uninstall, reinstall the stock build, grant its runtime 
 ## Automated checks
 
 ```bash
-python3 tools/device_test.py .tmp/<app>/<version>/out/<patched>.apk   # a phone also needs --serial and --physical
+uv run tools/device_test.py .tmp/<app>/<version>/out/<patched>.apk   # a phone also needs --serial and --physical
 ```
 
 It installs over the existing app, cold-starts it and checks the version, crashes, ad permissions and the Analytics
 log line. Then it runs the app's flow from `tools/device_flows/<app>.py`, which walks the screens and checks what the
 patches change. Screenshots and logs go to `.tmp/<app>/<version>/`.
+
+`uv run` installs the pinned [uiautomator2](https://github.com/openatx/uiautomator2) on first use; its version is at
+the top of the script. It replaced `uiautomator dump`, which took 2.6 s per read instead of 0.3 s on a Pixel 9 and
+failed on moving screens. Its helper stays on the device as `/data/local/tmp/u2.apk`, which is safe to delete.
+`adb shell uiautomator dump` can't run at the same time as a test.
 
 | Exit code | Meaning | What to do |
 |---|---|---|
@@ -63,7 +68,15 @@ patches change. Screenshots and logs go to `.tmp/<app>/<version>/`.
 follow it with a `ui.require`, so a moved button is noticed. Never sign in, buy anything or leave a setting changed,
 except permissions the first run asks for. Set `DISABLES_ANALYTICS = True` if the default patches turn Google
 Analytics off.
-An app without a flow only gets the shared checks, so add one the next time you work on that app.
+
+`ui.restart` starts the app again, for changes that only show then. `ui.check_removed_permissions` checks permissions
+other than the ad ones, and `ui.device.screen_colors` returns the colors on the screen, for a theme patch.
+
+On a TV, use `ui.select` instead of `ui.tap`. It presses a direction key until the target has the focus, then presses
+OK, so an extra menu item doesn't break the flow. `ui.press` sends any other key and `ui.type` fills in a
+text field. If the app needs a file from the network, such as a playlist, `ui.device.serve` offers one to the device.
+
+Every app needs a flow; the rules are in [AGENTS.md](../AGENTS.md#device-tests).
 
 ## Per-app checks
 

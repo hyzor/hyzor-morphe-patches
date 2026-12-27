@@ -245,3 +245,7 @@ backup/restore, the Plus tier, the Korean consent flow and a packet capture. *Ma
 settings row and was not opened.
 
 The **Hide apps** list can be empty if settings are opened before the app drawer has been opened once.
+
+`tools/device_test.py` on a physical Pixel 9 (Android 17, 2026-12-27, the installed 9.0.9 build) passes: the
+version row says **Nova Prime**. It doesn't cover the home screen, telemetry or the removed permissions. The
+unpatched app was not rerun, because that would erase the app's data.

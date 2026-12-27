@@ -153,6 +153,10 @@ Delivery of an actual push was not tested.
 
 ## Verification
 
+`tools/device_test.py` (2026-12-27, physical Pixel 9, Android 17, 6.110.2 Super, signed in): every check passes. It
+covers the Super Dashboard with **Unlimited energy**, Analytics and the ad permissions.
+The unpatched app was not run, because replacing the installed app would erase its data.
+
 **Static.** The six patches other than *GmsCore support* apply with `--validate` to both targets (Morphe
 Desktop 2.8.0 for 6.110.2). Super makes 14 of 92,714 classes mutable on 6.110.2, MAX 30. The patched DEX
 and manifest were read back on both: login signal swap, premium fields, `EnergyConfig`, RampUp timer
