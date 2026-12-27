@@ -8,6 +8,7 @@ about sign-in, phones and leaving the build installed are in [AGENTS.md](../AGEN
 1. **Check the device** with `tools/check-device.sh` (`--wait 300` polls for five minutes). If there is none, ask
    the user to start one.
 2. **Build and apply** with `--validate` ([command](../AGENTS.md#morphe-cli-and-signing)).
+   `tools/device_test.py <patched.apk>` then [automates](#automated-checks) steps 3 and 5 and part of step 6.
 3. **Install.** The same signer updates in place and keeps data; use `adb install-multiple` for split output:
 
    ```bash
@@ -39,6 +40,28 @@ about sign-in, phones and leaving the build installed are in [AGENTS.md](../AGEN
    the UI cannot reach a feature, check the patched DEX (`jadx`, `baksmali` or `dexdump`) and say it is static only.
 
 If the user asks for an uninstall, reinstall the stock build, grant its runtime permissions again and force-stop it.
+
+## Automated checks
+
+```bash
+python3 tools/device_test.py .tmp/<app>/<version>/out/<patched>.apk   # a phone also needs --serial and --physical
+```
+
+It installs over the existing app, cold-starts it and checks the version, crashes, ad permissions and the Analytics
+log line. Then it runs the app's flow from `tools/device_flows/<app>.py`, which walks the screens and checks what the
+patches change. Screenshots and logs go to `.tmp/<app>/<version>/`.
+
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | all checks passed | do the checks the flow doesn't cover |
+| 1 | a check failed or the app crashed | fix the patch |
+| 2 | the test could not run | read the error (device, APK or tools) |
+| 3 | a screen isn't where the flow expects it | look at `device-test-flow-changed.png` and update the flow |
+
+**Writing a flow:** copy an existing one. Move with `ui.tap` and `ui.require`, and record a patch's effect with
+`ui.check`. Prefer a resource ID (`#pro_badge`) or a visible text. Use `ui.tap_at` only for icons without either, and
+follow it with a `ui.require`, so a moved button is noticed. Never sign in, buy anything or leave a setting changed.
+An app without a flow only gets the shared checks, so add one the next time you work on that app.
 
 ## Per-app checks
 
