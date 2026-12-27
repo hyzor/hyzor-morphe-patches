@@ -1,13 +1,27 @@
 # Solid Explorer
 
-Package `pl.solidexplorer2`, supported target `3.7.2b` (versionCode `307021`, APKM, minSdk 29).
+Package `pl.solidexplorer2`, supported targets `3.6.9` (stable, versionCode `306091`,
+minSdk 23) and `3.7.3b` (beta, versionCode `307031`, minSdk 29),
+declared as XAPK and APKM.
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/`](../../patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/).
 
 Both patches are on by default.
 
+**Patch Uptodown's file when it has the version you want.** Its 3.6.9 XAPK includes the FTP Server, pCloud, S3 and WebFS
+modules. APKMirror's files don't, and a patched app can't install them from Play
+([details](#known-issues-and-limits)). When this was written, 3.7.3b was only on APKMirror.
+
+Morphe Manager's download button gets its link from Morphe's server, which matches the file type we declare
+([morphe-manager#1033](https://github.com/MorpheApp/morphe-manager/issues/1033)) and uses Uptodown only when APKMirror
+has no match. So 3.6.9 is declared as XAPK, to steer it to Uptodown. Whether that works can only be checked once it is
+released: request `https://api.morphe.software/v2/web-search/pl.solidexplorer2~3.6.9~arm64-v8a` and read the redirect.
+Before the release it went to APKCube (contents not checked). The notes on the targets in `Constants.kt` also tell
+users, but the download dialog lists them only in expert mode. Manager's source accepts any split bundle whichever
+type is declared; that was not tried on a device.
+
 ## Port notes
 
-"Enable Pro" is a port of the Solid Explorer 3.6.1 patch in
+"Enable Pro" was originally ported from the Solid Explorer 3.6.1 patch in
 [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches). The `isPro()` condition
 and "Disable telemetry" are adapted from
 [BholeyKaBhakt/android-patches-xtra](https://github.com/BholeyKaBhakt/android-patches-xtra),
@@ -16,26 +30,24 @@ both GPLv3. The `isInitialized` preset replaces that upstream set's fix for
 `FeatureGate.isApplicable()` to true; see
 [Features that wait for the licensing manager to start](#features-that-wait-for-the-licensing-manager-to-start).
 
-The tested artifact is the APKMirror APKM (`base.apk` plus one `arm64-v8a` split). All of the patched code
-is in `base.apk`.
+All of the patched code is in the base APK. R8 renames the licensing classes in 3.7.x but not in 3.6.x, so one
+set of fingerprints finds them in both by what survives:
 
-R8 renames almost everything the patches touch, so every name is derived structurally. In 3.7.2b:
+| Role | 3.6.9 | 3.7.3b | Anchor |
+|---|---|---|---|
+| `LicenseDetails` | same name | `ef4` | `"LicenseDetails(state="` in its `toString()` |
+| state field | `a` | `a` | the constructor's only write of a `LicenseState` field |
+| `LicensingManager` | same name | `licensing.k` | `"initialize() done: state="` in `initialize(...)` |
+| `isInitialized` | same name | `k.c` | the only `sput-boolean` in `initialize(...)` |
+| `LicenseState` constants | same names | single letters | the constant's name string in `<clinit>` |
+| `SEApp.setAnalyticsEnabled` | same name | `SEApp.q` | the only static `(Z)V` on `SEApp` that writes a static boolean |
 
-| Role | 3.7.2b |
-|---|---|
-| `LicenseDetails` | `ff4` (state field `a`) |
-| `LicensingManager` / `isInitialized` | `pl.solidexplorer.licensing.k` / `k.c` |
-| `FeatureGate` | `licensing.f` |
-| `SEApp.setAnalyticsEnabled` | `SEApp.q` (analytics flag `S`) |
-
-`LicensingManager.initialize(...)` takes obfuscated helper types that move with each build, so its
-fingerprint does not pin the parameter list: the `"initialize() done: state="` string plus the sole
-`sput-boolean` onto the manager identify it. The `<clinit>` anchor does not pin the StateFlow
-implementation type for the same reason.
+3.6.9 has two `LicenseDetails` constructors, and the default-argument one delegates to the other. 3.7.3b has one,
+with Kotlin's default-argument mask as its last parameter. Only the constructor that writes the field is hooked.
 
 ## How the app decides you are Pro
 
-Solid Explorer keeps the license decision in one immutable record, `LicenseDetails` (`ff4` in 3.7.2b), with
+Solid Explorer keeps the license decision in one immutable record, `LicenseDetails` (`ef4` in 3.7.3b), with
 fields in declaration order:
 
 ```text
@@ -55,9 +67,9 @@ record:
 - `FeatureGate.isAccessGranted()` (`licensing.f.d()`) is
   `PRO_SET.contains(LicensingManager.currentLicenseDetails.state)`. The Pro gates — folder
   encryption, storage analyser, backup sync, icon sets — are all built on it.
-- `isPro()` (`ff4.b()`) is the same predicate, compiled as `ordinal() == 5 || ordinal() == 6`.
-- `isLicensed()` (`ff4.a()`) is `isPro() || state == LEGACY_PREMIUM`.
-- `isStateResolved()` (`ff4.c()`) is "not CHECKING, ERROR or UNKNOWN".
+- `isPro()` (`ef4.b()`) is the same predicate, compiled as `ordinal() == 5 || ordinal() == 6`.
+- `isLicensed()` (`ef4.a()`) is `isPro() || state == LEGACY_PREMIUM`.
+- `isStateResolved()` (`ef4.c()`) is "not CHECKING, ERROR or UNKNOWN".
 - The ads and paywalls compare the raw field: drawer and settings code checks
   `state == UNLICENSED` and `state == LEGACY_PREMIUM` directly off the record, so the field
   itself has to be rewritten, not a getter.
@@ -70,36 +82,23 @@ Play Billing reconciliation, and every one of those paths funnels through the si
 
 ## Enable Pro
 
-At the end of `LicenseDetails.<init>`, if `isPro()` is false the state is rewritten to
-`PREMIUM_PRO`:
+At the end of the `LicenseDetails` constructor, any state other than `SUBSCRIBER` is rewritten to `PREMIUM_PRO`:
 
 ```smali
-invoke-virtual {p0}, LicenseDetails;->isPro()Z
-move-result v0
-if-nez v0, :keep
-sget-object v0, LicenseState;->PREMIUM_PRO:LicenseState;
-iput-object v0, p0, LicenseDetails;->a:LicenseState;
+iget-object p1, p0, LicenseDetails;->state
+sget-object p2, LicenseState;->SUBSCRIBER
+if-eq p1, p2, :keep
+sget-object p1, LicenseState;->PREMIUM_PRO
+iput-object p1, p0, LicenseDetails;->state
 :keep
-return-void
 ```
 
-Why `isPro()` rather than the ads check: the ads check only matches `UNLICENSED`, so a record
-in `TRIAL`, `ERROR`, `UNKNOWN` or `CHECKING` was left locked. That matters on devices where
-the license does not resolve — the app explicitly falls back to `ERROR` ("State unresolved
-after initialize — falling back to ERROR", and `LicensingManager` does the same when the
-billing client cannot be set up and the license cache is empty), and `isStateResolved()`
-reports those states as unresolved. `isPro()` is "not already entitled", so it covers them,
-while `SUBSCRIBER` and `PREMIUM_PRO` are left alone and a real subscriber keeps the
-subscriber UI instead of being relabelled.
+Patching only `UNLICENSED`, which is what the ads check matches, would leave `TRIAL`, `ERROR`, `UNKNOWN` and
+`CHECKING` locked. That matters where the license does not resolve: the app falls back to `ERROR` when the
+billing client cannot be set up and the license cache is empty. A real subscriber keeps the subscriber UI.
 
-No name is hard-coded: the state field comes from the constructor's own `iput-object`; the `isPro()` name
-comes from a structural fingerprint (`Enum.ordinal()` against the literals 5 and 6; the sibling predicates
-have no `ordinal()` call); and the `PREMIUM_PRO` constant's field comes from `LicenseState.<clinit>` (the
-first `sput-object` of a `LicenseState` field after the `"PREMIUM_PRO"` string). The patch fails with an
-actionable message if any derivation is not unique. It also checks that the constructor has a free local
-for `v0`: with none, `v0` would alias `p0` and the injected `move-result` would corrupt `this`, which only
-shows as a runtime `VerifyError`. The constructor takes six arguments
-(`LicenseState, String, Long, Long, String, int`), the `int` being Kotlin's default-argument mask.
+The hook reuses `p1` and `p2`, which are no longer read at that point, because the constructor has a single
+local in 3.6.9.
 
 Only the state is forged: the product id, the trial dates and the rest of the record are what
 the app received, and nothing server-side changes.
@@ -116,7 +115,7 @@ stays false. Every feature gated on that flag then stays hidden instead of merel
 - the account screen's licensing switch stays invisible, and the folder-encryption legacy-premium check
   reads the same flag.
 
-R8 inlined `FeatureGate.isApplicable()` into direct reads of the field, so there is no method left to force.
+In 3.7.x R8 inlined `FeatureGate.isApplicable()` into direct reads of the field, so there is no method to force.
 The patch presets the flag where the class is initialized instead: it derives the field's name from the sole
 `sput-boolean` in `initialize(...)` and appends `const/4 v0, 0x1` + `sput-boolean` at the end of
 `LicensingManager.<clinit>`. `initialize(...)` still runs when explicitly forced. The manager's
@@ -133,7 +132,7 @@ device with working Play Billing.
 
 ## Disable telemetry
 
-`SEApp.setAnalyticsEnabled(boolean)` (`q` in 3.7.2b) is the app's single
+`SEApp.setAnalyticsEnabled(boolean)` (`q` in 3.7.3b) is the app's single
 analytics/Crashlytics switch, called from `SEApp.onCreate` (with the `analytics_enabled`
 preference), from its preference listener and from `OnboardingActivity`'s consent handling.
 The patch overwrites the argument register at method entry:
@@ -145,9 +144,9 @@ const/4 p0, 0x0
 That is deliberate rather than an early `return-void`: the original body then stores
 `analyticsEnabled = false`, skips creating the analytics tracker and crash
 service, and tells any instance that already exists to stop collecting. An early return would
-leave the field as the caller set it. The fingerprint anchors on the `sput-boolean` of
-`SEApp`'s only static boolean field plus the `FirebaseAnalytics.getInstance` call that creates
-the tracker, not on the obfuscated method/field letters.
+leave the field as the caller set it. The fingerprint anchors on the
+class, the static `(Z)V` signature and the write of a static boolean field on `SEApp`, not on the
+obfuscated method/field letters.
 
 A second, internal `patch` block pins the Firebase and Google Analytics collection flags in
 `AndroidManifest.xml`. The stock manifest ships
@@ -162,7 +161,8 @@ only silences reporting.
 
 ## First-run onboarding
 
-Walked on a clean install of 3.7.2b. Stock and patched builds show the same flow:
+Walked on clean installs of 3.6.9 and 3.7.2b, which match. 3.7.3b was only installed as an update.
+Stock and patched builds show the same flow:
 
 1. `OnboardingActivity`, page 1: "Welcome, dear User!" → **Let's start!**
 2. Page 2: "What will you use Solid Explorer for?" (Cloud storage / Network & NAS /
@@ -181,34 +181,45 @@ during the flow; reinstalling the app resets it). There is no usage-statistics c
 
 ## Known issues and limits
 
-- **On-demand modules (FTP Server) fail with `-15` on a default patched build.** The FTP Server
-  feature is not in the stock APKM; `base.apk` only carries `FTPServerPluginProxy`
-  (`pl.solidexplorer.plugins.ftpserver`), which loads
-  `pl.solidexplorer.plugins.ftpserver.FTPServerPlugin` reflectively once the Play dynamic
-  feature module `ftpserver` is installed. The manifest fuses only `base,iconpacks`
-  (`com.android.dynamic.apk.fused.modules`), and the APKMirror APKM ships only `base.apk` plus
-  the `arm64-v8a` config split. Tapping **Install** goes through `ms2`
-  (`FeatureInstallManager`) into Play Core's real `SplitInstallManager`, which asks the Play
-  Store for the module. A re-signed/sideloaded build is not Play-owned, so Play returns
-  `APP_NOT_OWNED` (`-15`) and `yb5` shows `Installation failed. (-15)`. This is not caused by
-  the Pro patch; a stock APKM installed outside Play fails the same way. The module's code is
-  not in the APK, and Play will not deliver it to a different signing key. Unlike the shared
-  `X-Android-Cert` spoof (a header the app itself sends), this check runs in the Play Store
-  process against the installed package's real certificate, which a patch in
-  `pl.solidexplorer2` cannot alter. The app contains Play Core's local-testing path
-  (`local_testing_dir` / `FakeSplitInstallManager`), but it needs a version-matched split APK
-  from a Play-owned stock install and no shipped patch wires it up. The legacy standalone
-  `pl.solidexplorer.plugins.ftpserver` 1.2.5 plugin is not compatible with 3.7.x (`g.n` excludes
-  it, and the plugin API classes it uses are gone). The same limitation applies to the other
-  on-demand feature modules (`pcloud`, `s3`, `webfs`). FTP Server itself is not a paid add-on:
-  `ProFeaturesFragment` lists only **Secure FTP with TLS** (`FTPES`) as Pro, and Play's
-  "paid add-on" footnote belongs to Mega.
+- **On-demand modules (FTP Server) failed with `-15` on a patched 3.7.x build.** The `ftpserver`, `pcloud`, `s3` and
+  `webfs` modules hold the code for these features. They are on-demand in both 3.6.x and 3.7.x, so whether a patched
+  build has them depends on the file that was patched:
+  - **With the modules:** the 3.6.9 XAPK used here includes all four, and Morphe merges them into the patched APK. The
+    FTP Server screen then opens without an install step (starting the server was not tested).
+  - **Without them:** APKMirror's APKMs, including its 3.6.9 and 3.7.3b, have only `base.apk` and ABI splits.
+    `FTPServerPluginProxy` loads
+    `FTPServerPlugin` once Play has delivered the module: **Install** goes through `ms2` (`FeatureInstallManager`) to
+    Play Core's `SplitInstallManager`. Play answers `APP_NOT_OWNED` (`-15`), shown by `yb5` as
+    `Installation failed. (-15)`.
+  - **Owning the app isn't enough on a patched build.** With a Play account that owns the app, patched 3.7.3b still got
+    `-15` ("The app is not owned by any user on this device"; Pixel 9, 2026-12-27). An original, sideloaded 3.7.2b did
+    download the module with such an account (reported, not reproduced here). The likely difference is the signing
+    key, which a patch in the app can't change.
+  - Play Core's local-testing path (`local_testing_dir` / `FakeSplitInstallManager`) is in the app, but needs a
+    version-matched split APK, and no patch wires it up.
+  - The standalone `pl.solidexplorer.plugins.ftpserver` 1.2.5 plugin doesn't work with 3.7.x: `g.n` excludes it and the
+    plugin API classes it uses are gone.
+  - FTP Server isn't a paid add-on: `ProFeaturesFragment` lists only **Secure FTP with TLS** (`FTPES`) as Pro.
 
 ## Verification
 
-Morphe CLI 2.8.0 (2026-12-21), applied with `--validate`: 4 classes mutable, all hooks and the twelve
-manifest keys read back from the patched APK. Fresh install on an emulator (Android 16, x86_64, running the
-arm64 APKM through ARM translation):
+Morphe CLI 2.8.0 (2026-12-27), both targets applied with `--validate`: 3 classes mutable each. A bytecode diff
+against stock shows only the `LicenseDetails` constructor, `LicensingManager.<clinit>` and the analytics switch
+changed. 3.6.9 came from an XAPK, not APKMirror's APKM.
+
+3.6.9 on a physical Pixel 9 (Android 17, 2026-12-27, clean install, `tools/device_test.py`): no crash, **Pro** badge,
+storage analyzer opens, all paid icon sets listed, `FA: App measurement deactivated via the manifest`. By hand:
+**Paper** applies with no paywall, and no ads in the drawer or file list. The ad permissions stay in the manifest,
+because *Disable telemetry* only turns collection off.
+
+The unpatched 3.6.9 was run on the same phone with a Play account that owns the one-time purchase. It thanks the user
+for the purchase, but has no **Pro** badge and no Paper or Shadow icon sets, so those two checks prove the patch works.
+The storage analyzer opens there too, so that check only shows that the patch doesn't break it.
+
+3.7.3b on the same phone (2026-12-27, APKMirror's APKM, in-place update from 3.6.9): the same automated checks pass.
+
+The last full manual round was 3.7.2b on an emulator (2026-12-21, Android 16, x86_64, running the arm64 APKM through ARM
+translation), with the previous Enable Pro hook, which called `isPro()` instead of comparing the state:
 
 | Check | Result |
 |---|---|

@@ -104,7 +104,9 @@ python3 tools/download_app.py <app> <older-version> --allow-older
 
 It creates the version directory and saves the file in `in/`. The variant (container, ABIs, DPI and language
 splits) is matched to the last accepted stock file of that app. It tries APKMirror, then Uptodown, then APKPure;
-Projectivy also gets the GitHub universal APK. APKMirror does not always carry the current build: SnoreLab is
+Projectivy also gets the GitHub universal APK. Mirrors can package the same version
+differently: the tool notes when a file lacks feature modules that an earlier one had, and tries Uptodown first for
+Solid Explorer because of that. APKMirror does not always carry the current build: SnoreLab is
 stale there, and 1Weather and Sleep are often newer elsewhere.
 
 If every source fails, or there is no previous file to match, it prints the links, the expected variant and the

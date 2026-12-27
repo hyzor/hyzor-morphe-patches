@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -134,6 +135,56 @@ class MirrorParsingTest(unittest.TestCase):
         releases = cu.parse_apkmirror_feed(feed)
         self.assertEqual(len(releases), 1)
         self.assertEqual(releases[0].version, "16.0.0 TV")
+
+
+
+class SourceOrderTest(unittest.TestCase):
+    def test_a_preferred_source_comes_first(self):
+        orders = {app.folder: da.source_order(app) for app in cu.discover_apps()}
+        self.assertEqual(orders["solidexplorer"], ["uptodown", "apkmirror", "apkpure"])
+        self.assertEqual(orders["projectivy"], ["apkmirror", "github", "uptodown", "apkpure"])
+        self.assertEqual(orders["trakt"], ["apkmirror", "uptodown", "apkpure"])
+
+
+class FeatureModulesTest(unittest.TestCase):
+    PACKAGE = "com.example.app"
+
+    def bundle(self, root, version, *names):
+        path = Path(root) / version / "in" / f"app-{version}.xapk"
+        path.parent.mkdir(parents=True)
+        with zipfile.ZipFile(path, "w") as archive:
+            for name in names:
+                archive.writestr(name, b"")
+        return path
+
+    def test_reports_modules_that_an_earlier_file_had(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.bundle(root, "1.0", "com.example.app.apk", "config.arm64_v8a.apk", "ftpserver.apk", "s3.apk")
+            new = self.bundle(root, "1.1", "base.apk", "split_config.sv.apk", "split_s3.apk", "split_s3.config.sv.apk")
+            self.assertEqual(da.feature_modules(new, self.PACKAGE), {"s3"})
+            self.assertEqual(da.missing_modules(new, self.PACKAGE, Path(root)), {"ftpserver"})
+
+    def test_configuration_splits_are_not_modules(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.bundle(root, "1.0", "base.apk", "config_arm64_v8a.apk")
+            new = self.bundle(root, "1.1", "base.apk", "config.arm64_v8a.apk")
+            self.assertEqual(da.missing_modules(new, self.PACKAGE, Path(root)), set())
+
+    def test_a_damaged_earlier_file_is_skipped(self):
+        with tempfile.TemporaryDirectory() as root:
+            damaged = self.bundle(root, "1.0", "base.apk", "s3.apk")
+            # Breaks only the last entry of the file list, so the file still passes as a ZIP.
+            head, tail = damaged.read_bytes().rsplit(b"PK\x01\x02", 1)
+            damaged.write_bytes(head + b"XXXX" + tail)
+            self.assertTrue(zipfile.is_zipfile(damaged))
+            self.bundle(root, "1.1", "base.apk", "ftpserver.apk")
+            new = self.bundle(root, "1.2", "base.apk")
+            self.assertEqual(da.missing_modules(new, self.PACKAGE, Path(root)), {"ftpserver"})
+
+    def test_a_first_file_misses_nothing(self):
+        with tempfile.TemporaryDirectory() as root:
+            only = self.bundle(root, "1.0", "base.apk")
+            self.assertEqual(da.missing_modules(only, self.PACKAGE, Path(root)), set())
 
 
 if __name__ == "__main__":
