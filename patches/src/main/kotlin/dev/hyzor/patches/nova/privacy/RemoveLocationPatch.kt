@@ -41,7 +41,7 @@ val removeLocationPatch = patch(
     description = "Removes Nova's approximate and precise location permissions, preventing it " +
         "from accessing device location. Location-based features that require these permissions " +
         "stop working.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(NOVA_LAUNCHER)
 
