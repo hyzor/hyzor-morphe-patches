@@ -163,10 +163,13 @@ both location permissions (and also removes `ACCESS_BACKGROUND_LOCATION` if a la
 adds it). It fails if either foreground permission is missing, so a manifest change cannot
 silently turn the patch into a no-op.
 
-With both permissions removed, Nova cannot read approximate or precise device location. This
-also disables features that depend on location, including automatic location for weather. The
-patch is opt-in so users who want those features can keep them. It is independent of *Disable
-telemetry* and *Remove internet & tracking permissions*.
+With both permissions removed, Nova cannot read approximate or precise device location. The
+visible effect with the default patches is **Style → Mode → Auto → Location enhancement**, which
+uses the location for exact sunrise and sunset times: it now answers "Permission required". Auto
+itself still works and takes its times from the time zone. Weather can't use the device location
+either, but it already needs the `INTERNET` permission that *Remove internet & tracking
+permissions* removes by default. The patch is opt-in so users who want these features can keep
+them, and it is independent of the other two privacy patches.
 
 ### Remove internet & tracking permissions
 
@@ -250,6 +253,10 @@ and the messaging flag were confirmed in the patched APK. On a physical Pixel 9 
   (`android_getaddrinfo failed: EAI_NODATA`/`EPERM`).
 - With `INTERNET` kept: no `Amplitude`, `rawDataLog` or mediation lines at cold start, and no denied network calls.
   The stock build was not run for comparison this time; on 9.0.8 it logged 3 `Amplitude` lines.
+- *Remove location permissions* (2026-12-27, same phone, updated in place): applied with `--validate` alone and on top
+  of the default set. Nova declares both permissions twice, as `uses-permission` and `uses-permission-sdk-23`, and all
+  four entries are gone. `pm grant` has no effect, and home, drawer and settings work without a crash. Weather with
+  `INTERNET` kept was not tested.
 
 Checked on 9.0.8 and not repeated: local search, and the `fiid-sync` wakelock (issue #203), which an older build held from
 launch and the build with the messaging flag did not. Real deep sleep was not measured. Checked on 9.0.7: the Themes
