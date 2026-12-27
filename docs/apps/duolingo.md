@@ -18,7 +18,7 @@ The same structural fingerprints cover both targets; only the obfuscated names d
 | Hook | 6.109.5 | 6.110.2 |
 |---|---|---|
 | Email login builder | `q5o.a(String, String, String)` (static) | `Lf8n;->b(String, String, String)` (static) |
-| `LoggedIn` state constructor | `gae0.<init>(User)` | `Lese0.<init>(User)` |
+| `LoggedIn` state constructor | `Lgae0.<init>(User)` | `Lese0.<init>(User)` |
 | debug `BuildTarget` class | `Luv3;`, field `a` | `Lux3`, field `a` |
 | login signal / empty singleton | `Luv30;` / `Lrv30;.a` | `Lga40;` / `Lda40;.a` |
 | dark palette `<clinit>` | `Lwqm;` | `Ld1n;` |
@@ -52,7 +52,7 @@ the helpers that read them (the paid-bit field-usage shape for `U0`, the `MaxHoo
 constructor for `T0`) instead of through `toString()`.
 
 The values are written into the `User` instance that the `LoggedIn` state wraps
-(`Lese0.<init>(User)` in 6.110.2, `gae0.<init>(User)` in 6.109.5), so only the signed-in account is
+(`Lese0.<init>(User)` in 6.110.2, `Lgae0.<init>(User)` in 6.109.5), so only the signed-in account is
 affected — opening a friend's profile still shows their real state — and the fields are set
 again every time the state is rebuilt from a fresh server user. `EnergyConfig`'s primary
 constructor gets `move p1, p2` and its Kotlinx default-args constructor gets `move p2, p3`
