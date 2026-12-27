@@ -149,7 +149,7 @@ Use the headings that apply:
 
 ## Device tests
 
-**The goal is a device test for every app.** `tools/device_test.py` is the standard way to test a patched build:
+**Every app has a device test.** `tools/device_test.py` is the standard way to test a patched build:
 
 ```bash
 uv run tools/device_test.py .tmp/<app>/<version>/out/<patched>.apk
@@ -160,7 +160,6 @@ the app's screens and checks what the patches change.
 
 - **A new app needs a passing flow before it is published**, so before its PR is merged into `dev`.
   CI fails without the flow file, but only you can confirm that it passes on a device.
-- **An existing app without a flow gets one** the next time its patches or supported versions change.
 - **Check what the patches change**, not only that the app starts. A useful check fails on the unpatched app.
 - **Say what the flow can't reach**, such as screens behind a sign-in. Test those by hand and record them in the
   handbook's Verification section.
