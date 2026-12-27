@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T07:22:41",
-  "description": "## [1.28.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.0-dev.1...v1.28.0-dev.2) (2026-12-27)\n\n### ✨ New Features\n\n* **nova-launcher:** add Remove AI and promotions ([7b9b946](https://github.com/hyzor/hyzor-morphe-patches/commit/7b9b946f368a702019a711db2d7f3b237cbdc1a0))\n\n### 🐛 Bug Fixes\n\n* **nova-launcher:** keep push registration working and tighten the debloat hooks ([5163025](https://github.com/hyzor/hyzor-morphe-patches/commit/51630252f0cc0b10346a91a66a10d3ecf31c5fd4))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.28.0-dev.2/patches-1.28.0-dev.2.mpp",
+  "created_at": "2026-12-27T07:30:51",
+  "description": "## [1.28.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0...v1.28.0) (2026-12-27)\n\n### ✨ New Features\n\n* **nova-launcher:** add opt-in location permission removal ([12c5fa2](https://github.com/hyzor/hyzor-morphe-patches/commit/12c5fa226e11933ade6f2b590111b391d16890d5))\n* **nova-launcher:** add Remove AI and promotions ([7b9b946](https://github.com/hyzor/hyzor-morphe-patches/commit/7b9b946f368a702019a711db2d7f3b237cbdc1a0))\n\n### 🐛 Bug Fixes\n\n* **nova-launcher:** keep push registration working and tighten the debloat hooks ([5163025](https://github.com/hyzor/hyzor-morphe-patches/commit/51630252f0cc0b10346a91a66a10d3ecf31c5fd4))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.28.0/patches-1.28.0.mpp",
   "signature_download_url": "",
-  "version": "1.28.0-dev.2"
+  "version": "1.28.0"
 }
