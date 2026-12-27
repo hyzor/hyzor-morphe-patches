@@ -170,7 +170,7 @@ Use the headings that apply:
 - Keep patches small and let the extension hold the logic. Document the *why* in KDoc above non-obvious
   patches and fingerprints.
 - Fail with an actionable `PatchException` that names the class, method or resource and the likely fix.
-- Support one version per app, unless there is a concrete reason to keep the previous one
+- Always support the latest stable version of an app, plus the latest beta when it is newer than that stable
   ([policy](docs/porting.md#supporting-a-new-app-version)).
 - Never describe a patch as unlocking a server entitlement: every patch here changes the client only.
 - Keep the README a short landing page, and keep this file to rules that always apply: details go in `docs/`,

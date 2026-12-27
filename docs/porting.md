@@ -20,8 +20,9 @@ including any suffix. Never mix two versions in one directory.
 `tools/new-workdir.sh <app> <version>` creates it, is safe to re-run, and prints the `in/` path to hand to
 whoever supplies the APK.
 
-**Old versions are the rollback store**, for when a developer ships a buggy build. Keep the current target plus up
-to two older versions per app; when a new one would exceed that, delete the oldest directory. In the older ones:
+**Old versions are the rollback store**, for when a developer ships a buggy build. Per app, keep
+the **two latest stable versions**, plus **one beta** when it is newer than the latest stable. Delete the other
+version directories once the new target is verified. In the versions that are no longer a target:
 
 - keep `in/` (the stock APK is the one file that is painful to replace), the known-good patched APK with its
   apply JSON, the logs, screenshots and notes;
@@ -63,8 +64,10 @@ If a new app needs another file or step, add it here in the same PR.
 
 ## Supporting a new app version
 
-The policy is **one solidly supported version per app**: port the patches to the new build and drop the old
-target. Keep a previous target only with a concrete reason, such as a stable fallback next to a beta.
+The policy is **always the latest stable version, plus the latest beta when it is newer than that stable**.
+Port the patches to the new build and drop the targets it replaces: a new stable replaces the old stable and any
+beta that isn't newer, and a new beta replaces only the old beta. While both are targets, every fingerprint has to
+match both builds, so apply and test each one.
 
 1. Get the stock file (see [below](#getting-the-stock-apk)).
 2. Run `python3 tools/verify_fingerprints.py .tmp/<app>/<version>/in/<file>` and note every `MISS`. It opens APK,
