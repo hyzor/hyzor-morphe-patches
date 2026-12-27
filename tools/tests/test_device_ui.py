@@ -131,6 +131,12 @@ class UiTest(unittest.TestCase):
             ui.type("http://host/?a=1&b=2")
         self.assertEqual(shell.call_args_list[0].args, ("input", "text", "'http://host/?a=1&b=2'"))
 
+    def test_scrolls_until_the_target_or_the_end(self):
+        ui = self.ui(node("One"), node("Two"), node("Three"))
+        self.assertEqual(ui.scroll_to("Two").text, "Two")
+        with self.assertRaisesRegex(du.FlowChanged, "Missing"):
+            ui.scroll_to("Missing")
+
     def test_settles_once_two_reads_match(self):
         ui = self.ui(node("Menu"))
         ui.settle()

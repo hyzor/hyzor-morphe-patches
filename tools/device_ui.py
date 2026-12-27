@@ -145,6 +145,20 @@ class Ui:
         self.device.shell("input", "tap", str(int(width * x)), str(int(height * y)))
         self.settle()
 
+    def scroll_to(self, target: str) -> Node:
+        """Scroll down until the target is visible."""
+        width, height = self.display_size()
+        x, start, end = (str(int(value)) for value in (width / 2, height * 0.7, height * 0.3))
+        previous = None
+        while (nodes := self.screen()) != previous:
+            node = next((node for node in nodes if node.matches(target)), None)
+            if node:
+                return node
+            previous = nodes
+            self.device.shell("input", "swipe", x, start, x, end, "400")
+            self.settle()
+        raise FlowChanged(f"no '{target}' down to the end of the page")
+
     def back(self) -> None:
         self.press("BACK")
 
