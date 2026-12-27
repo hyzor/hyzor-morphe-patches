@@ -545,6 +545,8 @@ TARGETS = {
              "account tier getter; every tier check reads it"),
         ("Lcom/chess/net/model/LoginData;", "getShow_ads"):
             ("Z", True, "No ads", "account show-ads flag"),
+        ("Lcom/chess/features/appsflyer/impl/AppsFlyerManager;", "initialize"):
+            ("V", True, "Disable tracking", "starts the AppsFlyer SDK"),
         ("Lcom/chess/entities/GameAnalysisPermissions;", "getCanCreate"):
             ("Z", True, "Unlimited Game Review", "can-review gate"),
         ("Lcom/chess/entities/GameAnalysisPermissions;", "getCanMoveFeedback"):

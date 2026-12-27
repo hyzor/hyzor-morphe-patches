@@ -471,18 +471,46 @@ the **hyzor's Patches** row at the top of More, which opens the extension's sett
 cloned `com.chess.hyzor` build installs as a second app and walks the same screens on its own
 first run.
 
+## Tracking
+
+*Disable tracking* has no switch in the settings screen: part of it is manifest flags. It hooks each tracker where
+it starts:
+
+| Tracker | Hook | Why there |
+|---|---|---|
+| Usage events, metrics, log events, experiment exposures | `useractivity/Tracker`: the event method answers null, the two metric methods and the sending loop return | `analytics/q` and the metric helpers all end here. Null is what callers already get when the event flag is off |
+| Live-game connection and move metrics (`client-metrics-cf.chess.com`) | `ClientMetricsHelperImpl`: every void method of its interface except `clear()` | The game code only calls the interface |
+| Crashlytics, personalised ad targeting | Both consent states answer `false` for every `TrackingCategory` | `CrashlyticsAndBugsnagMonitoring` and `AditudeAdsInitializer` follow that answer. The state for accounts without a banner otherwise allows everything |
+| Crashlytics at startup | The SDK's collection check (the class with `firebase_crashlytics_collection_enabled` and one no-argument boolean method) answers `false` | It prefers the answer an earlier run saved over the manifest, and runs before consent is known |
+| AppsFlyer | `AppsFlyerManager.initialize()` and the push-token report | The SDK never starts |
+| UID2 advertising identity | `UID2Identity`'s void methods | It is made from the account's email address |
+| Engine log uploads | The two methods in `compengine/` that queue `UciLogUploadWorker` and `BinaryCeeLogUploadWorker` | WorkManager keeps those names |
+| Google Analytics, Performance, Sessions, In-App Messaging, Facebook | Manifest flags; the advertising-ID, ad-services and install-referrer permissions are removed | They start from the manifest |
+
+- **`firebase_data_collection_default_enabled` must stay out.** Firebase Messaging uses it as the default for its
+  own auto-init, so turning it off would stop push-token refreshes.
+- **Lost with it:** Firebase In-App Messaging campaigns, and AppsFlyer links that open a certain screen after an
+  install.
+- **Left alone:** the OneTrust banner and its requests (the ad SDKs read the answer), Intercom support chat, Remote
+  Config (feature flags), and the ad SDKs, which *No ads* keeps from loading.
+- Uploads that Google's transport library queued before the patch are still sent. Nothing new was queued in the
+  check below.
+
 ## Push registration on a re-signed build
 
 `extensionHookPatch`, the base of the settings-backed patches, and *Clone* depend on
 `spoofCertificateHeaderPatch` ([why](../architecture.md#signing-and-what-it-breaks)). A clone also changes
 the package name, which this does not spoof, so a key restricted by package still refuses it. Checked
-statically on 2026-12-24: the stock SHA-1 is in the patched DEX. Whether the API key is restricted, and
-push delivery, were not tested.
+statically on 2026-12-24: the stock SHA-1 is in the patched DEX. On 2026-12-27 a clean first run of 4.10.40 with
+*Disable tracking* got a push token: Firebase bound the app's `FcmListenerService`, and its Installations request
+had the same size as without the patch. Push delivery was not tested. The app strips Firebase's log lines, so watch
+`dumpsys activity services com.chess` for that service instead; a `FirebaseMessaging: Invoking onNewToken` line in
+the log can come from another app, such as the Play Store.
 
 ## Verification
 
 **4.10.40, `Pixel_9` emulator** (Android 16, x86_64), 2026-12-27, Morphe Desktop 2.8.0. The default set
-applied with `--validate` (20 of 20, 80 of 92,785 classes mutable), and so did *GmsCore support* and *Clone
+applied with `--validate` (21 of 21, 89 of 92,785 classes mutable), and so did *GmsCore support* and *Clone
 Chess.com* on top of it. Updated in place over 4.10.38 with a signed-in session:
 
 - Cold start without a fatal exception, the session intact, and Home renders with the hooked sections.
@@ -495,6 +523,10 @@ Chess.com* on top of it. Updated in place over 4.10.38 with a signed-in session:
 - **Unlimited Game Review**: a full *Local Stockfish* review of a bot game, with **Start Review**.
 - **Time controls under a minute**: the custom slider reaches 10 sec and the bonus slider stops at 0. No game was
   started with such a time.
+- **Disable tracking**: the same one-minute session (cold start, four tabs, background) was captured with and without
+  it. `app-measurement.com`, AppsFlyer and `firebaseinappmessaging.googleapis.com` were contacted only without it, and
+  uploads to `www.chess.com` fell from about 31 to 13 kB. Google Analytics logs "deactivated via the manifest". Home,
+  Puzzles and More work.
 - **Clone Chess.com**: installs next to the main app and walks the onboarding above to Home.
 
 **Only checked on 4.10.38** (physical Pixel 9, Android 17, arm64-v8a, 2026-12-23): *Unlock all themes*, where locked
@@ -506,7 +538,8 @@ sections.
 
 **Static only:** *Arcade animations*.
 
-**Not exercised:** the swipe to the next puzzle (its server flag was off), *Limits as toasts* on a reached limit,
+**Not exercised:** a live game with *Disable tracking*, push delivery, the swipe to the next puzzle (its server flag
+was off), *Limits as toasts* on a reached limit,
 Google sign-in on 4.10.40, Lichess-account reviews, *Review on chess.com*, Deep/Maximum depth, the effects of *No
 ads*, *Unlock Premium content* and *Unlock all bots* beyond their client gates, and *Hide Premium-only
 content* beyond the More tab.
