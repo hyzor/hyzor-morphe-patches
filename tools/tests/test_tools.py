@@ -170,6 +170,17 @@ class FeatureModulesTest(unittest.TestCase):
             new = self.bundle(root, "1.1", "base.apk", "config.arm64_v8a.apk")
             self.assertEqual(da.missing_modules(new, self.PACKAGE, Path(root)), set())
 
+    def test_a_damaged_earlier_file_is_skipped(self):
+        with tempfile.TemporaryDirectory() as root:
+            damaged = self.bundle(root, "1.0", "base.apk", "s3.apk")
+            # Breaks only the last entry of the file list, so the file still passes as a ZIP.
+            head, tail = damaged.read_bytes().rsplit(b"PK\x01\x02", 1)
+            damaged.write_bytes(head + b"XXXX" + tail)
+            self.assertTrue(zipfile.is_zipfile(damaged))
+            self.bundle(root, "1.1", "base.apk", "ftpserver.apk")
+            new = self.bundle(root, "1.2", "base.apk")
+            self.assertEqual(da.missing_modules(new, self.PACKAGE, Path(root)), {"ftpserver"})
+
     def test_a_first_file_misses_nothing(self):
         with tempfile.TemporaryDirectory() as root:
             only = self.bundle(root, "1.0", "base.apk")

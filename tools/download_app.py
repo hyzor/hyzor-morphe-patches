@@ -1895,10 +1895,11 @@ def print_manual_help(
 
 def feature_modules(path: Path, package: str) -> set[str]:
     """Names of the on-demand feature modules in a bundle, such as `ftpserver`."""
-    if not zipfile.is_zipfile(path):
-        return set()
-    with zipfile.ZipFile(path) as bundle:
-        names = {Path(name).stem.removeprefix("split_") for name in bundle.namelist() if name.endswith(".apk")}
+    try:
+        with zipfile.ZipFile(path) as bundle:
+            names = {Path(name).stem.removeprefix("split_") for name in bundle.namelist() if name.endswith(".apk")}
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return set()  # A damaged older file must not stop a good download.
     # The rest are the base APK, named `base` or after the package, and ABI, density and language splits.
     return {name for name in names - {"base", package} if not re.search(r"(^|\.)config[._]", name)}
 

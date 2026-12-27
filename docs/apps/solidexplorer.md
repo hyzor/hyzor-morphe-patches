@@ -144,9 +144,9 @@ const/4 p0, 0x0
 That is deliberate rather than an early `return-void`: the original body then stores
 `analyticsEnabled = false`, skips creating the analytics tracker and crash
 service, and tells any instance that already exists to stop collecting. An early return would
-leave the field as the caller set it. The fingerprint anchors on the `sput-boolean` of
-`SEApp`'s only static boolean field plus the `FirebaseAnalytics.getInstance` call that creates
-the tracker, not on the obfuscated method/field letters.
+leave the field as the caller set it. The fingerprint anchors on the
+class, the static `(Z)V` signature and the write of a static boolean field on `SEApp`, not on the
+obfuscated method/field letters.
 
 A second, internal `patch` block pins the Firebase and Google Analytics collection flags in
 `AndroidManifest.xml`. The stock manifest ships
