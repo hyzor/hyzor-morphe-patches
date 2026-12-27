@@ -34,6 +34,10 @@ class Shell(Protocol):
 
     def screenshot(self, path: Path) -> None: ...
 
+    def screen_colors(self) -> set[str]: ...
+
+    def cold_start(self, package: str, settle_seconds: int) -> str: ...
+
     def serve(self, name: str, content: str) -> AbstractContextManager[str]: ...
 
 
@@ -145,6 +149,20 @@ class Ui:
         self.device.shell("input", "tap", str(int(width * x)), str(int(height * y)))
         self.settle()
 
+    def scroll_to(self, target: str) -> Node:
+        """Scroll down until the target is visible."""
+        width, height = self.display_size()
+        x, start, end = (str(int(value)) for value in (width / 2, height * 0.7, height * 0.3))
+        previous = None
+        while (nodes := self.screen()) != previous:
+            node = next((node for node in nodes if node.matches(target)), None)
+            if node:
+                return node
+            previous = nodes
+            self.device.shell("input", "swipe", x, start, x, end, "400")
+            self.settle()
+        raise FlowChanged(f"no '{target}' down to the end of the page")
+
     def back(self) -> None:
         self.press("BACK")
 
@@ -189,6 +207,14 @@ class Ui:
 
     def screenshot(self, name: str) -> None:
         self.device.screenshot(self.screenshots / f"device-test-{name}.png")
+
+    def restart(self) -> None:
+        self.device.cold_start(self.package, 3)
+
+    def check_removed_permissions(self, *permissions: str) -> None:
+        dump = self.device.shell("dumpsys", "package", self.package)
+        remaining = [name for name in permissions if re.search(rf"{re.escape(name)}\b", dump)]
+        self.check("permissions removed", not remaining, ", ".join(remaining))
 
     def skip(self, reason: str) -> None:
         self.skipped.append(reason)

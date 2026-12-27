@@ -13,19 +13,9 @@ from check_updates import discover_apps  # noqa: E402
 APP = "com.example.app"
 # Published before flows were required. Remove an app when its flow is added; never add one.
 APPS_WITHOUT_FLOW = {
-    "atvtools",
     "calm",
     "chesscom",
     "duolingo",
-    "foldersync",
-    "imdb",
-    "notesnook",
-    "nova",
-    "nytgames",
-    "nzb360",
-    "oneweather",
-    "sleep",
-    "snorelab",
 }
 
 
@@ -76,6 +66,12 @@ class UiTest(unittest.TestCase):
         ui.tap("settings")
         ui.tap("#menu")
         self.assertEqual(self.device.taps, [(100, 200), (100, 200)])
+
+    def test_names_only_the_permissions_that_are_left(self):
+        ui = self.ui(node())
+        self.device.shell = lambda *_: "permission.AD_ID: granted\npermission.READ_PHONE_STATE_OTHER"
+        ui.check_removed_permissions("permission.AD_ID", "permission.READ_PHONE_STATE")
+        self.assertEqual(ui.results, [("permissions removed", False, "permission.AD_ID")])
 
     def test_a_missing_element_means_the_flow_changed(self):
         ui = self.ui(node("Something new"))
@@ -131,6 +127,12 @@ class UiTest(unittest.TestCase):
         with mock.patch.object(self.device, "shell", wraps=self.device.shell) as shell:
             ui.type("http://host/?a=1&b=2")
         self.assertEqual(shell.call_args_list[0].args, ("input", "text", "'http://host/?a=1&b=2'"))
+
+    def test_scrolls_until_the_target_or_the_end(self):
+        ui = self.ui(node("One"), node("Two"), node("Three"))
+        self.assertEqual(ui.scroll_to("Two").text, "Two")
+        with self.assertRaisesRegex(du.FlowChanged, "Missing"):
+            ui.scroll_to("Missing")
 
     def test_settles_once_two_reads_match(self):
         ui = self.ui(node("Menu"))

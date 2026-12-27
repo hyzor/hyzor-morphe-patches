@@ -31,6 +31,7 @@ import importlib.util
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import threading
@@ -217,6 +218,15 @@ class Device:
 
     def screenshot(self, path: Path) -> None:
         path.write_bytes(run_binary(*self.adb, "exec-out", "screencap", "-p"))
+
+
+    def screen_colors(self) -> set[str]:
+        """Every color on the screen, as `#rrggbb`."""
+        raw = run_binary(*self.adb, "exec-out", "screencap")
+        # A short header with the width and height, then four bytes (RGBA) for each pixel.
+        width, height = struct.unpack_from("<II", raw)
+        pixels = memoryview(raw)[len(raw) - width * height * 4 :].cast("I")
+        return {f"#{color.to_bytes(4, 'little')[:3].hex()}" for color in set(pixels)}
 
 
 def evidence_dir(apk: Path) -> Path:
