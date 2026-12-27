@@ -24,7 +24,6 @@ APPS_WITHOUT_FLOW = {
     "nytgames",
     "nzb360",
     "oneweather",
-    "projectivy",
     "sleep",
     "snorelab",
 }
