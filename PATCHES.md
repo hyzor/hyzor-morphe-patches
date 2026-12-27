@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.27.0-dev.2** (`dev`) · **71 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.27.0-dev.3** (`dev`) · **71 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -211,7 +211,7 @@
 
 <img src="https://publicmetadata.co.uk/com.snorelab.app" width="48" height="48" alt="">
 
-**Supported versions:** `2.34.0.8791`
+**Supported versions:** `2.34.1.8988`
 
 | Patch | Details |
 |---|---|

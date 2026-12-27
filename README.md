@@ -21,7 +21,7 @@ by the same Morphe key keeps its data.
 [How each app's patches work](docs/app-summaries.md) covers the mechanics, limits and test records.
 
 <!-- PATCHES_START -->
-> **[v1.27.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.27.0-dev.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**71 patches** across **18 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.27.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.27.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**71 patches** across **18 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ by the same Morphe key keeps its data.
 | 11 | <img src="https://publicmetadata.co.uk/com.kevinforeman.nzb360" width="24" height="24" align="absmiddle" alt=""> [**nzb360**](PATCHES.md#nzb360-comkevinforemannzb360) | 2 | `25.5.1` | [`com.kevinforeman.nzb360`](https://play.google.com/store/apps/details?id=com.kevinforeman.nzb360) |
 | 12 | <img src="https://publicmetadata.co.uk/com.spocky.projengmenu" width="24" height="24" align="absmiddle" alt=""> [**Projectivy Launcher (Android TV)**](PATCHES.md#projectivy-launcher-android-tv-comspockyprojengmenu) | 2 | `4.74` | [`com.spocky.projengmenu`](https://play.google.com/store/apps/details?id=com.spocky.projengmenu) |
 | 13 | <img src="https://publicmetadata.co.uk/com.urbandroid.sleep" width="24" height="24" align="absmiddle" alt=""> [**Sleep as Android**](PATCHES.md#sleep-as-android-comurbandroidsleep) | 3 | `20261206` | [`com.urbandroid.sleep`](https://play.google.com/store/apps/details?id=com.urbandroid.sleep) |
-| 14 | <img src="https://publicmetadata.co.uk/com.snorelab.app" width="24" height="24" align="absmiddle" alt=""> [**SnoreLab**](PATCHES.md#snorelab-comsnorelabapp) | 3 | `2.34.0.8791` | [`com.snorelab.app`](https://play.google.com/store/apps/details?id=com.snorelab.app) |
+| 14 | <img src="https://publicmetadata.co.uk/com.snorelab.app" width="24" height="24" align="absmiddle" alt=""> [**SnoreLab**](PATCHES.md#snorelab-comsnorelabapp) | 3 | `2.34.1.8988` | [`com.snorelab.app`](https://play.google.com/store/apps/details?id=com.snorelab.app) |
 | 15 | <img src="https://publicmetadata.co.uk/pl.solidexplorer2" width="24" height="24" align="absmiddle" alt=""> [**Solid Explorer**](PATCHES.md#solid-explorer-plsolidexplorer2) | 2 | `3.7.2b` | [`pl.solidexplorer2`](https://play.google.com/store/apps/details?id=pl.solidexplorer2) |
 | 16 | <img src="https://publicmetadata.co.uk/se.hedekonsult.sparkle" width="24" height="24" align="absmiddle" alt=""> [**Sparkle TV (Android TV)**](PATCHES.md#sparkle-tv-android-tv-sehedekonsultsparkle) | 2 | `2.4.1` | [`se.hedekonsult.sparkle`](https://play.google.com/store/apps/details?id=se.hedekonsult.sparkle) |
 | 17 | <img src="https://publicmetadata.co.uk/app.symfonik.music.player" width="24" height="24" align="absmiddle" alt=""> [**Symfonium (Android TV)**](PATCHES.md#symfonium-android-tv-appsymfonikmusicplayer) | 1 | `16.0.0 TV` | [`app.symfonik.music.player`](https://play.google.com/store/apps/details?id=app.symfonik.music.player) |

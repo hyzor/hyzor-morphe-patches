@@ -1,3 +1,9 @@
+## [1.27.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0-dev.2...v1.27.0-dev.3) (2026-12-27)
+
+### 🚀 Updated App Support
+
+* **snorelab:** support 2.34.1.8988 ([42bb0b9](https://github.com/hyzor/hyzor-morphe-patches/commit/42bb0b9ea346d0b26cd5f30c0709c22882fa59d7))
+
 ## [1.27.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0-dev.1...v1.27.0-dev.2) (2026-12-27)
 
 ### 🚀 Updated App Support
