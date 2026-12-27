@@ -1,3 +1,13 @@
+## [1.28.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.0-dev.1...v1.28.0-dev.2) (2026-12-27)
+
+### ✨ New Features
+
+* **nova-launcher:** add Remove AI and promotions ([7b9b946](https://github.com/hyzor/hyzor-morphe-patches/commit/7b9b946f368a702019a711db2d7f3b237cbdc1a0))
+
+### 🐛 Bug Fixes
+
+* **nova-launcher:** keep push registration working and tighten the debloat hooks ([5163025](https://github.com/hyzor/hyzor-morphe-patches/commit/51630252f0cc0b10346a91a66a10d3ecf31c5fd4))
+
 ## [1.28.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0...v1.28.0-dev.1) (2026-12-27)
 
 ### ✨ New Features
