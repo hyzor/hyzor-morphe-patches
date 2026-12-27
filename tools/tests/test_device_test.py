@@ -26,6 +26,7 @@ class ParsingTest(unittest.TestCase):
         badging = "package: name='com.example.app' versionCode='7' versionName='1.2.3b' x='y'\n"
         self.assertEqual(dt.parse_badging(badging), ("com.example.app", "1.2.3b"))
         self.assertEqual(dt.installed_version(PACKAGE_DUMP), "1.2.3b")
+        self.assertEqual(dt.installed_version("    versionName=16.0.0 TV\n"), "16.0.0 TV")
 
     def test_only_requested_permissions_count_as_ad_permissions(self):
         self.assertEqual(

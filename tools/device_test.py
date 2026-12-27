@@ -74,7 +74,7 @@ def analytics_disabled(manifest_tree: str) -> bool:
 
 
 def installed_version(package_dump: str) -> str | None:
-    match = re.search(r"^\s*versionName=(\S+)", package_dump, re.M)
+    match = re.search(r"^\s*versionName=(.*\S)", package_dump, re.M)
     return match.group(1) if match else None
 
 

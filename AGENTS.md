@@ -177,8 +177,8 @@ How to write a flow, and what the exit codes mean, is in
 - **The operator signs in.** At any account wall, on an emulator or a phone, stop and ask the user to log in,
   then wait. Never bypass, fake or script authentication, and never report signed-in checks as done while
   logged out.
-- **Use the emulator by default.** Ask before switching to a physical phone. If no device is attached
-  (`tools/check-device.sh`), ask the user to start one.
+- **Test phone apps on the physical phone and TV apps on an Android TV emulator.** Ask before installing an app on
+  the phone. If the device isn't attached (`tools/check-device.sh`), ask the user to connect or start it.
 - **Leave the test build in place.** After a round, don't uninstall the app, clear its data or stop the
   emulator unless the user asks.
 - **Don't hammer mirrors.** Never loop on a 403/429 or run several checkers or downloads at once.

@@ -40,6 +40,7 @@ class Node:
     id: str
     package: str
     bounds: tuple[int, int, int, int]
+    focused: bool = False
 
     def matches(self, target: str) -> bool:
         """`#name` matches a resource ID. Anything else matches the whole text or description."""
@@ -51,6 +52,11 @@ class Node:
     def center(self) -> tuple[int, int]:
         left, top, right, bottom = self.bounds
         return (left + right) // 2, (top + bottom) // 2
+
+    def contains(self, other: Node) -> bool:
+        left, top, right, bottom = self.bounds
+        x, y = other.center
+        return left <= x < right and top <= y < bottom
 
 
 def parse_screen(xml: str) -> list[Node]:
@@ -64,6 +70,7 @@ def parse_screen(xml: str) -> list[Node]:
                 id=element.get("resource-id", "").rpartition("/")[2],
                 package=element.get("package", ""),
                 bounds=(left, top, right, bottom),
+                focused=element.get("focused") == "true",
             )
         )
     return nodes
@@ -135,8 +142,28 @@ class Ui:
         self.settle()
 
     def back(self) -> None:
-        self.device.shell("input", "keyevent", "KEYCODE_BACK")
+        self.press("BACK")
+
+    def press(self, key: str) -> None:
+        """Press a key by its Android name without `KEYCODE_`, such as `DPAD_LEFT`."""
+        self.device.shell("input", "keyevent", f"KEYCODE_{key}")
         self.settle()
+
+    def select(self, target: str, key: str = "DPAD_DOWN") -> None:
+        """On a TV, press `key` until the target has the focus, then press OK."""
+        previous, stuck = None, 0
+        # A remote sometimes needs a second press, but a focus that stays put has reached the end.
+        while stuck < 3:
+            nodes = self.screen()
+            # The focus is often on a row or card, and the target is the label inside it.
+            focused = [node for node in nodes if node.focused]
+            if focused and any(node.matches(target) and focused[-1].contains(node) for node in nodes):
+                self.press("DPAD_CENTER")
+                return
+            stuck = stuck + 1 if nodes == previous else 0
+            previous = nodes
+            self.press(key)
+        raise FlowChanged(f"{key} never moved the focus to '{target}'")
 
     def display_size(self) -> tuple[int, int]:
         # An "Override size" line follows the physical one when the user changed the resolution.
