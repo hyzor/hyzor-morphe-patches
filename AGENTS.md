@@ -147,6 +147,27 @@ Use the headings that apply:
 ## Verification               build, device, date, and what was not exercised
 ```
 
+## Device tests
+
+**The goal is a device test for every app.** `tools/device_test.py` is the standard way to test a patched build:
+
+```bash
+uv run tools/device_test.py .tmp/<app>/<version>/out/<patched>.apk
+```
+
+It runs the shared checks (version, crashes, tracking) and the app's flow, `tools/device_flows/<app>.py`, which opens
+the app's screens and checks what the patches change.
+
+- **A new app needs a passing flow before it is published**, so before its PR is merged into `dev`.
+- **An existing app without a flow gets one** the next time its patches or supported versions change.
+- **Check what the patches change**, not only that the app starts. A useful check fails on the unpatched app.
+- **Say what the flow can't reach**, such as screens behind a sign-in. Test those by hand and record them in the
+  handbook's Verification section.
+- Run the flow again after every patch change or version bump, and update it in the same PR.
+
+How to write a flow, and what the exit codes mean, is in
+[docs/device-checks.md](docs/device-checks.md#automated-checks).
+
 ## Working with the user
 
 - **Which app to update is the user's choice.** When asked what is outdated, run
