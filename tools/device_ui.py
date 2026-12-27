@@ -9,8 +9,10 @@ Two problems are kept apart, because they need different fixes:
 from __future__ import annotations
 
 import re
+import shlex
 import time
 import xml.etree.ElementTree as ElementTree
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -31,6 +33,8 @@ class Shell(Protocol):
     def screen_xml(self) -> str: ...
 
     def screenshot(self, path: Path) -> None: ...
+
+    def serve(self, name: str, content: str) -> AbstractContextManager[str]: ...
 
 
 @dataclass(frozen=True)
@@ -148,6 +152,11 @@ class Ui:
         """Press a key by its Android name without `KEYCODE_`, such as `DPAD_LEFT`."""
         self.device.shell("input", "keyevent", f"KEYCODE_{key}")
         self.settle()
+
+    def type(self, text: str) -> None:
+        """Fill in the text field that has the focus and confirm it."""
+        self.device.shell("input", "text", shlex.quote(text))
+        self.press("ENTER")
 
     def select(self, target: str, key: str = "DPAD_DOWN") -> None:
         """On a TV, press `key` until the target has the focus, then press OK."""

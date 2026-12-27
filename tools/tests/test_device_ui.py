@@ -27,7 +27,6 @@ APPS_WITHOUT_FLOW = {
     "projectivy",
     "sleep",
     "snorelab",
-    "sparkle",
 }
 
 
@@ -127,6 +126,12 @@ class UiTest(unittest.TestCase):
             self.assertEqual(pressed, ["DPAD_DOWN", "DPAD_CENTER"])
             with self.assertRaisesRegex(du.FlowChanged, "Missing"):
                 ui.select("Missing")
+
+    def test_typed_text_is_quoted_for_the_device_shell(self):
+        ui = self.ui(node("Address"))
+        with mock.patch.object(self.device, "shell", wraps=self.device.shell) as shell:
+            ui.type("http://host/?a=1&b=2")
+        self.assertEqual(shell.call_args_list[0].args, ("input", "text", "'http://host/?a=1&b=2'"))
 
     def test_settles_once_two_reads_match(self):
         ui = self.ui(node("Menu"))

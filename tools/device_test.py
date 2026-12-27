@@ -33,8 +33,12 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -179,6 +183,31 @@ class Device:
             raise TestError(f"{error}; start the script with `uv run`") from error
         except Exception as error:  # the library's errors share no public base class with adb's
             raise TestError(f"uiautomator2 could not read the screen: {error}") from error
+
+    @contextmanager
+    def serve(self, name: str, content: str) -> Iterator[str]:
+        """Serve a small file from this computer and yield its address, which only the device can open."""
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(content.encode())
+
+            def log_message(self, *_: object) -> None:
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), Handler) as server:
+            port = f"tcp:{server.server_port}"
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                run(*self.adb, "reverse", port, port)
+                try:
+                    yield f"http://127.0.0.1:{server.server_port}/{name}"
+                finally:
+                    run(*self.adb, "reverse", "--remove", port)
+            finally:
+                server.shutdown()
 
     def close(self) -> None:
         """Stop the helper, because Android allows only one UI automation client at a time."""

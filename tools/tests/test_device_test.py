@@ -1,5 +1,6 @@
 import sys
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -88,6 +89,16 @@ class ScreenReaderTest(unittest.TestCase):
         with mock.patch.dict(sys.modules, uiautomator2=library):
             with self.assertRaisesRegex(dt.TestError, "offline"):
                 self.device().screen_xml()
+
+
+class ServeTest(unittest.TestCase):
+    def test_serves_a_file_and_removes_the_port_afterwards(self):
+        with mock.patch.object(dt, "android_tool", return_value="adb"), mock.patch.object(dt, "run") as run:
+            with self.assertRaises(ValueError), dt.Device("TV").serve("a.m3u", "#EXTM3U") as address:
+                with urllib.request.urlopen(address) as response:
+                    self.assertEqual(response.read(), b"#EXTM3U")
+                raise ValueError("a flow that fails")
+        self.assertIn("--remove", run.call_args.args)
 
 
 class DeviceChoiceTest(unittest.TestCase):
