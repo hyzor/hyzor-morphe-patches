@@ -60,7 +60,9 @@ patches change. Screenshots and logs go to `.tmp/<app>/<version>/`.
 
 **Writing a flow:** copy an existing one. Move with `ui.tap` and `ui.require`, and record a patch's effect with
 `ui.check`. Prefer a resource ID (`#pro_badge`) or a visible text. Use `ui.tap_at` only for icons without either, and
-follow it with a `ui.require`, so a moved button is noticed. Never sign in, buy anything or leave a setting changed.
+follow it with a `ui.require`, so a moved button is noticed. Never sign in, buy anything or leave a setting changed,
+except permissions the first run asks for. Set `DISABLES_ANALYTICS = True` if the default patches turn Google
+Analytics off.
 An app without a flow only gets the shared checks, so add one the next time you work on that app.
 
 ## Per-app checks

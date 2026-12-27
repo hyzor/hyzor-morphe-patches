@@ -1,5 +1,6 @@
 from device_ui import Ui
 
+DISABLES_ANALYTICS = True
 # Disable telemetry turns collection off but leaves the permissions in the manifest.
 KEEPS_AD_PERMISSIONS = True
 # Missing from the unpatched app, even with the one-time purchase. The other sets are free.

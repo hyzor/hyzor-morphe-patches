@@ -54,9 +54,11 @@ class ParsingTest(unittest.TestCase):
                 "F DEBUG: pid: 3, name: main  >>> com.example.app <<<",
                 "E AndroidRuntime: Process: com.example.application, PID: 4",
                 "E AndroidRuntime: Process: com.other, PID: 5",
+                "E ActivityManager: ANR in com.example.app.beta",
+                "E ActivityManager: ANR in com.example.app (com.example.app/.Main)",
             ]
         )
-        self.assertEqual(len(dt.crashes(log, "com.example.app")), 3)
+        self.assertEqual(len(dt.crashes(log, "com.example.app")), 4)
 
 
 class DeviceChoiceTest(unittest.TestCase):

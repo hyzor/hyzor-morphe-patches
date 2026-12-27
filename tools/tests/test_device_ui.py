@@ -2,6 +2,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -95,7 +96,7 @@ class UiTest(unittest.TestCase):
 class ExitCodeTest(unittest.TestCase):
     """Runs the whole test with a fake device and flow."""
 
-    def exit_code(self, flow, log=""):
+    def exit_code(self, flow, log="", **settings):
         device = mock.Mock(**{
             "package_dump.return_value": "versionName=1.0\n",
             "log_since.return_value": log,
@@ -103,7 +104,7 @@ class ExitCodeTest(unittest.TestCase):
         })
         with (
             mock.patch.object(dt, "read_apk", return_value=dt.Apk(APP, "1.0", False)),
-            mock.patch.object(dt, "load_flow", return_value=mock.Mock(run=flow, __file__="flow.py")),
+            mock.patch.object(dt, "load_flow", return_value=SimpleNamespace(run=flow, __file__="flow.py", **settings)),
             mock.patch.object(dt, "evidence_dir", return_value=self.directory),
             mock.patch("builtins.print"),
         ):
@@ -121,6 +122,9 @@ class ExitCodeTest(unittest.TestCase):
         self.assertEqual(self.exit_code(lambda ui: None), 0)
         self.assertEqual(self.exit_code(lambda ui: ui.check("VIP", False, "gone")), 1)
         self.assertEqual(self.exit_code(changed), 3)
+
+    def test_a_missing_analytics_flag_fails_when_the_flow_expects_it(self):
+        self.assertEqual(self.exit_code(lambda ui: None, DISABLES_ANALYTICS=True), 1)
 
     def test_a_crash_fails_the_test(self):
         log = f"E AndroidRuntime: Process: {APP}, PID: 1"

@@ -1,5 +1,7 @@
 from device_ui import Ui
 
+DISABLES_ANALYTICS = True
+
 
 def run(ui: Ui) -> None:
     if ui.find("Get started", timeout=3):

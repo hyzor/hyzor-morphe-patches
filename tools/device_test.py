@@ -81,14 +81,19 @@ def ad_permissions(package_dump: str) -> list[str]:
 def crashes(logcat: str, package: str) -> list[str]:
     """Java crashes, native crashes and ANRs of the package or one of its processes."""
     name = re.escape(package) + r"(?::\w+)?"
-    pattern = rf"Process: {name},|>>> {name} <<<|ANR in {name}\b"
+    pattern = rf"Process: {name},|>>> {name} <<<|ANR in {name}(?!\S)"
     return [line for line in logcat.splitlines() if re.search(pattern, line)]
 
 
 def run(*command: str) -> str:
-    result = subprocess.run(command, capture_output=True, text=True, errors="replace")
+    return run_binary(*command).decode(errors="replace")
+
+
+def run_binary(*command: str) -> bytes:
+    result = subprocess.run(command, capture_output=True)  # noqa: S603 - adb and aapt2 only
     if result.returncode:
-        raise TestError(f"{command[0]} failed: {(result.stderr or result.stdout).strip()}")
+        problem = (result.stderr or result.stdout).decode(errors="replace").strip()
+        raise TestError(f"{command[0]} failed: {problem}")
     return result.stdout
 
 
@@ -155,8 +160,7 @@ class Device:
         return run(*self.adb, "logcat", "-d", "-b", "main,system,crash", "-T", started)
 
     def screenshot(self, path: Path) -> None:
-        with path.open("wb") as image:
-            subprocess.run((*self.adb, "exec-out", "screencap", "-p"), stdout=image, check=True)
+        path.write_bytes(run_binary(*self.adb, "exec-out", "screencap", "-p"))
 
 
 def evidence_dir(apk: Path) -> Path:
@@ -176,6 +180,8 @@ def test(apk_path: Path, device: Device, install: bool, settle_seconds: int) -> 
     directory = evidence_dir(apk_path)
     for name in ("harness", "screenshots"):
         (directory / name).mkdir(exist_ok=True)
+    # A leftover from an earlier run would look like a problem in this one.
+    (directory / "screenshots/device-test-flow-changed.png").unlink(missing_ok=True)
 
     if install:
         device.install(apk_path)
@@ -205,7 +211,9 @@ def test(apk_path: Path, device: Device, install: bool, settle_seconds: int) -> 
     log = device.log_since(started)
     crashed = crashes(log, apk.package)
     ui.check("no crash", not crashed, "; ".join(crashed))
-    if apk.analytics_off:
+    # The flow says what to expect, so a tracking patch that stopped working can't skip its own checks.
+    if apk.analytics_off or getattr(flow, "DISABLES_ANALYTICS", False):
+        ui.check("Analytics flag", apk.analytics_off, f"no {ANALYTICS_OFF_FLAG} in the manifest")
         no_log_line = f"no '{ANALYTICS_OFF_LOG}' in logcat"
         ui.check("Analytics disabled", ANALYTICS_OFF_LOG in log, no_log_line)
         if not getattr(flow, "KEEPS_AD_PERMISSIONS", False):
@@ -244,7 +252,7 @@ def main() -> int:
         devices = run(android_tool("adb", "platform-tools/adb"), "devices")
         device = Device(choose_device(devices, args.serial, args.physical))
         return test(args.apk.resolve(), device, not args.no_install, args.settle)
-    except TestError as error:
+    except (TestError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
