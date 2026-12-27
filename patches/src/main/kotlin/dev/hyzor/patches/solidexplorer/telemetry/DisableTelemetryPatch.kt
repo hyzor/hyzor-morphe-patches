@@ -10,7 +10,8 @@ package dev.hyzor.patches.solidexplorer.telemetry
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
-import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER
+import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER_BETA
+import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER_STABLE
 
 /**
  * Turns Firebase Analytics and Crashlytics collection off, at the two places the app decides.
@@ -34,7 +35,7 @@ val disableTelemetryPatch = patch(
         "at the app's own analytics switch and through the SDK manifest flags.",
     default = true,
 ) {
-    compatibleWith(SOLID_EXPLORER)
+    compatibleWith(SOLID_EXPLORER_BETA, SOLID_EXPLORER_STABLE)
 
     dependsOn(analyticsMetaDataPatch)
 

@@ -1,7 +1,8 @@
 # Solid Explorer
 
 Package `pl.solidexplorer2`, supported targets `3.6.9` (stable, versionCode `306091`,
-minSdk 23) and `3.7.3b` (beta, versionCode `307031`, minSdk 29), both APKM.
+minSdk 23) and `3.7.3b` (beta, versionCode `307031`, minSdk 29),
+declared as XAPK and APKM.
 Source: [`patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/`](../../patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/).
 
 Both patches are on by default.
@@ -10,10 +11,13 @@ Both patches are on by default.
 modules. APKMirror's files don't, and a patched app can't install them from Play
 ([details](#known-issues-and-limits)). When this was written, 3.7.3b was only on APKMirror.
 
-Morphe Manager's download button can't be pointed at Uptodown: Morphe's server picks the site. On 2026-12-27 it sent
-3.6.9 to APKCube (contents not checked) and 3.7.3b to a web search. The notes on the targets in `Constants.kt` tell
-users instead, but the download dialog lists them only in expert mode. Manager's source accepts an XAPK although the
-declared type is APKM; that was not tried on a device.
+Morphe Manager's download button gets its link from Morphe's server, which matches the file type we declare
+([morphe-manager#1033](https://github.com/MorpheApp/morphe-manager/issues/1033)) and uses Uptodown only when APKMirror
+has no match. So 3.6.9 is declared as XAPK, to steer it to Uptodown. Whether that works can only be checked once it is
+released: request `https://api.morphe.software/v2/web-search/pl.solidexplorer2~3.6.9~arm64-v8a` and read the redirect.
+Before the release it went to APKCube (contents not checked). The notes on the targets in `Constants.kt` also tell
+users, but the download dialog lists them only in expert mode. Manager's source accepts any split bundle whichever
+type is declared; that was not tried on a device.
 
 ## Port notes
 

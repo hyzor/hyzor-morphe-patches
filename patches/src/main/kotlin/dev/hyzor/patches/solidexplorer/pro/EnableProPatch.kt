@@ -8,7 +8,8 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import dev.hyzor.patches.solidexplorer.shared.Constants.LICENSE_STATE
-import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER
+import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER_BETA
+import dev.hyzor.patches.solidexplorer.shared.Constants.SOLID_EXPLORER_STABLE
 import dev.hyzor.patches.util.addInstructionsBeforeReturn
 import dev.hyzor.patches.util.enumConstantFieldName
 import dev.hyzor.patches.util.fieldWrites
@@ -28,7 +29,7 @@ val enableProPatch = patch(
     description = "Enables the features locked behind the Pro subscription.",
     default = true,
 ) {
-    compatibleWith(SOLID_EXPLORER)
+    compatibleWith(SOLID_EXPLORER_BETA, SOLID_EXPLORER_STABLE)
 
     execute {
         // Kotlin may add a second constructor for default arguments; only one writes the field.
