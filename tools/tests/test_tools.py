@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -134,6 +135,37 @@ class MirrorParsingTest(unittest.TestCase):
         releases = cu.parse_apkmirror_feed(feed)
         self.assertEqual(len(releases), 1)
         self.assertEqual(releases[0].version, "16.0.0 TV")
+
+
+
+class FeatureModulesTest(unittest.TestCase):
+    PACKAGE = "com.example.app"
+
+    def bundle(self, root, version, *names):
+        path = Path(root) / version / "in" / f"app-{version}.xapk"
+        path.parent.mkdir(parents=True)
+        with zipfile.ZipFile(path, "w") as archive:
+            for name in names:
+                archive.writestr(name, b"")
+        return path
+
+    def test_reports_modules_that_an_earlier_file_had(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.bundle(root, "1.0", "com.example.app.apk", "config.arm64_v8a.apk", "ftpserver.apk", "s3.apk")
+            new = self.bundle(root, "1.1", "base.apk", "split_config.sv.apk", "split_s3.apk", "split_s3.config.sv.apk")
+            self.assertEqual(da.feature_modules(new, self.PACKAGE), {"s3"})
+            self.assertEqual(da.missing_modules(new, self.PACKAGE, Path(root)), {"ftpserver"})
+
+    def test_configuration_splits_are_not_modules(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.bundle(root, "1.0", "base.apk", "config_arm64_v8a.apk")
+            new = self.bundle(root, "1.1", "base.apk", "config.arm64_v8a.apk")
+            self.assertEqual(da.missing_modules(new, self.PACKAGE, Path(root)), set())
+
+    def test_a_first_file_misses_nothing(self):
+        with tempfile.TemporaryDirectory() as root:
+            only = self.bundle(root, "1.0", "base.apk")
+            self.assertEqual(da.missing_modules(only, self.PACKAGE, Path(root)), set())
 
 
 if __name__ == "__main__":

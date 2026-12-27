@@ -1890,6 +1890,23 @@ def print_manual_help(
     print(f"  python3 tools/verify_fingerprints.py {placeholder}")
 
 
+def feature_modules(path: Path, package: str) -> set[str]:
+    """Names of the on-demand feature modules in a bundle, such as `ftpserver`."""
+    if not zipfile.is_zipfile(path):
+        return set()
+    with zipfile.ZipFile(path) as bundle:
+        names = {Path(name).stem.removeprefix("split_") for name in bundle.namelist() if name.endswith(".apk")}
+    # The rest are the base APK, named `base` or after the package, and ABI, density and language splits.
+    return {name for name in names - {"base", package} if not re.search(r"(^|\.)config[._]", name)}
+
+
+def missing_modules(path: Path, package: str, app_dir: Path) -> set[str]:
+    """Feature modules that an earlier file of the app had and this one lacks."""
+    earlier = [file for in_dir in app_dir.glob("*/in") for file in stock_files(in_dir) if file != path]
+    known = set().union(*(feature_modules(file, package) for file in earlier))
+    return known - feature_modules(path, package)
+
+
 def _reject_artifact(path: Path, message: str) -> None:
     path.unlink(missing_ok=True)
     raise FetchError(message)
@@ -1977,6 +1994,13 @@ def verify_downloaded(
             f"language splits differ from previous: wanted {sorted(ctx.profile.langs)}, "
             f"got {sorted(profile.langs)}"
         )
+    if ctx.profile is not None:
+        missing = missing_modules(path, ctx.app.package, ctx.profile.path.parents[2])
+        if missing:
+            notes.append(
+                f"Feature modules missing that an earlier file had: {', '.join(sorted(missing))}. "
+                "A patched app may not be able to install them from Play; try another source"
+            )
     notes.append(
         f"Downloaded artifact: {profile.describe()} "
         f"(package {package}, version {version_name})"
