@@ -28,14 +28,13 @@ APPS_WITHOUT_FLOW = {
     "sleep",
     "snorelab",
     "sparkle",
-    "symfonium",
 }
 
 
-def node(text="", id="", bounds="[0,0][100,100]", package=APP):
+def node(text="", id="", bounds="[0,0][100,100]", package=APP, focused="false"):
     return (
         f'<node text="{text}" content-desc="" resource-id="{package}:id/{id}" '
-        f'package="{package}" bounds="{bounds}"/>'
+        f'package="{package}" bounds="{bounds}" focused="{focused}"/>'
     )
 
 
@@ -107,6 +106,27 @@ class UiTest(unittest.TestCase):
         ui = self.ui(node("Start", bounds="[0,2139][100,2264]"), node("Scrolled"))
         ui.tap("Start")
         self.assertEqual(self.device.taps, [(50, 2201)])
+
+    def test_a_remote_moves_the_focus_to_the_row_around_a_label(self):
+        def screen(focused_row):
+            rows = "".join(
+                node(bounds=f"[0,{top}][500,{top + 100}]", focused=str(top == focused_row).lower())
+                for top in (0, 100)
+            )
+            return rows + node("About", bounds="[50,120][200,180]")
+
+        ui = self.ui(screen(0))
+        pressed = []
+
+        def press(key):
+            pressed.append(key)
+            self.device.screens = [screen(100)]
+
+        with mock.patch.object(ui, "press", press):
+            ui.select("About")
+            self.assertEqual(pressed, ["DPAD_DOWN", "DPAD_CENTER"])
+            with self.assertRaisesRegex(du.FlowChanged, "Missing"):
+                ui.select("Missing")
 
     def test_settles_once_two_reads_match(self):
         ui = self.ui(node("Menu"))
