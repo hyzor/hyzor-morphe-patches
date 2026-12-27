@@ -171,6 +171,22 @@ either, but it already needs the `INTERNET` permission that *Remove internet & t
 permissions* removes by default. The patch is opt-in so users who want these features can keep
 them, and it is independent of the other two privacy patches.
 
+**Without this patch, the default set can still read location** if the user granted it
+([PR #246](https://github.com/hyzor/hyzor-morphe-patches/pull/246)). Whether it does depends on Nova's Korea gate,
+`oj0.l.i(Context)`, which returns `true` to block location:
+
+- It blocks until an online country lookup has succeeded. The result is saved in the `korea_location_gate` preferences
+  (`ip_is_korea`, `ip_checked_at`), and a saved "not Korea" doesn't expire.
+- A clean install without `INTERNET` never completes the lookup, so it stays blocked. The Wi-Fi card condition is hidden
+  and a search for "sunset" shows the time zone's times.
+- An install that had internet once stays open after an update to the default set. It reads location at launch and for
+  that search, and offers the Wi-Fi condition.
+
+Denying the permission in Android stops the reads. The weather client (`sl0.c0`) isn't the cause: it returns before
+reading location when `INTERNET` is missing. The Wi-Fi card condition registers a network callback (`se0.r`) with
+`FLAG_INCLUDE_LOCATION_INFO` and has no gate check of its own, so it may count as repeated location use. That is from the
+code only.
+
 ### Remove internet & tracking permissions
 
 A manifest-only patch. It removes seven permissions — `INTERNET`, `AD_ID`,
@@ -292,6 +308,12 @@ and the messaging flag were confirmed in the patched APK. On a physical Pixel 9 
   of the default set. Nova declares both permissions twice, as `uses-permission` and `uses-permission-sdk-23`, and all
   four entries are gone. `pm grant` has no effect, and home, drawer and settings work without a crash. Weather with
   `INTERNET` kept was not tested.
+
+Location gate (2026-12-27, Android 16 emulator, location granted, read with `dumpsys appops`): no access on a clean
+install of the default set from before *Remove AI and promotions*, on the home screen, in settings and in search. After
+an in-place update to a build with `INTERNET`, Nova read location at launch and for the search, and still did after
+updating back. A build that also has *Remove AI and promotions* read it at launch too. With the permission denied there
+was no new access and no crash. Night mode's location option and a card with a Wi-Fi condition were not tested.
 
 *Remove AI and promotions* (2026-12-27, same phone, updated in place, on `1.28.0-dev.1`): applied with `--validate` alone
 and in the default set, 17 of 57,287 classes mutable. The Nova Agents icon and its dock button are gone, both settings tabs
