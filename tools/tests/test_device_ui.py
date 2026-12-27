@@ -17,7 +17,6 @@ APPS_WITHOUT_FLOW = {
     "chesscom",
     "duolingo",
     "notesnook",
-    "sleep",
 }
 
 
