@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.27.0** (`main`) · **71 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.28.0-dev.1** (`dev`) · **72 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -150,6 +150,7 @@
 | **Disable telemetry** | Stops Nova's telemetry and ad traffic at the source: the analytics consent gate that re-enables Firebase Analytics and Crashlytics, Amplitude (including Session Replay), the Novalytics raw-data upload, and the ad-mediation configuration fetch. Nothing the launcher does changes; for a fully offline launcher use the internet patch. |
 | **Enable Prime** | Unlocks Nova Launcher Prime by starting the app in the prime state and reporting an active subscription, so the settings and features gated on Prime are available. |
 | **Remove internet &amp; tracking permissions** | Removes the INTERNET permission for an OS-enforced offline mode, together with the ad-tracking and licence-check permissions, and disables the Branch Search, Audience Network, FCM and Google Play Services measurement components. |
+| **Remove location permissions** | Removes Nova's approximate and precise location permissions, preventing it from accessing device location. Location-based features that require these permissions stop working. |
 
 ---
 

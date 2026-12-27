@@ -1,3 +1,9 @@
+## [1.28.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.27.0...v1.28.0-dev.1) (2026-12-27)
+
+### ✨ New Features
+
+* **nova-launcher:** add opt-in location permission removal ([12c5fa2](https://github.com/hyzor/hyzor-morphe-patches/commit/12c5fa226e11933ade6f2b590111b391d16890d5))
+
 ## [1.27.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.0...v1.27.0) (2026-12-27)
 
 ### ✨ New Features

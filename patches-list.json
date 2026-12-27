@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.27.0",
+  "version": "1.28.0-dev.1",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -1685,6 +1685,38 @@
       "name": "Remove internet & tracking permissions",
       "description": "Removes the INTERNET permission for an OS-enforced offline mode, together with the ad-tracking and licence-check permissions, and disables the Branch Search, Audience Network, FCM and Google Play Services measurement components.",
       "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.teslacoilsw.launcher",
+          "name": "Nova Launcher",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E53935",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "90900 (9.0.9)",
+              "versionCodes": {
+                "ARM64_V8A": 90900,
+                "ARMEABI_V7A": 90900,
+                "X86_64": 90900,
+                "X86": 90900
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove location permissions",
+      "description": "Removes Nova's approximate and precise location permissions, preventing it from accessing device location. Location-based features that require these permissions stop working.",
+      "default": false,
       "category": null,
       "compatiblePackages": [
         {
