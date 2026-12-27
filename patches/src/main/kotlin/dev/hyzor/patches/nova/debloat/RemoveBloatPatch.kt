@@ -2,7 +2,6 @@ package dev.hyzor.patches.nova.debloat
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.document
@@ -10,6 +9,7 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceIds
 import app.morphe.patcher.resource.ResourceType
+import app.morphe.patcher.util.matchSingle
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
@@ -19,6 +19,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import dev.hyzor.patches.nova.shared.Constants.NOVA_LAUNCHER
+import dev.hyzor.patches.shared.signature.spoofCertificateHeaderPatch
 import dev.hyzor.patches.util.getReference
 import dev.hyzor.patches.util.indexOfFirstInstructionOrThrow
 import org.w3c.dom.Element
@@ -67,8 +68,9 @@ private val SWITCHES_TO_TURN_OFF = listOf(
 )
 
 /**
- * The entry points other apps, links and the home screen can open. The remaining activities are not exported and
- * stay enabled, so that a forgotten button opens a screen instead of crashing the launcher.
+ * The entry points other apps, links and the home screen can open. The icon's alias and the service are disabled.
+ * The activities are only closed to other apps: Nova's own buttons may still start them, and starting a disabled
+ * activity crashes the launcher.
  */
 private val COMPONENTS_TO_DISABLE = setOf(
     AGENTS_ICON,
@@ -92,6 +94,7 @@ val removeBloatPatch = patch(
     default = true,
 ) {
     compatibleWith(NOVA_LAUNCHER)
+    dependsOn(spoofCertificateHeaderPatch)
 
     execute {
         document("AndroidManifest.xml").use { document ->
@@ -101,7 +104,7 @@ val removeBloatPatch = patch(
                 for (index in 0 until elements.length) {
                     val element = elements.item(index) as Element
                     if (missing.remove(element.getAttribute("android:name"))) {
-                        element.setAttribute("android:enabled", "false")
+                        element.setAttribute(if (tag == "activity") "android:exported" else "android:enabled", "false")
                     }
                 }
             }
@@ -152,11 +155,8 @@ val removeBloatPatch = patch(
         // for people who opted out of Nova Agents; the first yes/no call of that task asks exactly that.
         AgentsHomeIconFingerprint.method.apply {
             val taskStart = indexOfFirstInstructionOrThrow { getReference<StringReference>()?.string == AGENTS_ICON }
-            val optedOut = instructions.withIndex().first { (index, instruction) ->
-                index > taskStart && instruction.opcode == Opcode.MOVE_RESULT
-            }
-            val register = (optedOut.value as OneRegisterInstruction).registerA
-            addInstructions(optedOut.index + 1, "const/16 v$register, 0x1")
+            val optedOut = indexOfStaticCallAfter(taskStart, "the opted-out check") { it.returnType == "Z" }
+            replaceResult(optedOut, 0x1)
         }
 
         // p1 is true while the user searches the settings, when Nova hides every promo card.
@@ -166,7 +166,7 @@ val removeBloatPatch = patch(
         SettingsRowsFingerprint.method.removeRow("manage_subscription")
 
         // p4 is true when the question is about AI widgets.
-        BetaFeatureCheckFingerprint.method.apply {
+        BetaFeatureCheckFingerprint.matchSingle().method.apply {
             addInstructions(
                 0,
                 """
@@ -179,11 +179,11 @@ val removeBloatPatch = patch(
         }
 
         HomeScreenSettingsFingerprint.method.apply {
-            val title = indexOfString("widget_ai_setting")
-            val row = instructions.withIndex().first { (index, instruction) ->
-                index > title && instruction.opcode == Opcode.MOVE_RESULT_OBJECT
+            // The call that builds the row takes its title and summary, both as resource IDs.
+            val row = indexOfStaticCallAfter(indexOfString("widget_ai_setting"), "the AI widgets row") {
+                it.returnType.startsWith("L") && it.parameterTypes.take(2) == listOf("I", "I")
             }
-            addInstructions(row.index + 1, "const/16 v${(row.value as OneRegisterInstruction).registerA}, 0x0")
+            replaceResult(row, 0x0)
         }
     }
 }
@@ -194,14 +194,33 @@ private fun Method.indexOfString(name: String): Int {
     return indexOfFirstInstructionOrThrow { (this as? WideLiteralInstruction)?.wideLiteral == id }
 }
 
+/** Index of the first static call after [start] that [matches]. [what] names it in the error message. */
+private fun Method.indexOfStaticCallAfter(start: Int, what: String, matches: (MethodReference) -> Boolean): Int = implementation!!.instructions.withIndex().firstOrNull { (index, instruction) ->
+    index > start &&
+        (instruction.opcode == Opcode.INVOKE_STATIC || instruction.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+        instruction.getReference<MethodReference>()?.let(matches) == true
+}?.index ?: throw PatchException(
+    "Nova Launcher: $what not found in $definingClass->$name. Compare the method with the handbook's hook map.",
+)
+
+/** Overwrites the result of the call at [callIndex] with [value], right after the call. */
+private fun MutableMethod.replaceResult(callIndex: Int, value: Int) {
+    val result = getInstruction(callIndex + 1)
+    if (result.opcode != Opcode.MOVE_RESULT && result.opcode != Opcode.MOVE_RESULT_OBJECT) {
+        throw PatchException("Nova Launcher: the call at $callIndex in $definingClass->$name has no result to replace.")
+    }
+    addInstructions(callIndex + 2, "const/16 v${(result as OneRegisterInstruction).registerA}, $value")
+}
+
 /**
- * Removes the row titled [title] from a settings page. In Compose a row is one static call that starts by loading
- * its title, and it needs so many registers that it is always the `/range` form.
+ * Removes the row titled [title] from a settings page. In Compose a row is one static call without a result, which
+ * takes the title's resource ID first and the tap action as a function.
  */
 private fun MutableMethod.removeRow(title: String) {
-    val titleIndex = indexOfString(title)
-    val drawRow = instructions.withIndex().first { (index, instruction) ->
-        index > titleIndex && instruction.opcode == Opcode.INVOKE_STATIC_RANGE
+    val drawRow = indexOfStaticCallAfter(indexOfString(title), "the row '$title'") {
+        it.returnType == "V" &&
+            it.parameterTypes.firstOrNull() == "I" &&
+            "Lkotlin/jvm/functions/Function0;" in it.parameterTypes
     }
-    removeInstruction(drawRow.index)
+    removeInstruction(drawRow)
 }

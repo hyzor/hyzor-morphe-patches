@@ -197,8 +197,8 @@ preferences over the flag, but nothing in Nova 9.0.5 to 9.0.9 writes one: the on
 that key in their DEX files is the read (`setAutoInitEnabled` was stripped). Re-check this when
 porting.
 
-The cost is the online surface: weather, Nova Now promo cards, Sesame integrations, Nova AI and update
-checks stay empty. Deselect the patch to keep them.
+The cost is the online surface: weather, Nova Now promo cards, Sesame integrations and update
+checks stay empty. Deselect the patch to keep them. Nova AI also needs *Remove AI and promotions* deselected.
 
 ## Remove AI and promotions
 
@@ -215,18 +215,25 @@ one hook covers all readers and the server can't turn the features on again.
 | promo cards at the top of settings | `ix.a.m` | behaves as during a settings search, when Nova hides them |
 | *Manage Subscription* row | `aj0.k1.a` | the call that draws the row is removed |
 | AI widgets | `si0.c.c` and `di0.g2.<clinit>` | the feature check answers no, the settings row is dropped |
-| links, the icon's alias, the eSIM carrier service | manifest | five components disabled |
+| links, the icon's alias, the eSIM carrier service | manifest | three activities no longer exported, alias and service disabled |
 
 - **"Nova Agents" is not an app.** It is the activity alias `ai.NovaAgentOsLauncher`, which isn't exported. When the
   home screen loads, `NovaLauncher` runs `a00.c`, which writes the icon into the layout once and remembers that in
   `agent_os_home_icon_added`. Disabling the alias alone leaves a blank icon behind.
 - **Only entry points are switched off**, not the roughly 70 `ai_nova_agent_os_*` switches that tune the agent screens.
   The code stays in the APK.
-- **Internal activities stay enabled**, so a missed button opens a screen instead of crashing the launcher.
+- **Activities stay enabled.** Two buttons start `NovaMobileActivity` (`ai0.u`, `df0.lg`), and starting a disabled
+  activity crashes the launcher. So the three that links could open are only marked as not exported.
+- **`beta_program_enabled` doesn't take beta features away.** `si0.c.c` answers yes for every feature except AI widgets
+  when the program is off; there are three: Agents, Themes and AI widgets.
+- **Buying Prime still works without *Enable Prime*.** A locked row opens `NovaPaywallActivity` directly (`di0.z2`).
+  `paywall_enabled` only controls the paywall page in onboarding, `plus_plan_enabled` the Plus plan on that screen.
+  An existing subscription has to be managed in Google Play, because the settings row is gone.
 - **A real Nova Plus subscriber still passes the AI check:** it is `x00.c(ctx) || ag0.h1.B(ctx) || nova_ai_enabled`.
   Agents and Quick Actions have their own switches and stay off.
 - **The "Games" entry on the Cards page stays.** It comes from the card list saved in the app's data
-  (`GamesCard:Games`), next to cards the user made. `gamesnacks_enabled` only turns that card on once per install.
+  (`GamesCard:Games`), next to cards the user made. `gamesnacks_enabled` turns that card on once per install, so a clean
+  install of the patched app may never get it. That was not tested.
 - Themes are kept as a real feature. Only their AI card, home screen icon and promo card are gone.
 
 ## First-run onboarding
@@ -260,9 +267,8 @@ Nothing in this flow needs an account.
 
 ## Push registration on a re-signed build
 
-*Enable Prime* and *Disable telemetry* depend on `spoofCertificateHeaderPatch`
-([why](../architecture.md#signing-and-what-it-breaks)); *Remove internet & tracking permissions* does not,
-because it disables push on purpose. A user's log in
+All patches except *Remove internet & tracking permissions* depend on `spoofCertificateHeaderPatch`
+([why](../architecture.md#signing-and-what-it-breaks)); that one disables push on purpose. A user's log in
 [issue #203](https://github.com/hyzor/hyzor-morphe-patches/issues/203) shows Firebase registration
 returning HTTP 403 on a patched 9.0.8 without the fix. Checked statically on 9.0.8 (2026-12-24): the stock
 SHA-1 is in the patched DEX. On 9.0.9 the build without

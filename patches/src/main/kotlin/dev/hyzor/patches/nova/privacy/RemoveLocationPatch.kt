@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.nova.shared.Constants.NOVA_LAUNCHER
+import dev.hyzor.patches.shared.signature.spoofCertificateHeaderPatch
 import org.w3c.dom.Element
 
 /**
@@ -44,6 +45,7 @@ val removeLocationPatch = patch(
     default = false,
 ) {
     compatibleWith(NOVA_LAUNCHER)
+    dependsOn(spoofCertificateHeaderPatch)
 
     execute {
         document("AndroidManifest.xml").use { document ->
