@@ -7,17 +7,20 @@ Source: [`patches/src/main/kotlin/dev/hyzor/patches/solidexplorer/`](../../patch
 
 Both patches are on by default.
 
-**Patch Uptodown's file when it has the version you want.** Its 3.6.9 XAPK includes the FTP Server, pCloud, S3 and WebFS
-modules. APKMirror's files don't, and a patched app can't install them from Play
-([details](#known-issues-and-limits)). When this was written, 3.7.3b was only on APKMirror.
+**Patch Uptodown's file when it has the version you want.** Its 3.6.9 XAPK
+([version list](https://solid-explorer-file-manager.en.uptodown.com/android/versions)) includes the FTP Server, pCloud,
+S3 and WebFS modules. APKMirror's files don't, APKCube's 3.6.9 has no FTP Server either, and a patched app can't install
+the modules from Play ([details](#known-issues-and-limits)). When this was written, 3.7.3b was only on APKMirror.
 
-Morphe Manager's download button gets its link from Morphe's server, which matches the file type we declare
-([morphe-manager#1033](https://github.com/MorpheApp/morphe-manager/issues/1033)) and uses Uptodown only when APKMirror
-has no match. So 3.6.9 is declared as XAPK, to steer it to Uptodown. Whether that works can only be checked once it is
-released: request `https://api.morphe.software/v2/web-search/pl.solidexplorer2~3.6.9~arm64-v8a` and read the redirect.
-Before the release it went to APKCube (contents not checked). The notes on the targets in `Constants.kt` also tell
-users, but the download dialog lists them only in expert mode. Manager's source accepts any split bundle whichever
-type is declared; that was not tried on a device.
+**Morphe Manager's download button doesn't lead to that file**, so users have to download it themselves and select it
+in Manager, which accepts the XAPK. Morphe's server picks the link, and its maintainer says it uses Uptodown only when
+APKMirror has no match ([morphe-manager#1408](https://github.com/MorpheApp/morphe-manager/issues/1408)). 3.6.9 is
+declared as XAPK because that is the file to use, but this didn't steer the link: on 2026-12-27, after v1.27.0-dev.5
+was released, 3.6.9 went to APKCube and 3.7.3b to a web search. The notes on the targets in `Constants.kt` also tell
+users, but the download dialog lists them only in expert mode.
+
+To check the link again, include the versionCode as Manager does, because the result differs without it: request
+`https://api.morphe.software/v2/web-search/pl.solidexplorer2~3.6.9~arm64-v8a~306091` and follow the redirects.
 
 ## Port notes
 
@@ -184,9 +187,10 @@ during the flow; reinstalling the app resets it). There is no usage-statistics c
 - **On-demand modules (FTP Server) failed with `-15` on a patched 3.7.x build.** The `ftpserver`, `pcloud`, `s3` and
   `webfs` modules hold the code for these features. They are on-demand in both 3.6.x and 3.7.x, so whether a patched
   build has them depends on the file that was patched:
-  - **With the modules:** the 3.6.9 XAPK used here includes all four, and Morphe merges them into the patched APK. The
-    FTP Server screen then opens without an install step (starting the server was not tested).
-  - **Without them:** APKMirror's APKMs, including its 3.6.9 and 3.7.3b, have only `base.apk` and ABI splits.
+  - **With the modules:** the 3.6.9 XAPK used here includes all four, and Morphe merges them into the patched APK. FTP
+    Server then opens without an install step, and the server works.
+  - **Without them:** APKMirror's APKMs, including its 3.6.9 and 3.7.3b, have only `base.apk` and ABI splits. A build
+    patched from APKCube's 3.6.9 APKS asks to install FTP Server and fails with `-15` too.
     `FTPServerPluginProxy` loads
     `FTPServerPlugin` once Play has delivered the module: **Install** goes through `ms2` (`FeatureInstallManager`) to
     Play Core's `SplitInstallManager`. Play answers `APP_NOT_OWNED` (`-15`), shown by `yb5` as
@@ -216,7 +220,10 @@ The unpatched 3.6.9 was run on the same phone with a Play account that owns the 
 for the purchase, but has no **Pro** badge and no Paper or Shadow icon sets, so those two checks prove the patch works.
 The storage analyzer opens there too, so that check only shows that the patch doesn't break it.
 
-3.7.3b on the same phone (2026-12-27, APKMirror's APKM, in-place update from 3.6.9): the same automated checks pass.
+On a second phone (2026-12-27), 3.6.9 was patched from Uptodown's XAPK in Morphe Manager with v1.27.0-dev.5. FTP Server
+opens without an install step, and the server works.
+
+3.7.3b on the Pixel 9 (2026-12-27, APKMirror's APKM, in-place update from 3.6.9): the same automated checks pass.
 
 The last full manual round was 3.7.2b on an emulator (2026-12-21, Android 16, x86_64, running the arm64 APKM through ARM
 translation), with the previous Enable Pro hook, which called `isPro()` instead of comparing the state:
