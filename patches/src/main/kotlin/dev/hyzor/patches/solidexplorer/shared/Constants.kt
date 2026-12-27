@@ -17,8 +17,21 @@ object Constants {
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x039BE5,
 
+        // The latest stable and the newer beta. They need different Android versions.
+        // Morphe picks the download link, so the notes say which file has the FTP Server and cloud modules.
         targets = listOf(
-            AppTarget(version = "3.7.2b", versionCode = 307021, minSdk = 29),
+            AppTarget(
+                version = "3.7.3b",
+                versionCode = 307031,
+                minSdk = 29,
+                description = "APKMirror's file lacks FTP Server, pCloud, S3 and WebFS",
+            ),
+            AppTarget(
+                version = "3.6.9",
+                versionCode = 306091,
+                minSdk = 23,
+                description = "Use Uptodown's file to include FTP Server, pCloud, S3 and WebFS",
+            ),
         ),
     )
 }
