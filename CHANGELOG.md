@@ -1,3 +1,13 @@
+## [1.26.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.0...v1.26.1-dev.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** stop the bonus time slider at zero ([79adcca](https://github.com/hyzor/hyzor-morphe-patches/commit/79adccaaed6bf90a8ee2523a1730929e95868762))
+
+### 🚀 Updated App Support
+
+* **chesscom:** support 4.10.40-googleplay ([02c0d8f](https://github.com/hyzor/hyzor-morphe-patches/commit/02c0d8f8df54814e8ad81d7e6777d7c643774029))
+
 ## [1.26.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.25.1...v1.26.0) (2026-12-26)
 
 ### ✨ New Features
