@@ -1,3 +1,13 @@
+## [1.27.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.1-dev.1...v1.27.0-dev.1) (2026-12-27)
+
+### ✨ New Features
+
+* **chesscom:** add Disable tracking ([01d3e70](https://github.com/hyzor/hyzor-morphe-patches/commit/01d3e70d3d48f681c80e09c445dcde7dcdfd4269))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** stop Crashlytics before consent is known ([2ef7a7a](https://github.com/hyzor/hyzor-morphe-patches/commit/2ef7a7aff653f343482e9373ffb189fa294a4cb7))
+
 ## [1.26.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.26.0...v1.26.1-dev.1) (2026-12-27)
 
 ### 🐛 Bug Fixes
