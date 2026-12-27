@@ -159,6 +159,7 @@ It runs the shared checks (version, crashes, tracking) and the app's flow, `tool
 the app's screens and checks what the patches change.
 
 - **A new app needs a passing flow before it is published**, so before its PR is merged into `dev`.
+  CI fails without the flow file, but only you can confirm that it passes on a device.
 - **An existing app without a flow gets one** the next time its patches or supported versions change.
 - **Check what the patches change**, not only that the app starts. A useful check fails on the unpatched app.
 - **Say what the flow can't reach**, such as screens behind a sign-in. Test those by hand and record them in the
