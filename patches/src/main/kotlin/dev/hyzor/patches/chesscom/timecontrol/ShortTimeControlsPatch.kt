@@ -25,8 +25,6 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val TIME_CONTROLS = "${Constants.EXTENSION_PACKAGE}/timecontrol/TimeControls;"
 
-private val CONSTANTS = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16)
-
 @Suppress("unused")
 val shortTimeControlsPatch = patch(
     name = "Time controls under a minute",
@@ -67,7 +65,7 @@ val shortTimeControlsPatch = patch(
         // Every release renames the composable file (h in 4.10.38, l in 4.10.40) and gives the
         // old name to a class of its own; the methods and their shapes stay.
         val gamesetup = mutableClassDefBy(classHolding("moreToggleArrow"))
-        // 1) The slider range: 0..max -> sliderMin()..max for the minutes stepper (max 120).
+        // 1) The slider range: 0..max -> sliderMin(max)..max.
         val stepper = gamesetup.methods.single {
             it.name == "i" && it.returnType == "V" && it.parameterTypes.size == 7
         }
@@ -87,29 +85,20 @@ val shortTimeControlsPatch = patch(
             // The receiver is registerC; the two float arguments follow it.
             val minFloat = range.registerD
             val maxFloat = range.registerE
-            val toFloatMin = indexOfLast(rangeIndex) {
-                it.opcode == Opcode.INT_TO_FLOAT && (it as OneRegisterInstruction).registerA == minFloat
-            }
             val toFloatMax = indexOfLast(rangeIndex) {
                 it.opcode == Opcode.INT_TO_FLOAT && (it as OneRegisterInstruction).registerA == maxFloat
             }
-            if (toFloatMin < 0 || toFloatMax < 0) throw PatchException("The time slider bounds were not found")
-            val minInt = getInstruction<TwoRegisterInstruction>(toFloatMin).registerB
-            val minConst = indexOfLast(toFloatMin) {
-                it.opcode in CONSTANTS && (it as OneRegisterInstruction).registerA == minInt
-            }
-            if (minConst < 0) throw PatchException("The time slider minimum was not found")
-            // The floor replaces the slider's minimum constant outright, with no guard: the
-            // `if-ne p2, vNN` this hook used to carry cannot assemble. if-ne is 22t (four-bit
-            // registers) and this method's p2 sits above v15, so smali prints
-            // "[8,20] ... v15" and emits nothing — and honouring the guard would have been
-            // wrong anyway, because the instruction it was meant to skip is the minimum.
-            removeInstructions(minConst, 1)
+            if (toFloatMax < 0) throw PatchException("The time slider bounds were not found")
+            val maxInt = getInstruction<TwoRegisterInstruction>(toFloatMax).registerB
+            // The minutes and bonus sliders share this method, so the extension gets the slider's
+            // maximum and lowers the minimum for the minutes one only. The choice is made there
+            // because a guard on p2 cannot assemble: if-ne is 22t (four-bit registers) and p2 sits
+            // above v15, so smali prints "[8,20] ... v15" and emits nothing.
             addInstructions(
-                minConst,
+                rangeIndex,
                 """
-                    invoke-static { }, $TIME_CONTROLS->sliderMin()I
-                    move-result v$minInt
+                    invoke-static/range { v$maxInt .. v$maxInt }, $TIME_CONTROLS->sliderMin(I)F
+                    move-result v$minFloat
                 """,
             )
         }
