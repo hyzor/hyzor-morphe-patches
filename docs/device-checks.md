@@ -76,8 +76,7 @@ On a TV, use `ui.select` instead of `ui.tap`. It presses a direction key until t
 OK, so an extra menu item doesn't break the flow. `ui.press` sends any other key and `ui.type` fills in a
 text field. If the app needs a file from the network, such as a playlist, `ui.device.serve` offers one to the device.
 
-An app without a flow only gets the shared checks. When a flow is required is in
-[AGENTS.md](../AGENTS.md#device-tests).
+Every app needs a flow; the rules are in [AGENTS.md](../AGENTS.md#device-tests).
 
 ## Per-app checks
 

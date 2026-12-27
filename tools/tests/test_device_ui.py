@@ -11,12 +11,6 @@ import device_ui as du  # noqa: E402
 from check_updates import discover_apps  # noqa: E402
 
 APP = "com.example.app"
-# Published before flows were required. Remove an app when its flow is added; never add one.
-APPS_WITHOUT_FLOW = {
-    "calm",
-    "chesscom",
-    "duolingo",
-}
 
 
 def node(text="", id="", bounds="[0,0][100,100]", package=APP, focused="false"):
@@ -201,11 +195,7 @@ class FlowModulesTest(unittest.TestCase):
     def test_every_app_has_a_flow(self):
         flows = {path.stem for path in (Path(dt.__file__).parent / "device_flows").glob("[!_]*.py")}
         missing = {app.folder for app in discover_apps()} - flows
-        self.assertEqual(
-            missing,
-            APPS_WITHOUT_FLOW,
-            "a new app needs tools/device_flows/<app>.py; an app that got one leaves APPS_WITHOUT_FLOW",
-        )
+        self.assertEqual(missing, set(), "every app needs tools/device_flows/<app>.py")
 
 
 if __name__ == "__main__":
