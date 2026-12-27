@@ -26,12 +26,10 @@ class FakeDevice:
     def __init__(self, *screens):
         self.screens = list(screens)
         self.taps = []
+        self.reads = 0
+        self.moving = False
 
     def shell(self, *command):
-        if command[:2] == ("uiautomator", "dump"):
-            return "UI hierchary dumped to: x"
-        if command[0] == "cat":
-            return f"<hierarchy>{self.screens[0]}</hierarchy>"
         if command == ("wm", "size"):
             return "Physical size: 1080x2400"
         if command == ("wm", "density"):
@@ -41,6 +39,11 @@ class FakeDevice:
         if command[1] == "tap":
             self.taps.append(tuple(map(int, command[2:])))
         return ""
+
+    def screen_xml(self):
+        self.reads += 1
+        moving = f'<node text="{self.reads}" bounds="[0,0][1,1]"/>' if self.moving else ""
+        return f"<hierarchy>{self.screens[0]}{moving}</hierarchy>"
 
     def screenshot(self, path):
         pass
@@ -85,6 +88,18 @@ class UiTest(unittest.TestCase):
         ui = self.ui(node("Start", bounds="[0,2139][100,2264]"), node("Scrolled"))
         ui.tap("Start")
         self.assertEqual(self.device.taps, [(50, 2201)])
+
+    def test_settles_once_two_reads_match(self):
+        ui = self.ui(node("Menu"))
+        ui.settle()
+        self.assertEqual(self.device.reads, 2)
+
+    def test_a_screen_that_keeps_moving_does_not_block_the_flow(self):
+        ui = self.ui(node("Menu"))
+        self.device.moving = True
+        with mock.patch.object(du, "SETTLE_SECONDS", 0.01):
+            ui.tap("Menu")
+        self.assertEqual(self.device.taps, [(50, 50)])
 
     def test_a_failed_check_does_not_stop_the_flow(self):
         ui = self.ui(node("Free plan"))
