@@ -460,7 +460,7 @@ TARGETS = {
     # `User.h` (isVip) and the stores the patch rewrites did not move.
     # `User.h` (isVip) is obfuscated; REQUIRED_PARAMS pins both exact argument lists.
     #   FirebaseAnalytics.logEvent(String, Bundle)V
-    #                            R8 renames the SDK method too (`a` in 3.34.2). The patch
+    #                            R8 renames the SDK method too (`a` in 3.34.3). The patch
     #                            matches class + shape, not the letter, so a MISS on the name
     #                            below only means the letter moved; the argument list still has
     #                            to resolve.
