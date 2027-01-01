@@ -1178,6 +1178,8 @@ STRINGS = {
             "Skip ads: Sponsored Moments ad cache serve anchor",
         "GAM_AD_REQUEST":
             "Skip ads: Google Ad Manager request type anchor",
+        "PREF_HOME_DEFAULT_WATCHLIST_CREATED":
+            "Disable default watchlist: legacy onboarding seed coroutine anchor",
     },
 }
 

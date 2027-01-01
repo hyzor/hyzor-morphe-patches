@@ -12,7 +12,8 @@ def no_ad_label(ui: Ui) -> bool:
 
 def run(ui: Ui) -> None:
     # First-run onboarding: three cards, then the cookie consent sheet.
-    if ui.find("Get started", timeout=3):
+    onboarded = bool(ui.find("Get started", timeout=3))
+    if onboarded:
         ui.tap("Get started")
         ui.tap("Continue as guest")
         for label in ("I’ll do it later", "I'll do it later"):
@@ -31,6 +32,13 @@ def run(ui: Ui) -> None:
             "input", "swipe", x, str(int(height * 0.68)), x, str(int(height * 0.97)), "300"
         )
         ui.settle()
+    if onboarded:
+        ui.check(
+            "Disable default watchlist: no seeded watchlist on a clean guest Home",
+            ui.find("Create your first watchlist", 3) is not None
+            and ui.find("MY WATCHLIST", 2) is None,
+            "a default watchlist was seeded on Home",
+        )
     ui.screenshot("home")
     ui.check("Skip ads: no ad rows on Home", no_ad_label(ui), "an ad row is shown on Home")
 
