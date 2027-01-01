@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.28.4",
+  "version": "1.29.0-dev.2",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -187,6 +187,38 @@
       "options": []
     },
     {
+      "name": "Block Yahoo Finance analytics & tracking",
+      "description": "Stops the app's analytics, ad measurement, and marketing services.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Block tracking",
       "description": "Stops the third-party trackers: comScore audience measurement, Branch attribution, the AWS Pinpoint analytics and endpoint SDK, the Amazon clickstream and the Play install-referrer lookup. Push notifications still come through Braze. Browsing, search and your watchlist aren't touched.",
       "default": true,
@@ -327,6 +359,38 @@
       "options": []
     },
     {
+      "name": "Disable AI",
+      "description": "Removes Yahoo Scout and its entry points, Ask AI on selected text, the AI Analyst, the AI insight cards, and the AI-written daily brief.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Braze",
       "description": "Stops the Braze (Appboy) marketing SDK from starting. This also turns off Braze push notifications (with Block tracking on, IMDb then sends no push notifications at all), content cards and in-app messages, so it is off by default; turn it on only if you don't want Braze at all.",
       "default": false,
@@ -351,6 +415,38 @@
               },
               "isExperimental": false,
               "minSdk": 30,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable default watchlist",
+      "description": "Stops the app from creating and seeding its default watchlist on new or empty accounts.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -1387,6 +1483,70 @@
       "options": []
     },
     {
+      "name": "GmsCore support",
+      "description": "Makes signing in with Google (and push notifications) work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Plus upsells",
+      "description": "Removes the Yahoo Finance Plus banners, sheets, and cards, and the Coinbase referral button. Locked features still show the paywall when tapped.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Premium-only content",
       "description": "Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked.",
       "default": true,
@@ -1508,6 +1668,48 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Hide prompts and pop-ups",
+      "description": "Hides the prompts and pop-ups you choose in the patch options.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "popUps",
+          "title": "Pop-ups",
+          "description": "Removes the rating and feedback requests, announcements, tours, coach marks, and tooltips. Privacy and consent screens still show.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Hide rating prompt",
@@ -1802,6 +2004,83 @@
               },
               "isExperimental": false,
               "minSdk": 30,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Route traffic through a proxy",
+      "description": "Sends the app's network traffic through a proxy you choose, such as Orbot or a VPN service's SOCKS5 server.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "proxy",
+          "title": "Proxy",
+          "description": "The proxy address, as socks5://host:port or http://host:port. A SOCKS5 proxy that needs a login is written socks5://user:password@host:port; the login is stored in the patched app.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "socks5://127.0.0.1:9050",
+          "values": {
+            "Orbot (Tor), SOCKS": "socks5://127.0.0.1:9050",
+            "Orbot (Tor), HTTP": "http://127.0.0.1:8118"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skip ads",
+      "description": "Removes the ads on Home, Markets, quote pages, and news, and the ads in videos.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yahoo.mobile.client.android.finance",
+          "name": "Yahoo Finance",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#6001D2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.25.1",
+              "versionCodes": {
+                "ARM64_V8A": 1360107857,
+                "ARMEABI_V7A": 1360107857,
+                "X86_64": 1360107857,
+                "X86": 1360107857
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]

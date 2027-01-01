@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.28.4** (`main`) · **73 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.29.0-dev.2** (`dev`) · **81 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -272,5 +272,24 @@
 | **Disable tracking** | Stops the app's Firebase Analytics event reporting and turns off Google Analytics, Crashlytics and Firebase Sessions collection. Removes the advertising-ID and Play installer-attribution permissions. Push notifications, Remote Config and the optional streaming-service connector keep working. |
 | **Fix sign-in** | Signs in through a regular browser tab so the OAuth callback can return to a re-signed build. If the browser offers to open Trakt, choose it. |
 | **Unlock VIP** | Reports the signed-in account as VIP to the app's own checks, unlocking the local VIP gates (the recap screens, the VIP badge and the other surfaces gated on that flag). Client side only: limits and perks the Trakt API enforces server-side still follow the real account tier. |
+
+---
+
+## Yahoo Finance (com.yahoo.mobile.client.android.finance)
+
+<img src="https://publicmetadata.co.uk/com.yahoo.mobile.client.android.finance" width="48" height="48" alt="">
+
+**Supported versions:** `26.25.1`
+
+| Patch | Details |
+|---|---|
+| **Block Yahoo Finance analytics &amp; tracking** | Stops the app's analytics, ad measurement, and marketing services. |
+| **Disable AI** | Removes Yahoo Scout and its entry points, Ask AI on selected text, the AI Analyst, the AI insight cards, and the AI-written daily brief. |
+| **Disable default watchlist** | Stops the app from creating and seeding its default watchlist on new or empty accounts. |
+| **GmsCore support** | Makes signing in with Google (and push notifications) work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it. |
+| **Hide Plus upsells** | Removes the Yahoo Finance Plus banners, sheets, and cards, and the Coinbase referral button. Locked features still show the paywall when tapped. |
+| **Hide prompts and pop-ups** | Hides the prompts and pop-ups you choose in the patch options.<br><sub>Options: Pop-ups</sub> |
+| **Route traffic through a proxy** | Sends the app's network traffic through a proxy you choose, such as Orbot or a VPN service's SOCKS5 server.<br><sub>Options: Proxy</sub> |
+| **Skip ads** | Removes the ads on Home, Markets, quote pages, and news, and the ads in videos. |
 
 ---
