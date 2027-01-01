@@ -2,8 +2,11 @@ rootProject.name = "hyzor-morphe-patches"
 
 pluginManagement {
     repositories {
-        gradlePluginPortal()
         google()
+        // Google's mirror of Maven Central, which answers CI with 429s (too many requests). It comes before
+        // the plugin portal because the portal redirects many downloads to Central.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "CentralMirror" }
+        gradlePluginPortal()
     }
 }
 
@@ -32,5 +35,17 @@ plugins {
 configure<app.morphe.patches.gradle.SettingsExtension> {
     extensions {
         proguardFiles(rootProject.projectDir.resolve("extensions/proguard-rules.pro").toString())
+    }
+}
+
+// The Morphe plugin adds Maven Central itself. Point that entry at the mirror above, and add Central back
+// last, for releases the mirror doesn't have yet.
+dependencyResolutionManagement {
+    @Suppress("UnstableApiUsage")
+    repositories {
+        named<MavenArtifactRepository>(ArtifactRepositoryContainer.DEFAULT_MAVEN_CENTRAL_REPO_NAME) {
+            setUrl("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
+        maven(ArtifactRepositoryContainer.MAVEN_CENTRAL_URL) { name = "CentralFallback" }
     }
 }
