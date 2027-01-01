@@ -218,13 +218,13 @@ flow then checks Home, Markets and Account and the automatic analytics checks.
   MicroG 8 (`app.morphe.android.gms`) only. Upstream's extra `GmsCoreCheck` toast and
   Clone-app option were not ported.
 - The ad hooks resolve on 26.25.1 with the upstream shape predicates. The default set makes
-  90 of 65,459 classes mutable; adding GmsCore support makes 159, and all seven patches
-  161, under the 250-class/2% memory gate. GmsCore support alone moves 100 Play services
+  93 of 65,459 classes mutable; adding GmsCore support makes 162, and all eight patches
+  164, under the 250-class/2% memory gate. GmsCore support alone moves 100 Play services
   strings.
 - `Skip ads` uses `composablesByShape` allowing 2..3 composables for the Home stream ad row
   because 26.25.1 adds the modifier-bearing helper; `methodByShape` checks GAM/Taboola/cache
   by code because their one-letter names share signatures in 26.25.1.
-- All seven public patches depend on `spoofCertificateHeaderPatch` (Firebase Messaging is
+- All eight public patches depend on `spoofCertificateHeaderPatch` (Firebase Messaging is
   present in the manifest).
 
 ## Known issues and limits

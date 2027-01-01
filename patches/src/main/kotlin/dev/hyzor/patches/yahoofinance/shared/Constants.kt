@@ -26,7 +26,12 @@ object Constants {
     const val TRACKER_BLOCKER = "Ldev/hyzor/extension/yahoofinance/TrackerBlocker;"
 
     // Shared app package anchors used by several patches.
-    const val ACCOUNT_COMPOSE = "Lcom/yahoo/mobile/client/android/finance/account/v2/compose/"
+    const val FINANCE = "Lcom/yahoo/mobile/client/android/finance/"
+    const val ACCOUNT_COMPOSE = "${FINANCE}account/v2/compose/"
+    const val ONBOARDING_V2 = "${FINANCE}home/onboarding/v2/"
+    const val INCEPTION_ONBOARDING = "${FINANCE}inception/onboarding/"
+    const val SEARCH_USECASE = "${FINANCE}search/usecase/"
+    const val PORTFOLIO_DOMAIN = "${FINANCE}portfolio/v2/domain/"
     const val ARBITER = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/c;"
     const val STEP = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/b;"
     const val STEP_ID = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/CampaignStepId;"
