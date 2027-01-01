@@ -1,0 +1,42 @@
+/*
+ * Ported from semicoloncolonel/mobile-enhancement-patches
+ * (https://github.com/semicoloncolonel/mobile-enhancement-patches), GPL-3.0,
+ * re-resolved for Yahoo Finance 26.25.1 (versionCode 1360107857).
+ */
+
+package dev.hyzor.patches.yahoofinance.shared
+
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
+
+object Constants {
+    const val PACKAGE_NAME = "com.yahoo.mobile.client.android.finance"
+
+    /** The Java extension folded into the patched app by [EXTENSION_FILE]. */
+    const val EXTENSION_FILE = "extensions/yahoofinance.mpe"
+
+    /** `FinanceFlags`: the feature flags each patch turns off. */
+    const val FINANCE_FLAGS = "Ldev/hyzor/extension/yahoofinance/FinanceFlags;"
+
+    /** `ArticleCleanup`: injects the article WebView scripts. */
+    const val ARTICLE_CLEANUP = "Ldev/hyzor/extension/yahoofinance/ArticleCleanup;"
+
+    /** `TrackerBlocker`: the network host blocklist. */
+    const val TRACKER_BLOCKER = "Ldev/hyzor/extension/yahoofinance/TrackerBlocker;"
+
+    /**
+     * The tested artifact is the APKMirror APKM for 26.25.1 (versionCode 1360107857,
+     * minSdk 29, arm64-v8a, 480-640dpi, 10 splits).
+     */
+    val YAHOO_FINANCE = Compatibility(
+        name = "Yahoo Finance",
+        packageName = PACKAGE_NAME,
+        apkFileType = ApkFileType.APKM,
+        appIconColor = 0x6001D2,
+
+        targets = listOf(
+            AppTarget(version = "26.25.1", versionCode = 1360107857, minSdk = 29),
+        ),
+    )
+}

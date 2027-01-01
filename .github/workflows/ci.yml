@@ -57,6 +57,7 @@ jobs:
           :extensions:chesscom:check
           :extensions:imdb:check
           :extensions:notesnook:check
+          :extensions:yahoofinance:check
 
       - name: Upload reports
         if: failure()
