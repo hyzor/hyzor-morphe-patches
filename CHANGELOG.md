@@ -1,3 +1,23 @@
+## [1.29.0](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.4...v1.29.0) (2027-01-01)
+
+### ✨ New Features
+
+* **yahoofinance:** add Yahoo Finance patches ([0fa37b8](https://github.com/hyzor/hyzor-morphe-patches/commit/0fa37b8acb97be69e7db1bda8a3428a3dfb5d960))
+
+### 🐛 Bug Fixes
+
+* **shared:** support merged Credential Manager provider routing ([d5386fe](https://github.com/hyzor/hyzor-morphe-patches/commit/d5386fe5f1a05616f1e4fc3d51f0f2388734dad5))
+* **shared:** tighten Credential Manager routing hooks ([36a49e6](https://github.com/hyzor/hyzor-morphe-patches/commit/36a49e6217cc94dd1c8fab35a3dc1927133c4ab9))
+* **yahoofinance:** address review findings ([a2b4414](https://github.com/hyzor/hyzor-morphe-patches/commit/a2b44141f39575ec682f03d02ede8af46a472def))
+* **yahoofinance:** stop seeding the default watchlist ([792bd47](https://github.com/hyzor/hyzor-morphe-patches/commit/792bd47c483ddf9c23a1fbe1ad92a9601f134b0a))
+* **yahoofinance:** tighten default watchlist anchors ([bd3df91](https://github.com/hyzor/hyzor-morphe-patches/commit/bd3df91a4cc7933a7f6a8f96111ab6eca24fd3fc))
+
+
+### 📱 Apps affected by shared changes
+
+* tighten Credential Manager routing hooks: Chess.com, Duolingo, IMDb, SnoreLab, Yahoo Finance
+* support merged Credential Manager provider routing: Chess.com, Duolingo, IMDb, SnoreLab, Yahoo Finance
+
 ## [1.29.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.0-dev.1...v1.29.0-dev.2) (2027-01-01)
 
 ### 🐛 Bug Fixes
