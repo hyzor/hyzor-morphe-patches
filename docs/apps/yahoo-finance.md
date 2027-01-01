@@ -107,6 +107,26 @@ billing, push delivery, market data and quotes.
   Function0)V`; it returns at entry. In articles `ArticleCleanup.hideReferrals` hides links
   to `coinbase.com` and their trading disclosure.
 
+### Default watchlist
+
+On a fresh install the app seeds a default watchlist containing `TSLA`, `AAPL`, `GOOG`, `NVDA`,
+`AMZN`, `MSFT` and `META`. The name depends on account state: `default_watchlist_name`
+("My List") is used while signed out and `default_watchlist_separation_name` ("My Watchlist")
+after sign-in (or once watchlist separation is enabled). The seed is created from three places,
+all with `PREF_HOME_DEFAULT_WATCHLIST_CREATED` tracking whether it has run:
+
+- `home/onboarding/v2/m0` — the v2 onboarding coroutine creates it from the static seed list
+  `OnboardingV2ViewModel.g1`.
+- `inception/onboarding/j.d` — legacy onboarding creates it on completion, and adds the seed
+  symbols to an existing empty watchlist.
+- `home/p8` — Home's refresh retries the creation while `PREF_HOME_DEFAULT_WATCHLIST_CREATED`
+  is false, fetching the seed symbols through `search/usecase/d` with `$numSymbol = 7`.
+
+`Disable default watchlist` returns `Unit` at the entry of the two onboarding coroutines and
+returns an empty list from `search/usecase/d` only when `$numSymbol == 7` (the advanced-chart
+caller uses `5`). Home's empty-list guard then skips the creation. User-created watchlists and
+adding symbols from a quote page or the add-symbol screen are untouched.
+
 ### AI features
 
 `FinanceFlags.AI` reads off the flags behind Yahoo Scout (chat, tab, top nav, search entry,
@@ -159,6 +179,7 @@ Firebase Messaging.
 | Disable AI | on | `offFlags("aiOff")` | Turns off Yahoo Scout, Ask AI, Article Dig Deeper, AI Analyst/insight cards and the AI daily brief card. |
 | Hide Plus upsells | on | `offFlags("upsellOff")`; `account/v2/compose` premium card composable; `onArticlePageFinished("hideReferrals")` | Hides Plus banners/sheets/cards and Coinbase referral button/links. Locked features still paywall when tapped. |
 | Hide prompts and pop-ups | on, option `popUps` on | `onboarding/arbiter/c` register method; `offFlags("popupOff")` | Drops non-consent prompt steps and turns off rating/feedback/widget/tooltip flags. |
+| Disable default watchlist | on | `home/onboarding/v2/m0.invokeSuspend`; `inception/onboarding/j.d`; `search/usecase/d.invokeSuspend` (`$numSymbol == 7`) | Stops the app from creating and seeding the default "My List"/"My Watchlist" on a fresh or empty account. |
 | GmsCore support | off | `routePlayServicesToMicroG`; `useCredentialProviderFromPlayServices`; `res/values/bools.xml` `force_use_web_view`/`force_use_custom_tab` | Routes Play services, Google sign-in and FCM push to Morphe MicroG 8 (`app.morphe.android.gms`), and keeps Yahoo's login in the in-app WebView so its Google button reaches Credential Manager/MicroG. |
 | Route traffic through a proxy | off, option `proxy` default `socks5://127.0.0.1:9050` | `ProxyRouter.proxySpec`; Application `<init>`/`onCreate` (or first content provider) | Installs a default `ProxySelector` that sends the app's traffic through the chosen SOCKS5/HTTP proxy, including a SOCKS5 username/password if given. WebViews do not use it. Blocked hosts from the tracking patch go to a dead end instead of the proxy. |
 
@@ -197,13 +218,13 @@ flow then checks Home, Markets and Account and the automatic analytics checks.
   MicroG 8 (`app.morphe.android.gms`) only. Upstream's extra `GmsCoreCheck` toast and
   Clone-app option were not ported.
 - The ad hooks resolve on 26.25.1 with the upstream shape predicates. The default set makes
-  90 of 65,459 classes mutable; adding GmsCore support makes 159, and all seven patches
-  161, under the 250-class/2% memory gate. GmsCore support alone moves 100 Play services
+  93 of 65,459 classes mutable; adding GmsCore support makes 162, and all eight patches
+  164, under the 250-class/2% memory gate. GmsCore support alone moves 100 Play services
   strings.
 - `Skip ads` uses `composablesByShape` allowing 2..3 composables for the Home stream ad row
   because 26.25.1 adds the modifier-bearing helper; `methodByShape` checks GAM/Taboola/cache
   by code because their one-letter names share signatures in 26.25.1.
-- All seven public patches depend on `spoofCertificateHeaderPatch` (Firebase Messaging is
+- All eight public patches depend on `spoofCertificateHeaderPatch` (Firebase Messaging is
   present in the manifest).
 
 ## Known issues and limits
@@ -220,6 +241,10 @@ flow then checks Home, Markets and Account and the automatic analytics checks.
 - **Route traffic through a proxy** only covers the app's Java networking (`ProxySelector`);
   WebViews and natively handled traffic do not use it, and with the default Orbot SOCKS
   address the app has no network until Orbot or another proxy is listening.
+- **Disable default watchlist only stops new seeding.** A default watchlist already created on
+  the account or in the app's local cache stays; delete it in the app or clear the app's data
+  to remove it. The stock app can merge a guest default watchlist into the signed-in account
+  when you sign in.
 - **GmsCore support is off by default** and only works with Morphe MicroG 8
   (`app.morphe.android.gms`) installed and a Google account added to it. Without MicroG, the
   patched app says no error; Google sign-in simply fails, while Yahoo sign-in still works.
@@ -240,10 +265,11 @@ Build: `./gradlew :extensions:yahoofinance:check :patches:buildAndroid` (2027-01
 Morphe 2.3.1 plugin / morphe-patcher 2.9.0). Apply: `morphe patch --validate` with the project
 key, default set and with `--exclusive` for the off-by-default patches:
 
-- **Default set:** 5 patches applied, 90/65,459 classes mutable, no `ERROR` lines; patched APK
-  `.tmp/yahoofinance/26.25.1/out/yahoofinance-26.25.1-patched.apk`.
-- **All patches:** 7 patches applied including GmsCore support and proxy, 161/65,459 classes
-  mutable, 100 Play services strings moved. `yf-gms.apk` hooks verified in smali:
+- **Default set:** 6 patches applied, 93/65,459 classes mutable, no `ERROR` lines; patched APK
+  `.tmp/yahoofinance/26.25.1/out/check-default/patched.apk`.
+- **All patches:** 8 patches applied including GmsCore support and proxy, 164/65,459 classes
+  mutable, 100 Play services strings moved. `yahoofinance-26.25.1-microg.apk` has 7 patches,
+  162/65,459 classes mutable. Its GmsCore hooks verified in smali:
   `androidx.credentials.p.isAvailableOnDevice()` returns false at offset 0 and
   `com.google.android.gms.common.d.b(Context,I)I` returns 0; manifest has the MicroG
   meta-data, `<queries>` package, `app.morphe.android.c2dm` permission/action and the stock
@@ -254,12 +280,19 @@ key, default set and with `--exclusive` for the off-by-default patches:
   `androidx.credentials.playservices.HiddenActivity` and then Morphe MicroG's
   `AuthSignInActivity` account picker ("Choose an account to continue to Finance", showing the
   account added to MicroG). A completed token exchange back into Yahoo Finance was not run.
-- **Device:** `uv run tools/device_test.py .tmp/yahoofinance/26.25.1/out/yahoofinance-26.25.1-patched.apk`
-  passed on the `Pixel_9_20GB` emulator (Android 16, API 36) on both an installed build and a
-  clean install: version, foreground, no crash, Analytics manifest flag and
-  `FA: App measurement deactivated via the manifest` line, no ad rows on Home/Markets, no
-  Premium upsell card on Account. The flow handles all onboarding screens, the cookie sheet
-  and the daily brief sheet.
+- **Default watchlist on a clean guest install (2027-01-01, `Pixel_9_20GB`):** on a fresh
+  Android user with `yahoofinance-26.25.1-microg.apk`, the first-run flow (Get started →
+  Continue as guest → I'll do it later → Reject all) left Home on **Create your first
+  watchlist** and no seeded `MY WATCHLIST`/`My List` watchlist; screenshot
+  `.tmp/yahoofinance/26.25.1/screenshots/patched-user10-home-no-default-watchlist.png`.
+  Installing the same build over the existing owner user kept its watchlists unchanged.
+- **Device:** the flow's Home, Markets and Account visual checks passed on the
+  `Pixel_9_20GB` emulator (Android 16, API 36): version, foreground, no crash, Analytics
+  manifest flag, no ad rows on Home/Markets, no Premium upsell card on Account. The flow now
+  checks the clean guest Home has no seeded default watchlist. The
+  `FA: App measurement deactivated via the manifest` logcat line passed on the earlier clean
+  install; on the latest `--no-install` run the log line was absent while the manifest flag
+  passed.
 - **Stock build (manual check, 2027-01-01):** installed the stock splits on the emulator. The
   stock manifest lacks the Analytics deactivation flag, so the automatic Analytics checks fail
   on it. The logged-out Home, Markets and Account screens rendered no ad rows and no
