@@ -38,7 +38,7 @@ class ConstantsParsingTest(unittest.TestCase):
         self.assertEqual(by_folder["symfonium"].version, "16.0.0 TV")
         self.assertEqual(by_folder["symfonium"].min_sdk, 29)
         self.assertEqual(by_folder["chesscom"].package, "com.chess")
-        self.assertEqual(by_folder["chesscom"].version, "4.10.40-googleplay")
+        self.assertEqual(by_folder["chesscom"].version, "4.10.42-googleplay")
         self.assertIn("6.110.2", by_folder["duolingo"].targets)
         self.assertEqual(by_folder["imdb"].min_sdk, 30)
         self.assertEqual(by_folder["yahoofinance"].package, "com.yahoo.mobile.client.android.finance")

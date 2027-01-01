@@ -1,6 +1,6 @@
 # Chess.com
 
-Package `com.chess`, supported target `4.10.40-googleplay` (versionCode 280190). The patches
+Package `com.chess`, supported target `4.10.42-googleplay` (versionCode 280205). The patches
 are written for that build only: no older version's shapes are kept as fallbacks.
 Sources: [`patches/.../chesscom/`](../../patches/src/main/kotlin/dev/hyzor/patches/chesscom/) and
 [`extensions/chesscom/`](../../extensions/chesscom/).
@@ -155,9 +155,12 @@ The *Pieces*, *Background* and *Sounds* tabs and the *Theme* presets keep workin
   or table load. An unbounded desktop heap peaks at ~2.3 GB RSS; Morphe Manager on a phone reports
   ~1.1 GB. What remains is mostly the patcher's own floor (resource table, DEX indexing, output
   compression); keep the patches off it by following
-  [Memory use while patching](../architecture.md#memory-use-while-patching). On 4.10.40, 80 of 92,785 classes are
+  [Memory use while patching](../architecture.md#memory-use-while-patching). On 4.10.42, 90 of 93,947 classes are
   mutable. On a small device, an arm64-only bundle halves the input. `--striplibs` does not lower the
   peak, because it runs after the merge.
+- **Pass-and-play has no Arrows bar.** 4.10.42 moved pass-and-play to Compose and removed its XML
+  control bar (`pass_and_play_control_view`). *Arrows in games* puts its Arrows and Clear buttons on the
+  live and daily bars and its chip over bot games; there is no button in pass-and-play.
 - **Clone Chess.com** changes the package to `com.chess.hyzor` and renames the app's own permissions and
   provider authorities so both installs can coexist. It is off by default.
 - **Lichess puzzles are local.** They are scored with Lichess's Glicko rating on the phone and nothing is
@@ -312,7 +315,7 @@ OAuth2.0" (`UNREGISTERED_ON_API_CONSOLE`), which the app sees as "[16] Account r
 - **Chess.com needs one more hook.** It signs in with `androidx.credentials`, which on Android 14
   and newer asks the system's Credential Manager, and that asks the real Play services whatever
   the strings say. `CredentialProviderFactoryFingerprint` finds
-  `CredentialProviderFactory.getBestAvailableProvider` (`l91.a` on 4.10.40), and the patch makes it
+  `CredentialProviderFactory.getBestAvailableProvider` (`m91.a` on 4.10.42), and the patch makes it
   return the library's Play services provider, which then binds MicroG's
   `identity.service.signin.START`.
 - **The library's newer route is kept off** (`CredentialProviderVersionCheckFingerprint`). Newer
@@ -375,37 +378,42 @@ Obfuscated names rotate on every bump. Classes that print themselves are found b
 (`shared/ClassLookup.kt`), which looks up a string that exactly one app class holds, usually the start of
 its `toString()`. Those need no work on a bump. The names below are for reading the decompile:
 
-| Anchor | Found by | 4.10.40 |
+| Anchor | Found by | 4.10.42 |
 |---|---|---|
-| Home online-now wrapper | the interface of the class printing `Loaded(users=` | `home/play/r2` (`r2$a` Loaded, `r2$b` the empty singleton returned when the row is hidden) |
-| Puzzles hub state | `, isUnifiedPathEnabled=` | `puzzles/home/ui/g0` (19 params: user at 6, path at 7) |
-| Puzzles hub path / user | `PathUiModel(tierList=` / superclass of the class printing `GuestUser` | `puzzles/home/ui/j0` / `k0` (guest `k0$b`) |
+| Home online-now wrapper | the interface of the class printing `Loaded(users=` | `home/play/e3` (`e3$a` Loaded, `e3$b` the empty singleton returned when the row is hidden) |
+| Puzzles hub state | `, isUnifiedPathEnabled=` | `puzzles/home/ui/h0` (19 params: user at 6, path at 7) |
+| Puzzles hub path / user | `PathUiModel(tierList=` / superclass of the class printing `GuestUser` | `puzzles/home/ui/l0` / `m0` (guest `m0$b`) |
 | Puzzle settings / stats events | `SettingsAndCoachLoaded(settings=` / `StatsAndFriendsLoaded(pathStats=` | `rated/r$n0` / `rated/r$s0` (stats at index 1) |
-| Path stats / rating stats | `PathUserStats(xp=` / `TacticsStatsSummaryDbModel(user_id=` | `path/ui/q3` (12 params, `I` at index 1) / `puzzles/db/model/n` |
+| Path stats / rating stats | `PathUserStats(xp=` / `TacticsStatsSummaryDbModel(user_id=` | `path/ui/x3` (12 params, `I` at index 1) / `puzzles/db/model/n` |
 | Classic puzzle state / graph / point | `Classic(timer=` / `PuzzleRatingHistoryState(startPoint=` / `PuzzleRatingPoint(ratingValue=` | `rated/ui/y0$a` / `t` / `u` |
-| Time-control compose file | `moreToggleArrow` | `gamesetup/compose/l` (`i` with 7 params, `b` with 4) |
+| Time-control compose file | `moreToggleArrow` | `gamesetup/compose/n` (`i` with 7 params, `b` with 4) |
 | Router's `navigate` marker | the parameter type that is not `Navigation…` | `navigationinterface/e` |
 
 These are still tied to a name or shape, so check them on the next bump:
 
-| Anchor | 4.10.40 |
+| Anchor | 4.10.42 |
 |---|---|
-| Premium-tier getter | `SessionStore.F()` (matched by return type) |
+| Premium-tier getter | `SessionStore.G()` (matched by return type; 4.10.42 moved the sync getter here when `F()` became the premium-status Flow) |
 | Puzzle next button | `RatedPuzzlesGameViewModel.b5(JZ)V`, matched by its parameters and `onNextClicked$2` |
-| Old board state | `vm/movesinput/y` (field `a` is the position) |
+| Old board state | `vm/movesinput/z` (field `a` is the position; was `y` in 4.10.40) |
 | Puzzle solution / service | `puzzles/db/model/l`, `puzzles/api/h` (method `b`) |
 | Puzzles directions | `PuzzlesGame(mode, skipTrainFreeview)` with a synthetic mask constructor; the extension builds `(mode, 2)` |
-| Game Review position | the history item's field typed `chessboard/variants/e`; the converter is found by `(position, String, boolean) -> l` |
+| Game Review position | the history item's field whose type has `getSideToMove()`; the position interface is `variants/d` on 4.10.42 (it rotates: `d` in 4.10.36, `e` in 4.10.38, back to `d` in 4.10.42) |
+| Game Review move converter | the static `(variants position, String, boolean) -> l` method, found by shape and passed to `GameReviewExtension.converterClass()` (`compengine/c` on 4.10.42; `MoveConverterKt` is gone) |
 | Game Review PGN parser | `chessboard/pgn/o.a(String, boolean, boolean, FenType)` |
+| v2 piece layer | the `chessboard/v2/` `ViewGroup` with `setPiecesGraphics()` (`v2/m0` on 4.10.42; was `PiecesView`) |
+| Classic animated piece | the `viewlayers/` `View` whose method takes an `Animator` (`viewlayers/a` on 4.10.42; was `AnimatedPiece`) |
 
 `ChessBoardTheme`, `DarkAndLightSquares`, the palette and the path theme are found by `toString` strings or
 wide literals and have survived every rename so far.
 
 Lessons that cost time:
 
-- **A class name that still exists can be the wrong class.** In 4.10.40 the old `home/play/p2`,
-  `rated/ui/o`, `rated/ui/p` and `gamesetup/compose/h` are all unrelated classes. Prefer `classHolding`; its
-  search skips the extension, whose own copy of a string would otherwise count as a second match.
+- **A class name that still exists can be the wrong class.** In 4.10.42 `variants.e` still exists as a
+  two-int class while the position interface is `variants.d` again, and `home/play/r2` is unrelated; in
+  4.10.40 the old `home/play/p2`, `rated/ui/o`, `rated/ui/p` and `gamesetup/compose/h` were all unrelated.
+  Prefer `classHolding`; its search skips the extension, whose own copy of a string would otherwise count as a
+  second match.
 - **The next button has two callers.** 4.10.40 added a swipe to the next puzzle, behind the server flag
   `rated_puzzles_swipe_to_next`. It and the button both call `b5(long, boolean)`, and the boolean only picks
   the analytics event, so one hook covers both.
@@ -433,6 +441,16 @@ Lessons that cost time:
   expects. A plain shape scan matched a lambda instead.
 - **Read the disassembly before restructuring a lookup.** The puzzle scoring body is still in the scoring
   method, two instructions from the `"Scoring puzzle "` literal.
+- **4.10.42 renamed extension reflection targets silently.** `--validate` passed while the extension's own
+  names were wrong: `variants.e` still existed but was an unrelated two-int class (the position interface
+  had moved back to `variants.d`), `MoveConverterKt` was gone, `PiecesView` was `v2/m0`, `AnimatedPiece`
+  was `viewlayers/a`, and `SessionStore.F()` had become a Flow with the sync getter at `G()`. Both Game
+  Review helpers and the board layer checks now resolve by shape; the converter class is passed in by the
+  patch through `converterClass()`. Re-check the extension tables against the new DEX on every bump.
+- **4.10.42 moved pass-and-play to Compose.** `PassAndPlayActivity` now renders only an `AndroidView`
+  `ChessBoardView`; `pass_and_play_control_view.xml` and `pauseControlView` are gone, and the new
+  `view_practice_play_control.xml` belongs to Practice Play. The Arrows resource patch therefore edits
+  only `live_game_control_view` and `daily_game_control_view`.
 
 ### A smali insert can lose its own guard
 
@@ -449,21 +467,21 @@ whose skip path would leave the replaced value undefined.
 
 ## First-run onboarding
 
-Recorded 2026-12-27 on a clean `4.10.40-googleplay` install (the `com.chess.hyzor` clone on an
+Recorded 2027-01-01 on a clean `4.10.42-googleplay` install (the `com.chess.hyzor` clone on an
 Android 16 x86_64 emulator, the default patch set, Stockfish included):
 
-1. **"Allow Chess to send you notifications?"** — this dialog arrives immediately on first
-   launch, over the sign-in screen. Tap **Don't allow**.
-2. **Sign-in screen** — "Play. Learn. Have Fun!", Phone Number / Continue with Email / Continue
-   with Google, and **Play as Guest** in a pill at the bottom. Tap **Play as Guest**; there is
-   no other way past this screen.
-3. **Welcome card**, one page per applied feature group (the extension's own). Page 1 "Thanks for
+1. **Sign-in screen** — "Play. Learn. Have Fun!", Phone Number / Continue with Email / Continue
+   with Google, and **Play as Guest** in a pill at the bottom. There is no other way past this
+   screen. Tap **Play as Guest**; the first tap brings up **"Allow Chess to send you
+   notifications?"** (it can arrive over the sign-in screen). Tap **Don't allow**, then tap
+   **Play as Guest** again.
+2. **Welcome card**, one page per applied feature group (the extension's own). Page 1 "Thanks for
    patching!" → **Next**; page 2 "Game reviews" ("Local Stockfish depth" Fast / Standard / Deep /
    Maximum, "Analyze with Lichess": Lichess's servers or Analysis board) → **Next**; page 3
    "Lichess puzzles" (Download 20k / 50k / 100k / 500k / All puzzles, Delete puzzles, or
    nothing) → **Download 20k puzzles** shows "20,000 puzzles on this phone, 0 solved" →
    **Done**. With a smaller patch set only page 1 is shown and its button reads **Done**.
-4. The flow ends on **Home** with the bottom bar Home · Puzzles · Learn · Watch · More.
+3. The flow ends on **Home** with the bottom bar Home · Puzzles · Learn · Watch · More.
 
 No permission grant and no sign-in are needed for the patched surfaces: **More → Analysis**
 (New Analysis / Set Up Position / Paste PGN or FEN / Previous Analysis), **More → Explorer**, and
@@ -509,29 +527,39 @@ the log can come from another app, such as the Play Store.
 
 ## Verification
 
-`tools/device_test.py` (2026-12-27, physical Pixel 9, Android 17, 4.10.40 default set, updated in place over 4.10.38
-with a signed-in session): every check passes. It covers the patch settings row, the missing Membership row, a running
-`libstockfish.so` process on the analysis board, Analytics and the ad permissions. The unpatched app was not run, because replacing the installed app would erase its data.
+`tools/device_test.py` (2027-01-01, `Pixel_9_20GB` emulator, Android 16, x86_64, 4.10.42 default set, updated in
+place over the signed-in 4.10.40 install): every check passes. It covers the patch settings row, the missing
+Membership row, a running `libstockfish.so` process on the analysis board, Analytics and the ad permissions. The
+unpatched app was not run, because replacing the installed app would erase its data.
 
-**4.10.40, `Pixel_9` emulator** (Android 16, x86_64), 2026-12-27, Morphe Desktop 2.8.0. The default set
-applied with `--validate` (21 of 21, 89 of 92,785 classes mutable), and so did *GmsCore support* and *Clone
-Chess.com* on top of it. Updated in place over 4.10.38 with a signed-in session:
+**4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-01, Morphe Desktop 2.9.0. The default set
+applied with `--validate` (21 of 21, 90 of 93,947 classes mutable), and so did *Clone Chess.com* on top of it (the
+same 21 plus Clone). Updated in place over 4.10.40 with a signed-in session:
 
-- Cold start without a fatal exception, the session intact, and Home renders with the hooked sections.
-- **More** shows the **hyzor's Patches** row and no Membership row or *Try Premium* banner; AMOLED black
-  applies.
+- Cold start without a fatal exception, the session intact, and Home renders with the hooked sections; **More** shows
+  the **hyzor's Patches** row and no Membership row.
+- **Unlimited Game Review**: **Game Review** opens the reviewer chooser (*Review on chess.com*, *Local Stockfish*,
+  *Analyze with Lichess*); **Local Stockfish** opened the summary and **Start Review** rendered the review board with
+  `e4 is a book move` and a later move as good (`Bb4+ is good`). That exercised the rewritten position and converter
+  lookups. The log said `Opening the saved review`, so a fresh local analysis was not run on this build; the analysis
+  board itself is covered by Stockfish below.
+- **Stockfish analysis**: **More → Analysis → New Analysis** starts `libstockfish.so` (device test). The visual eval
+  bar and engine lines were not re-checked by screenshot on 4.10.42.
+- **Clone Chess.com**: clean reinstall of the clone on the emulator; walks the onboarding recorded above to Home.
+
+**Last checked on 4.10.40** (`Pixel_9` emulator, Android 16, x86_64, 2026-12-27, Morphe Desktop 2.8.0; and
+`device_test.py` on a physical Pixel 9, Android 17, updated in place over 4.10.38 with a signed-in session):
+
 - **Puzzles from Lichess**: seeds the queue, opens the classic screen with the rating box and graph, scores a
   wrong move locally, **Next** opens another Lichess puzzle, and the hub is unchanged afterwards.
-- **Stockfish analysis**: **More → Analysis → New Analysis** draws the eval bar and two engine lines.
 - **Arrows in games**: dragging draws an arrow in a bot game, and moves work again with it off.
-- **Unlimited Game Review**: a full *Local Stockfish* review of a bot game, with **Start Review**.
 - **Time controls under a minute**: the custom slider reaches 10 sec and the bonus slider stops at 0. No game was
   started with such a time.
 - **Disable tracking**: the same one-minute session (cold start, four tabs, background) was captured with and without
   it. `app-measurement.com`, AppsFlyer and `firebaseinappmessaging.googleapis.com` were contacted only without it, and
   uploads to `www.chess.com` fell from about 31 to 13 kB. Google Analytics logs "deactivated via the manifest". Home,
   Puzzles and More work.
-- **Clone Chess.com**: installs next to the main app and walks the onboarding above to Home.
+- *GmsCore support* (with MicroG) and *Clone Chess.com* applied alongside the default set.
 
 **Only checked on 4.10.38** (physical Pixel 9, Android 17, arm64-v8a, 2026-12-23): *Unlock all themes*, where locked
 pieces, boards and sounds can be selected and the choice survives a restart. The backend rejects them as
@@ -542,8 +570,8 @@ sections.
 
 **Static only:** *Arcade animations*.
 
-**Not exercised:** a live game with *Disable tracking*, push delivery, the swipe to the next puzzle (its server flag
-was off), *Limits as toasts* on a reached limit,
-Google sign-in on 4.10.40, Lichess-account reviews, *Review on chess.com*, Deep/Maximum depth, the effects of *No
-ads*, *Unlock Premium content* and *Unlock all bots* beyond their client gates, and *Hide Premium-only
-content* beyond the More tab.
+**Not exercised on 4.10.42:** a live game with *Disable tracking*, push delivery, the swipe to the next puzzle (its
+server flag was off), *Limits as toasts* on a reached limit, Google sign-in, Lichess-account reviews, *Review on
+chess.com*, Deep/Maximum depth, the effects of *No ads*, *Unlock Premium content* and *Unlock all bots* beyond their
+client gates, *Hide Premium-only content* beyond the More tab, live/daily Arrows buttons, Lichess puzzles, theme and
+board-color screens, time controls, GmsCore, and the internal-target checks listed as last checked on older versions.

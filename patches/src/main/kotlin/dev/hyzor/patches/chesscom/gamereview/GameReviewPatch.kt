@@ -10,12 +10,17 @@ package dev.hyzor.patches.chesscom.gamereview
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.AccessFlags
 import dev.hyzor.patches.chesscom.misc.settings.settingsPatch
 import dev.hyzor.patches.chesscom.shared.Constants
+import dev.hyzor.patches.chesscom.shared.javaName
 import dev.hyzor.patches.chesscom.shared.markFeaturePatched
+import dev.hyzor.patches.chesscom.shared.returnString
 import dev.hyzor.patches.chesscom.upsell.NavigateFingerprint
 import dev.hyzor.patches.chesscom.upsell.ShowDialogDirectionFingerprint
 import org.w3c.dom.Element
@@ -71,6 +76,23 @@ val gameReviewPatch = patch(
 
     execute {
         markFeaturePatched("gameReviewPatched")
+
+        // The coordinate-move converter moved from MoveConverterKt to an obfuscated class; find
+        // its static (position, String, boolean) -> move method by shape and hand it to the
+        // extension.
+        val converter = classDefByOrNull { classDef ->
+            !classDef.type.startsWith(Constants.EXTENSION_PACKAGE) &&
+                classDef.methods.any { method ->
+                    AccessFlags.STATIC.isSet(method.accessFlags) &&
+                        method.returnType == "Lcom/chess/chessboard/l;" &&
+                        method.parameterTypes.size == 3 &&
+                        method.parameterTypes[0].toString().startsWith("Lcom/chess/chessboard/variants/") &&
+                        method.parameterTypes[1].toString() == "Ljava/lang/String;" &&
+                        method.parameterTypes[2].toString() == "Z"
+                }
+        } ?: throw PatchException("The move converter was not found")
+        mutableClassDefBy(EXTENSION_CLASS).methods.first { it.name == "converterClass" }
+            .returnString(converter.type.javaName())
 
         // Opening Game Review asks who reviews: navigate(activity, directions) for the full
         // screen and show(router, direction, fragmentManager) for the dialog are held back

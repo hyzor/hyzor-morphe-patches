@@ -16,6 +16,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import dev.hyzor.patches.chesscom.misc.settings.settingsPatch
 import dev.hyzor.patches.chesscom.shared.Constants
 import dev.hyzor.patches.chesscom.shared.classHolding
+import dev.hyzor.patches.chesscom.shared.javaName
 import dev.hyzor.patches.chesscom.shared.markFeaturePatched
 import dev.hyzor.patches.chesscom.shared.returnString
 import com.android.tools.smali.dexlib2.Opcode
@@ -68,9 +69,6 @@ private val lichessPuzzlesResourcePatch = patch(
 
 private val Instruction.methodReference get() = (this as? ReferenceInstruction)?.reference as? MethodReference
 private val Instruction.fieldReference get() = (this as? ReferenceInstruction)?.reference as? FieldReference
-
-/** "Lcom/x/Y;" as Class.forName wants it. */
-private fun String.javaName() = substring(1, length - 1).replace('/', '.')
 
 @Suppress("unused")
 val lichessPuzzlesPatch = patch(

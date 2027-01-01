@@ -13,10 +13,10 @@ from check_updates import discover_apps  # noqa: E402
 APP = "com.example.app"
 
 
-def node(text="", id="", bounds="[0,0][100,100]", package=APP, focused="false"):
+def node(text="", id="", bounds="[0,0][100,100]", package=APP, focused="false", clickable="false"):
     return (
         f'<node text="{text}" content-desc="" resource-id="{package}:id/{id}" '
-        f'package="{package}" bounds="{bounds}" focused="{focused}"/>'
+        f'package="{package}" bounds="{bounds}" focused="{focused}" clickable="{clickable}"/>'
     )
 
 
@@ -94,6 +94,15 @@ class UiTest(unittest.TestCase):
         ui = self.ui(node("Start", bounds="[0,2139][100,2264]"), node("Scrolled"))
         ui.tap("Start")
         self.assertEqual(self.device.taps, [(50, 2201)])
+
+    def test_a_label_under_the_navigation_bar_taps_its_clickable_row(self):
+        ui = self.ui(
+            node("More", bounds="[919,2311][991,2348]")
+            + node(bounds="[0,1993][1080,2424]", clickable="true")
+            + node(bounds="[862,2180][1048,2360]", clickable="true")
+        )
+        ui.tap("More")
+        self.assertEqual(self.device.taps, [(955, 2270)])
 
     def test_a_remote_moves_the_focus_to_the_row_around_a_label(self):
         def screen(focused_row):
