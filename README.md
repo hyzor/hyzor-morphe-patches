@@ -21,7 +21,7 @@ by the same Morphe key keeps its data.
 [How each app's patches work](docs/app-summaries.md) covers the mechanics, limits and test records.
 
 <!-- PATCHES_START -->
-> **[v1.28.4](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.28.4)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**73 patches** across **18 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.29.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.29.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**80 patches** across **19 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -43,6 +43,7 @@ by the same Morphe key keeps its data.
 | 16 | <img src="https://publicmetadata.co.uk/se.hedekonsult.sparkle" width="24" height="24" align="absmiddle" alt=""> [**Sparkle TV (Android TV)**](PATCHES.md#sparkle-tv-android-tv-sehedekonsultsparkle) | 2 | `2.4.1` | [`se.hedekonsult.sparkle`](https://play.google.com/store/apps/details?id=se.hedekonsult.sparkle) |
 | 17 | <img src="https://publicmetadata.co.uk/app.symfonik.music.player" width="24" height="24" align="absmiddle" alt=""> [**Symfonium (Android TV)**](PATCHES.md#symfonium-android-tv-appsymfonikmusicplayer) | 1 | `16.0.0 TV` | [`app.symfonik.music.player`](https://play.google.com/store/apps/details?id=app.symfonik.music.player) |
 | 18 | <img src="https://publicmetadata.co.uk/tv.trakt.trakt" width="24" height="24" align="absmiddle" alt=""> [**Trakt**](PATCHES.md#trakt-tvtrakttrakt) | 3 | `3.34.3` | [`tv.trakt.trakt`](https://play.google.com/store/apps/details?id=tv.trakt.trakt) |
+| 19 | <img src="https://publicmetadata.co.uk/com.yahoo.mobile.client.android.finance" width="24" height="24" align="absmiddle" alt=""> [**Yahoo Finance**](PATCHES.md#yahoo-finance-comyahoomobileclientandroidfinance) | 7 | `26.25.1` | [`com.yahoo.mobile.client.android.finance`](https://play.google.com/store/apps/details?id=com.yahoo.mobile.client.android.finance) |
 <!-- PATCHES_END -->
 
 ## 🚀 Development
