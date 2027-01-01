@@ -63,7 +63,10 @@ internal object FrameworkCredentialProviderAvailableFingerprint : Fingerprint(
     custom = { method, classDef ->
         classDef.fields.any { it.type == "Landroid/credentials/CredentialManager;" } ||
             method.implementation?.instructions?.any { instruction ->
-                instruction.opcode == Opcode.CONST_STRING &&
+                (
+                    instruction.opcode == Opcode.CONST_STRING ||
+                        instruction.opcode == Opcode.CONST_STRING_JUMBO
+                    ) &&
                     ((instruction as ReferenceInstruction).reference as StringReference).string
                         .startsWith("In CredentialProviderFrameworkImpl")
             } == true

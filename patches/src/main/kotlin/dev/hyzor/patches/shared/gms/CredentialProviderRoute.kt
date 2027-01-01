@@ -43,8 +43,21 @@ internal fun useCredentialProviderFromPlayServices() {
                 return-object p0
             """.trimIndent(),
         )
+        CredentialProviderVersionCheckFingerprint.method.addInstructions(
+            0,
+            """
+                const v0, $IDENTITY_CREDENTIALS_MIN_VERSION
+                if-ne p1, v0, :check
+                const/4 v0, 0x0
+                return v0
+                :check
+                nop
+            """.trimIndent(),
+        )
+        return
     }
 
+    FrameworkCredentialProviderAvailableFingerprint.method.returnEarly(false)
     CredentialProviderVersionCheckFingerprint.methodOrNull?.addInstructions(
         0,
         """
@@ -56,6 +69,4 @@ internal fun useCredentialProviderFromPlayServices() {
             nop
         """.trimIndent(),
     )
-
-    FrameworkCredentialProviderAvailableFingerprint.methodOrNull?.returnEarly(false)
 }
