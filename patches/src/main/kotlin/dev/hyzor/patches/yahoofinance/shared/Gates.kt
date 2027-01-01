@@ -46,7 +46,7 @@ internal object FlagServerValueFingerprint : Fingerprint(
 /** Whether the boolean [key] option of [patch] is switched on. */
 internal fun isOptionOn(patch: Patch, key: String): Boolean = runCatching { patch.options[key].value == true }.getOrDefault(false)
 
-private fun Method.parameterRegisterCount() = parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 } +
+internal fun Method.parameterRegisterCount() = parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 } +
     if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1
 
 /**

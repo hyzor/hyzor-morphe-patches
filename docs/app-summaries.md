@@ -208,7 +208,7 @@ Turns off the app's feature flags for Yahoo Scout and the other AI surfaces, Plu
 prompt steps, and kills the Sponsored Moments ad fetcher, quote ad modules and video ads
 (article WebView ads are hidden by injected CSS). Block analytics turns off the SDK switches
 for AppsFlyer, comScore, Chartbeat, Embrace and Google Analytics, no-ops AppsFlyer/Adjust/
-Kochava starts, and blocks their hosts at `URL.openConnection()`, DNS and OkHttp. GmsCore
+Kochava starts, and blocks their hosts at `URL.openConnection()` and DNS. GmsCore
 support (off by default) routes Google sign-in and push through Morphe MicroG 8, and an
 optional proxy patch routes Java traffic through a chosen SOCKS5/HTTP proxy.
 

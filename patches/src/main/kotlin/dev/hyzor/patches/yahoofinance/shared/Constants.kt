@@ -25,6 +25,16 @@ object Constants {
     /** `TrackerBlocker`: the network host blocklist. */
     const val TRACKER_BLOCKER = "Ldev/hyzor/extension/yahoofinance/TrackerBlocker;"
 
+    // Shared app package anchors used by several patches.
+    const val ACCOUNT_COMPOSE = "Lcom/yahoo/mobile/client/android/finance/account/v2/compose/"
+    const val ARBITER = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/c;"
+    const val STEP = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/b;"
+    const val STEP_ID = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/CampaignStepId;"
+    const val COMPOSER = "Landroidx/compose/runtime/"
+    const val MODIFIER = "Landroidx/compose/ui/"
+    const val FUNCTION0 = "Lkotlin/jvm/functions/Function0;"
+    const val FUNCTION1 = "Lkotlin/jvm/functions/Function1;"
+
     /**
      * The tested artifact is the APKMirror APKM for 26.25.1 (versionCode 1360107857,
      * minSdk 29, arm64-v8a, 480-640dpi, 10 splits).

@@ -203,10 +203,11 @@ public final class ProxyRouter {
         @Override
         public List<Proxy> select(URI uri) {
             String host = uri == null ? null : uri.getHost();
+            String path = uri == null ? null : uri.getPath();
             if (host != null && (host.equals("localhost") || host.equals("127.0.0.1"))) {
                 return Collections.singletonList(Proxy.NO_PROXY);
             }
-            if (host != null && TrackerBlocker.blocksProxied(host)) {
+            if (host != null && TrackerBlocker.blocksProxied(host, path)) {
                 return blockedRoute(host);
             }
             return calledByAndroidHttp() ? guardedRoute : route;

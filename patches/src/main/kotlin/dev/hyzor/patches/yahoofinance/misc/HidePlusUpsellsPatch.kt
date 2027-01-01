@@ -8,6 +8,10 @@ package dev.hyzor.patches.yahoofinance.misc
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.shared.signature.spoofCertificateHeaderPatch
+import dev.hyzor.patches.yahoofinance.shared.Constants.ACCOUNT_COMPOSE
+import dev.hyzor.patches.yahoofinance.shared.Constants.COMPOSER
+import dev.hyzor.patches.yahoofinance.shared.Constants.FUNCTION0
+import dev.hyzor.patches.yahoofinance.shared.Constants.MODIFIER
 import dev.hyzor.patches.yahoofinance.shared.Constants.YAHOO_FINANCE
 import dev.hyzor.patches.yahoofinance.shared.methodByShape
 import dev.hyzor.patches.yahoofinance.shared.offFlags
@@ -21,13 +25,11 @@ import dev.hyzor.patches.yahoofinance.shared.yahoofinanceExtensionPatch
 // (premiumPerksHub) too. The list is in FinanceFlags.UPSELLS.
 //
 // The "Upgrade to Yahoo Finance Premium" card on Account has no flag. Its composable
-// m(int, int, Composer, Modifier, Function0) in account/v2/compose returns before drawing.
-// R8 renames its class between releases, so it is found by its signature.
+// (int, int, Composer, Modifier, Function0) in account/v2/compose returns before drawing.
+// R8 renames both its class and method between releases, so it is found by its signature.
 //
 // In articles, the "Trade on Coinbase" referral link and its trading disclosure are hidden
 // by ArticleCleanup.hideReferrals.
-
-private const val ACCOUNT_COMPOSE = "Lcom/yahoo/mobile/client/android/finance/account/v2/compose/"
 
 @Suppress("unused")
 val hidePlusUpsellsPatch = patch(
@@ -43,14 +45,8 @@ val hidePlusUpsellsPatch = patch(
         onArticlePageFinished("hideReferrals")
         methodByShape(
             ACCOUNT_COMPOSE,
-            "m",
-            listOf(
-                "I",
-                "I",
-                "Landroidx/compose/runtime/",
-                "Landroidx/compose/ui/",
-                "Lkotlin/jvm/functions/Function0;",
-            ),
+            null,
+            listOf("I", "I", COMPOSER, MODIFIER, FUNCTION0),
             "V",
         ).addInstructions(0, "return-void")
     }

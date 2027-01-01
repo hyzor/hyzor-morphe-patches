@@ -13,6 +13,7 @@ import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -25,11 +26,16 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import dev.hyzor.patches.shared.signature.spoofCertificateHeaderPatch
+import dev.hyzor.patches.yahoofinance.shared.Constants.COMPOSER
+import dev.hyzor.patches.yahoofinance.shared.Constants.FUNCTION0
+import dev.hyzor.patches.yahoofinance.shared.Constants.FUNCTION1
+import dev.hyzor.patches.yahoofinance.shared.Constants.MODIFIER
 import dev.hyzor.patches.yahoofinance.shared.Constants.YAHOO_FINANCE
 import dev.hyzor.patches.yahoofinance.shared.composablesByShape
 import dev.hyzor.patches.yahoofinance.shared.methodByShape
 import dev.hyzor.patches.yahoofinance.shared.offFlags
 import dev.hyzor.patches.yahoofinance.shared.onArticlePageFinished
+import dev.hyzor.patches.yahoofinance.shared.parameterRegisterCount
 import dev.hyzor.patches.yahoofinance.shared.yahoofinanceExtensionPatch
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -145,6 +151,24 @@ private fun Method.servesFromCache() = references {
     it is StringReference && it.string.startsWith("Cache serve")
 }
 
+private fun MutableMethod.requireParameterRegisters(role: String, vararg parameterIndexes: Int) {
+    val implementation = implementation ?: throw PatchException("$role has no code")
+    val firstParameter = implementation.registerCount - parameterRegisterCount()
+    parameterIndexes.forEach { index ->
+        val register = firstParameter + index
+        if (register > 15) {
+            throw PatchException("$role: p$index is v$register, past the 4-bit invoke limit; re-resolve the hook")
+        }
+    }
+}
+
+private fun MutableMethod.requireLocalRegister(role: String) {
+    val implementation = implementation ?: throw PatchException("$role has no code")
+    if (implementation.registerCount <= parameterRegisterCount()) {
+        throw PatchException("$role has no local register for v0; re-resolve the hook")
+    }
+}
+
 /** Whether [type] is a class directly in this package. */
 private fun String.fitsDirectly(type: String) = type.startsWith(this) && type.indexOf('/', length) < 0
 
@@ -177,9 +201,11 @@ val skipAdsPatch = patch(
     dependsOn(yahoofinanceExtensionPatch, spoofCertificateHeaderPatch)
 
     execute {
-        val awaitAd = methodByShape(FETCHER, "a", listOf(FETCHER, "Ljava/lang/String;", FETCHER), "V")
+        val awaitAd = methodByShape(FETCHER, null, listOf(FETCHER, "Ljava/lang/String;", FETCHER), "V")
         // The injected call uses p1 as the listener, so a must be an instance method.
         if (AccessFlags.STATIC.isSet(awaitAd.accessFlags)) throw PatchException("Sponsored Moments a() is static")
+        awaitAd.requireParameterRegisters("Sponsored Moments a()", 1)
+        awaitAd.requireLocalRegister("Sponsored Moments a()")
         val listener = awaitAd.parameterTypes.first().toString()
         awaitAd.addInstructions(
             0,
@@ -246,17 +272,17 @@ val skipAdsPatch = patch(
         (
             streamAds + inceptionAds + listOf(
                 // The Home pencil ad.
-                methodByShape(PENCIL_AD, "a", listOf(FUNCTION1, FUNCTION0, FUNCTION0, HOME_AD, COMPOSER, "I"), "V"),
+                methodByShape(PENCIL_AD, null, listOf(FUNCTION1, FUNCTION0, FUNCTION0, HOME_AD, COMPOSER, "I"), "V"),
                 methodByShape(
                     PENCIL_AD,
-                    "b",
+                    null,
                     listOf(FUNCTION1, FUNCTION0, FUNCTION0, MODIFIER, HOME_AD, COMPOSER, "I"),
                     "V",
                 ),
                 // The Google Ad Manager row in the Home news list, and its placeholder.
                 methodByShape(
                     NEWS_COMPOSE,
-                    "b",
+                    null,
                     listOf(NEWS_MODEL, FUNCTION0, FUNCTION0, FUNCTION0, MODIFIER, "Z", COMPOSER, "I", "I"),
                     "V",
                 ),
@@ -332,6 +358,9 @@ val skipAdsPatch = patch(
                     it.size == 2 && it[0] == FRAME_LAYOUT && SM_UI.fitsDirectly(it[1])
                 }
         } ?: throw PatchException("Sponsored Moments stream row: ad view method not found")
+        showAd.requireParameterRegisters("Sponsored Moments stream ad view", 2)
+        placeholder.requireParameterRegisters("Sponsored Moments stream row", 0, 2)
+        placeholder.requireLocalRegister("Sponsored Moments stream row")
         showAd.addInstructions(0, "const/4 p2, 0x0")
         placeholder.addInstructions(
             0,

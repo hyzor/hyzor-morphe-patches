@@ -11,10 +11,7 @@
 package dev.hyzor.extension.yahoofinance;
 
 import android.util.Log;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLConnection;
@@ -29,33 +26,25 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 /**
- * Tubi — "Block analytics &amp; tracking" (opt-in) runtime blocklist.
+ * Yahoo Finance runtime blocklist for "Block Yahoo Finance analytics &amp; tracking".
  *
- * One host list, enforced at the three network paths Tubi's analytics use
- * (mapped from the 10.36.5000 Android TV build; SDK class names are not
- * obfuscated, so the same paths exist in 10.28.5000):
+ * One host/path list, enforced at the network paths the app uses:
  *
- *   openConnection(URL)      — every URL.openConnection() call site in the app
- *                              is rewritten to this. Adjust, Branch, Nielsen,
- *                              Mux, Conviva and Firebase measurement send
- *                              through HttpURLConnection.
- *   install(Builder)         — called at the top of
- *                              OkHttpClient.<init>(Builder), so every OkHttp
- *                              client (built or default-constructed) gets
- *                              {@link BlockInterceptor}. NPAW/Youbora and
- *                              parts of Braze use OkHttp.
- *   blockWebRequest(request) — WebViewClient.shouldInterceptRequest of the
- *                              ott-androidtv.tubitv.com SPA, which posts Tubi's
- *                              own analytics events (advertiser_id, device_id,
- *                              postal_code / lat-long fields) from JS.
+ *   openConnection(URL)      — every URL.openConnection() call site in the app is
+ *                              rewritten to this (Android HttpURLConnection, Yahoo's
+ *                              native HTTP clients and analytics SDKs).
+ *   lookup(String)           — every InetAddress.getAllByName(String) call site is
+ *                              rewritten to this, so renamed OkHttp's default DNS
+ *                              rejects blocked hosts before connecting.
+ *   install(Builder)         — optional OkHttp interceptor, attached only when the
+ *                              build keeps OkHttp's public API; 26.25.1 renames it,
+ *                              so the API probes skip this layer there.
  *
- * A blocked request fails the same way an offline network does (IOException,
- * or an empty 204 in the WebView). The SDKs are built to tolerate that; they
- * queue or drop the event and playback is unaffected.
+ * A blocked request fails the same way an offline network does (IOException or
+ * UnknownHostException). The SDKs tolerate that and drop the event.
  *
- * Deliberately NOT blocked: crash/performance reporting (Sentry, Crashlytics,
- * Firebase Performance), Statsig (feature flags the app depends on), OneTrust
- * (consent), Facebook's graph API (sign-in), ads/playback/DRM hosts.
+ * Sentry, Crashlytics and Firebase Performance are on the blocklist too; sign-in,
+ * quotes, push, consent and billing hosts are left alone.
  *
  * Everything is decided on-device; nothing is sent anywhere by this class.
  */
@@ -495,8 +484,8 @@ public final class TrackerBlocker {
      * For ProxyRouter: whether lookup() would have blocked this host. A proxy
      * resolves hostnames itself, so lookup() never sees a proxied one.
      */
-    static boolean blocksProxied(String host) {
-        if (!blocksAtDns() || !isBlocked(host)) {
+    static boolean blocksProxied(String host, String path) {
+        if (!blocksAtDns() || !isBlocked(host, path)) {
             return false;
         }
         logBlocked("proxy", host);
@@ -513,47 +502,6 @@ public final class TrackerBlocker {
         return url.openConnection();
     }
 
-    /** A closed local port: a request sent here fails the way an offline one does. */
-    private static final String BLOCKED_URL = "http://127.0.0.1:9/";
-
-    /**
-     * Called with the URL of each JavaScript request, so trackers that run in a React Native
-     * app's JavaScript are blocked too. Two native paths carry those requests: React Native's
-     * NetworkingModule (fetch and XMLHttpRequest) and Expo's expo/fetch. A blocked URL is swapped
-     * for {@link #BLOCKED_URL}, so JavaScript gets its usual network error.
-     */
-    public static String filterJsRequestUrl(String url) {
-        try {
-            if (url != null && isBlockedJsRequest(new URL(url))) {
-                return BLOCKED_URL;
-            }
-        } catch (Throwable ignored) {
-            // Not an http(s) URL (blob:, data:): React Native handles those itself.
-        }
-        return url;
-    }
-
-    /** {@link #filterJsRequestUrl(String)} for expo/fetch, which passes a java.net.URL. */
-    public static URL filterJsRequestUrl(URL url) {
-        try {
-            if (url != null && isBlockedJsRequest(url)) {
-                return new URL(BLOCKED_URL);
-            }
-        } catch (Throwable ignored) {
-            // Leave the request as it is.
-        }
-        return url;
-    }
-
-    private static boolean isBlockedJsRequest(URL url) {
-        String host = url.getHost();
-        if (!isBlocked(host, url.getPath())) {
-            return false;
-        }
-        logBlocked("javascript", host);
-        return true;
-    }
-
     /** Called with the Builder at the start of OkHttpClient.<init>(Builder). */
     public static void install(OkHttpClient.Builder builder) {
         try {
@@ -567,24 +515,6 @@ public final class TrackerBlocker {
             builder.interceptors().add(0, new BlockInterceptor());
         } catch (Throwable t) {
             Log.w(TAG, "install failed: " + t);
-        }
-    }
-
-    /** Returns an empty response for blocked WebView requests, or null to pass through. */
-    public static WebResourceResponse blockWebRequest(WebResourceRequest request) {
-        try {
-            if (request == null || request.getUrl() == null) {
-                return null;
-            }
-            String host = request.getUrl().getHost();
-            if (!isBlocked(host, request.getUrl().getPath())) {
-                return null;
-            }
-            logBlocked("webview", host);
-            return new WebResourceResponse("text/plain", "utf-8", 204, "No Content",
-                    Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
-        } catch (Throwable t) {
-            return null;
         }
     }
 

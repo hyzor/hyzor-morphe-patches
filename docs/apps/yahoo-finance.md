@@ -155,12 +155,12 @@ Firebase Messaging.
 | Patch | Default | Hook | Effect |
 |---|---|---|---|
 | Skip ads | on | Sponsored Moments `fetcher/a` error listener; GAM, Taboola, ready and cache fetcher methods; `VideoKitAdsConfig.<init>`; `SapiMediaItemProviderConfig.isAdsOptOut` / `getThunderballAdbreaksEndpoint` / `getThunderballAdsEndpoint`; `VideoKit` ad config; Home/Markets/quote ad composables; quote ad module `c`; stream ad loader; stream row `s`/`v`; `MostActivesHeaderFingerprint` (best effort); `offFlags("adsOff")`; `onArticlePageFinished("hideAds")` | Every ad request fails with error 100, slots return before drawing, quote ad modules return null, video ads opt out and point at an unresolvable host, article WebView ad CSS is injected. |
-| Block Yahoo Finance analytics & tracking | on | Manifest meta-data flags; `offFlags("analyticsOff")`; AppsFlyer/Adjust/Kochava; `URL.openConnection()` and `InetAddress.getAllByName()` rewrites; optional OkHttp interceptor; `TrackerBlocker` host list | Turns off the SDK switches, no-ops their start methods, and blocks their hosts at URL/DNS/OkHttp layers. Leaves sign-in, billing, push and quotes alone. |
+| Block Yahoo Finance analytics & tracking | on | Manifest meta-data flags; `offFlags("analyticsOff")`; AppsFlyer/Adjust/Kochava; `URL.openConnection()` and `InetAddress.getAllByName()` rewrites; optional OkHttp interceptor (skipped in 26.25.1); `TrackerBlocker` host list | Turns off the SDK switches, no-ops their start methods, and blocks their hosts at the URL and DNS layers (the OkHttp interceptor is skipped when OkHttp's API is renamed). Leaves sign-in, billing, push and quotes alone. |
 | Disable AI | on | `offFlags("aiOff")` | Turns off Yahoo Scout, Ask AI, Article Dig Deeper, AI Analyst/insight cards and the AI daily brief card. |
 | Hide Plus upsells | on | `offFlags("upsellOff")`; `account/v2/compose` premium card composable; `onArticlePageFinished("hideReferrals")` | Hides Plus banners/sheets/cards and Coinbase referral button/links. Locked features still paywall when tapped. |
 | Hide prompts and pop-ups | on, option `popUps` on | `onboarding/arbiter/c` register method; `offFlags("popupOff")` | Drops non-consent prompt steps and turns off rating/feedback/widget/tooltip flags. |
 | GmsCore support | off | `routePlayServicesToMicroG`; `useCredentialProviderFromPlayServices`; `res/values/bools.xml` `force_use_web_view`/`force_use_custom_tab` | Routes Play services, Google sign-in and FCM push to Morphe MicroG 8 (`app.morphe.android.gms`), and keeps Yahoo's login in the in-app WebView so its Google button reaches Credential Manager/MicroG. |
-| Route traffic through a proxy | off, option `proxy` default `socks5://127.0.0.1:9050` | `ProxyRouter.proxySpec`; Application `<init>`/`onCreate` (or first content provider) | Installs a default `ProxySelector` that sends the app's traffic through the chosen SOCKS5/HTTP proxy, including a username/password if given. WebViews do not use it. Blocked hosts from the tracking patch go to a dead end instead of the proxy. |
+| Route traffic through a proxy | off, option `proxy` default `socks5://127.0.0.1:9050` | `ProxyRouter.proxySpec`; Application `<init>`/`onCreate` (or first content provider) | Installs a default `ProxySelector` that sends the app's traffic through the chosen SOCKS5/HTTP proxy, including a SOCKS5 username/password if given. WebViews do not use it. Blocked hosts from the tracking patch go to a dead end instead of the proxy. |
 
 ## First-run onboarding
 
@@ -197,8 +197,8 @@ flow then checks Home, Markets and Account and the automatic analytics checks.
   MicroG 8 (`app.morphe.android.gms`) only. Upstream's extra `GmsCoreCheck` toast and
   Clone-app option were not ported.
 - The ad hooks resolve on 26.25.1 with the upstream shape predicates. The default set makes
-  89 of 65,459 classes mutable; adding GmsCore support makes 158, and all seven patches
-  160, under the 250-class/2% memory gate. GmsCore support alone moves 100 Play services
+  90 of 65,459 classes mutable; adding GmsCore support makes 159, and all seven patches
+  161, under the 250-class/2% memory gate. GmsCore support alone moves 100 Play services
   strings.
 - `Skip ads` uses `composablesByShape` allowing 2..3 composables for the Home stream ad row
   because 26.25.1 adds the modifier-bearing helper; `methodByShape` checks GAM/Taboola/cache
@@ -240,9 +240,9 @@ Build: `./gradlew :extensions:yahoofinance:check :patches:buildAndroid` (2027-01
 Morphe 2.3.1 plugin / morphe-patcher 2.9.0). Apply: `morphe patch --validate` with the project
 key, default set and with `--exclusive` for the off-by-default patches:
 
-- **Default set:** 5 patches applied, 89/65,455 classes mutable, no `ERROR` lines; patched APK
+- **Default set:** 5 patches applied, 90/65,459 classes mutable, no `ERROR` lines; patched APK
   `.tmp/yahoofinance/26.25.1/out/yahoofinance-26.25.1-patched.apk`.
-- **All patches:** 7 patches applied including GmsCore support and proxy, 160/65,459 classes
+- **All patches:** 7 patches applied including GmsCore support and proxy, 161/65,459 classes
   mutable, 100 Play services strings moved. `yf-gms.apk` hooks verified in smali:
   `androidx.credentials.p.isAvailableOnDevice()` returns false at offset 0 and
   `com.google.android.gms.common.d.b(Context,I)I` returns 0; manifest has the MicroG
@@ -260,9 +260,11 @@ key, default set and with `--exclusive` for the off-by-default patches:
   `FA: App measurement deactivated via the manifest` line, no ad rows on Home/Markets, no
   Premium upsell card on Account. The flow handles all onboarding screens, the cookie sheet
   and the daily brief sheet.
+- **Stock build (manual check, 2027-01-01):** installed the stock splits on the emulator. The
+  stock manifest lacks the Analytics deactivation flag, so the automatic Analytics checks fail
+  on it. The logged-out Home, Markets and Account screens rendered no ad rows and no
+  "Upgrade to Yahoo Finance Premium" card on stock either, so the flow's visual checks also
+  pass on stock and are regression checks only; see `docs/BUGS.md`.
 - **Not exercised:** a completed Google sign-in (the MicroG account picker was reached, but not
   a token exchange into Yahoo Finance), a paid Plus account, article WebView rendering, video ad
-  playback, proxy routing, a device run of the off-by-default proxy option, and the stock
-  build's ad/upsell flow (the stock manifest lacks the Analytics deactivation flag, so the
-  automatic Analytics checks fail on it; ad/upsell assertions were only run on the patched
-  build).
+  playback, proxy routing, and a device run of the off-by-default proxy option.

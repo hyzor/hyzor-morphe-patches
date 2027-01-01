@@ -80,10 +80,12 @@ val routeThroughProxyPatch = patch(
             it.addInstructions(0, "const-string v0, \"$specEscaped\"\nreturn-object v0")
         }
 
+        fun allClasses(): List<ClassDef> = mutableListOf<ClassDef>().also { classes ->
+            classDefForEach { classes += it }
+        }
+
         // The app's own Application class: the one Android instantiates from the manifest.
         // Fall back to the leaf Application subclass when the manifest does not name one.
-        val classes = mutableListOf<ClassDef>()
-        classDefForEach { classes += it }
         val manifestApplication = document("AndroidManifest.xml").use { document ->
             val application = document.getElementsByTagName("application").item(0) as? Element
             application?.getAttribute("android:name")?.takeIf { it.isNotBlank() }?.let { name ->
@@ -99,6 +101,7 @@ val routeThroughProxyPatch = patch(
         val appClasses = if (manifestApplication != null) {
             setOf(manifestApplication)
         } else {
+            val classes = allClasses()
             val applicationSubclasses = mutableSetOf("Landroid/app/Application;")
             var changed = true
             while (changed) {
@@ -145,6 +148,7 @@ val routeThroughProxyPatch = patch(
 
         // Content providers run before the app's own Application code, so the router starts in
         // the first provider's onCreate if there is no Application class.
+        val classes = allClasses()
         val providerClasses = mutableSetOf("Landroid/content/ContentProvider;")
         var changed = true
         while (changed) {

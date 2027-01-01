@@ -622,7 +622,7 @@ TARGETS = {
         ("Lcom/imdb/mobile/IMDbApplication;", "onCreate"):
             ("V", True, "GmsCore support", "application start hook: MicroG-RE presence check"),
     },
-    # Yahoo Finance 26.25.1:
+    # Yahoo Finance:
     #   Only the anchors the patches name by class and method are listed. The Sponsored Moments
     #   ad-shape methods, the quote-tab modules, the pop-up arbiter step and the WebView clients
     #   are found by structural predicates or signatures, which this script cannot evaluate;

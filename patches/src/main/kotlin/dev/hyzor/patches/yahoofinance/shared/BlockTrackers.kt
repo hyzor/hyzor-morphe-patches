@@ -10,6 +10,7 @@ package dev.hyzor.patches.yahoofinance.shared
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
@@ -18,7 +19,6 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -27,8 +27,10 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.hyzor.patches.util.returnEarly
 import dev.hyzor.patches.yahoofinance.shared.Constants.TRACKER_BLOCKER
 import org.w3c.dom.Element
+import java.util.logging.Logger
 
 private const val EXTENSION_PACKAGE = "Ldev/hyzor/extension/"
+private val logger = Logger.getLogger("Block Yahoo Finance analytics & tracking")
 
 /**
  * Documented SDK kill switches written into the manifest: Firebase Analytics, Google
@@ -69,13 +71,6 @@ internal fun applyAnalyticsKillSwitches() {
 private const val APPSFLYER_LIB = "Lcom/appsflyer/AppsFlyerLib;"
 private val KILLED_APPSFLYER_METHODS = setOf("start", "logEvent")
 
-internal object AppsFlyerStartFingerprint : Fingerprint(
-    returnType = "V",
-    custom = { method, classDef ->
-        classDef.superclass == APPSFLYER_LIB && method.name == "start"
-    },
-)
-
 private const val ADJUST = "Lcom/adjust/sdk/Adjust;"
 private val ADJUST_METHODS = setOf(
     "onCreate", "initSdk", "onResume", "onPause", "trackEvent", "trackAdRevenue",
@@ -104,10 +99,35 @@ private fun returnEarlyFromVoids(
 }
 
 private fun blockAppsFlyer(): Boolean {
-    if (AppsFlyerStartFingerprint.methodOrNull == null) return false
-    AppsFlyerStartFingerprint.classDef.methods
-        .filter { it.name in KILLED_APPSFLYER_METHODS && it.returnType == "V" && it.implementation != null }
-        .forEach { it.addInstructions(0, "return-void") }
+    val libPresent = classDefByOrNull(APPSFLYER_LIB) != null
+    val subclasses = mutableListOf<String>()
+    classDefForEach { classDef ->
+        if (classDef.superclass == APPSFLYER_LIB && !classDef.type.startsWith(EXTENSION_PACKAGE)) {
+            subclasses += classDef.type
+        }
+    }
+    if (subclasses.isEmpty()) {
+        if (libPresent) {
+            throw PatchException(
+                "AppsFlyer: $APPSFLYER_LIB is present but no concrete subclass extends it; re-resolve the AppsFlyer hook",
+            )
+        }
+        return false
+    }
+    var changed = 0
+    subclasses.forEach { type ->
+        mutableClassDefBy(type).methods
+            .filter { it.name in KILLED_APPSFLYER_METHODS && it.returnType == "V" && it.implementation != null }
+            .forEach {
+                it.addInstructions(0, "return-void")
+                changed++
+            }
+    }
+    if (changed == 0) {
+        throw PatchException(
+            "AppsFlyer: ${subclasses.joinToString()} has no start/logEvent methods; re-resolve the AppsFlyer hook",
+        )
+    }
     return true
 }
 
@@ -136,18 +156,17 @@ private fun blockKochava(): Boolean {
 }
 
 /**
- * Stops every attribution SDK the app bundles. An SDK whose start method was not found is
- * skipped instead of failing the patch, since the host blocklist still keeps it from sending.
+ * Stops every attribution SDK the app bundles. AppsFlyer is bundled in the supported target, so
+ * a missing hook fails the patch; optional Adjust/Kochava misses are logged and left to the
+ * host blocklist.
  */
 internal fun blockAttributionSdks() {
-    listOf(
-        { blockAppsFlyer() },
-        { blockAdjust() },
-        { blockKochava() },
-    ).forEach { block ->
+    if (!blockAppsFlyer()) logger.info("AppsFlyer is not bundled; skipped its hook")
+    listOf("Adjust" to ::blockAdjust, "Kochava" to ::blockKochava).forEach { (name, block) ->
         try {
-            block()
-        } catch (_: PatchException) {
+            if (!block()) logger.info("$name is not bundled; skipped its hook")
+        } catch (error: PatchException) {
+            logger.warning("$name hook failed: ${error.message}")
         }
     }
 }
@@ -240,6 +259,33 @@ private fun disableStatsigFallbackLookup() {
         }
 }
 
+private object UrlOpenConnectionFingerprint : Fingerprint(
+    filters = listOf(
+        methodCall(
+            definingClass = "Ljava/net/URL;",
+            name = "openConnection",
+            parameters = emptyList(),
+            returnType = "Ljava/net/URLConnection;",
+        ),
+    ),
+)
+
+private object GetAllByNameFingerprint : Fingerprint(
+    filters = listOf(
+        methodCall(
+            definingClass = "Ljava/net/InetAddress;",
+            name = "getAllByName",
+            parameters = listOf("Ljava/lang/String;"),
+            returnType = "[Ljava/net/InetAddress;",
+        ),
+    ),
+)
+
+private fun matchedTypes(fingerprint: Fingerprint): Set<String> = fingerprint.matchAllOrNull().orEmpty()
+    .map { it.originalClassDef.type }
+    .filterNot { it.startsWith(EXTENSION_PACKAGE) }
+    .toSet()
+
 private fun Instruction.isUrlOpenConnection(): Boolean {
     if (opcode != Opcode.INVOKE_VIRTUAL && opcode != Opcode.INVOKE_VIRTUAL_RANGE) return false
     val reference = (this as? ReferenceInstruction)?.reference as? MethodReference ?: return false
@@ -247,8 +293,6 @@ private fun Instruction.isUrlOpenConnection(): Boolean {
         reference.name == "openConnection" &&
         reference.parameterTypes.isEmpty()
 }
-
-private fun Method.callsUrlOpenConnection() = implementation?.instructions?.any { it.isUrlOpenConnection() } == true
 
 internal fun blockTrackers() {
     blockAttributionSdks()
@@ -267,20 +311,10 @@ internal fun blockTrackers() {
         )
     }
 
-    // Route every URL.openConnection() in the app through the blocklist. Collect first, mutate
-    // after: mutableClassDefBy swaps the class map entry, which must not happen mid-iteration.
-    // Extension classes are skipped, since TrackerBlocker itself calls openConnection.
-    val targets = mutableListOf<String>()
-    classDefForEach { classDef ->
-        if (!classDef.type.startsWith(EXTENSION_PACKAGE) &&
-            classDef.methods.any { it.callsUrlOpenConnection() }
-        ) {
-            targets += classDef.type
-        }
-    }
-
+    // Route every URL.openConnection() in the app through the blocklist. The fingerprint's
+    // methodCall filter uses the patcher's reference index instead of decoding every method.
     val replacement = "$TRACKER_BLOCKER->openConnection(Ljava/net/URL;)Ljava/net/URLConnection;"
-    targets.forEach { type ->
+    matchedTypes(UrlOpenConnectionFingerprint).forEach { type ->
         mutableClassDefBy(type).methods.forEach { method ->
             // Snapshot: replaceInstruction mutates the live list.
             val instructions = method.implementation?.instructions?.toList() ?: return@forEach
@@ -305,7 +339,7 @@ private object BlocksAtDnsFingerprint : Fingerprint(
     returnType = "Z",
 )
 
-private fun Instruction.isGetAllByName(): Boolean = opcode == Opcode.INVOKE_STATIC &&
+private fun Instruction.isGetAllByName(): Boolean = (opcode == Opcode.INVOKE_STATIC || opcode == Opcode.INVOKE_STATIC_RANGE) &&
     ((this as? ReferenceInstruction)?.reference as? MethodReference)?.let {
         it.definingClass == "Ljava/net/InetAddress;" &&
             it.name == "getAllByName" &&
@@ -320,22 +354,13 @@ private fun Instruction.isGetAllByName(): Boolean = opcode == Opcode.INVOKE_STAT
 internal fun blockTrackersAtDns() {
     BlocksAtDnsFingerprint.method.returnEarly(true)
 
-    val targets = mutableListOf<String>()
-    classDefForEach { classDef ->
-        if (!classDef.type.startsWith(EXTENSION_PACKAGE) &&
-            classDef.methods.any { method ->
-                method.implementation?.instructions?.any { it.isGetAllByName() } == true
-            }
-        ) {
-            targets += classDef.type
-        }
-    }
+    val targetTypes = matchedTypes(GetAllByNameFingerprint)
     // No calls can be left when another patch source already replaced them, so skip the DNS
     // layer instead of failing.
-    if (targets.isEmpty()) return
+    if (targetTypes.isEmpty()) return
 
     val replacement = "$TRACKER_BLOCKER->lookup(Ljava/lang/String;)[Ljava/net/InetAddress;"
-    targets.forEach { type ->
+    targetTypes.forEach { type ->
         mutableClassDefBy(type).methods.forEach { method ->
             val instructions = method.implementation?.instructions?.toList() ?: return@forEach
             instructions.forEachIndexed { index, instruction ->

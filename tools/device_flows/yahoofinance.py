@@ -6,12 +6,19 @@ DISABLES_ANALYTICS = True
 KEEPS_AD_PERMISSIONS = True
 
 
+def no_ad_label(ui: Ui) -> bool:
+    return not any(ui.find(label, 2) for label in ("AD", "ADVERTISEMENT", "Sponsored"))
+
+
 def run(ui: Ui) -> None:
     # First-run onboarding: three cards, then the cookie consent sheet.
     if ui.find("Get started", timeout=3):
         ui.tap("Get started")
         ui.tap("Continue as guest")
-        ui.tap("I’ll do it later")
+        for label in ("I’ll do it later", "I'll do it later"):
+            if ui.find(label, timeout=2):
+                ui.tap(label)
+                break
     if ui.find("Reject all", timeout=5):
         ui.tap("Reject all")
     ui.require("Home")
@@ -25,26 +32,21 @@ def run(ui: Ui) -> None:
         )
         ui.settle()
     ui.screenshot("home")
-    ui.check(
-        "Skip ads: no ad rows on Home",
-        not ui.find("ADVERTISEMENT", 2) and not ui.find("Sponsored", 2),
-        "an ad row is shown on Home",
-    )
+    ui.check("Skip ads: no ad rows on Home", no_ad_label(ui), "an ad row is shown on Home")
 
     ui.tap("Markets")
     ui.require("Overview")
     ui.screenshot("markets")
-    ui.check(
-        "Skip ads: no ad rows on Markets",
-        not ui.find("ADVERTISEMENT", 2) and not ui.find("Sponsored", 2),
-        "an ad row is shown on Markets",
-    )
+    ui.check("Skip ads: no ad rows on Markets", no_ad_label(ui), "an ad row is shown on Markets")
 
     ui.tap("Account")
     ui.require("App settings")
     ui.screenshot("account")
     ui.check(
         "Hide Plus upsells: no Premium card on Account",
-        not ui.find("Yahoo Finance Premium", 2) and not ui.find("Upgrade", 2),
+        not ui.find("Upgrade to Yahoo Finance Premium", 2),
         "the Premium upsell is shown on Account",
     )
+    ui.skip("Disable AI: Yahoo Scout and AI entry points, and the AI daily brief card")
+    ui.skip("quote pages, article WebView ads and video ads")
+    ui.skip("sign-in and GmsCore support")

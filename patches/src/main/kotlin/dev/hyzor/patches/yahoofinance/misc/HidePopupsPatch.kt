@@ -8,6 +8,8 @@ package dev.hyzor.patches.yahoofinance.misc
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.patch
 import dev.hyzor.patches.yahoofinance.shared.Constants.FINANCE_FLAGS
+import dev.hyzor.patches.yahoofinance.shared.Constants.STEP
+import dev.hyzor.patches.yahoofinance.shared.Constants.STEP_ID
 import dev.hyzor.patches.yahoofinance.shared.isOptionOn
 import dev.hyzor.patches.yahoofinance.shared.offFlags
 import dev.hyzor.patches.yahoofinance.shared.prependGate
@@ -24,10 +26,6 @@ import dev.hyzor.patches.yahoofinance.shared.yahoofinanceExtensionPatch
 //
 // The flags for the launch-feedback prompts, the widget prompt, the beta program dialog, the
 // in-app update prompt, and tooltips also read as off (FinanceFlags.POPUPS).
-
-private const val ARBITER = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/c;"
-private const val STEP = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/b;"
-private const val STEP_ID = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/CampaignStepId;"
 
 // Part of hidePromptsAndPopupsPatch: runs only when its "popUps" option is on.
 internal val hidePopupsPatch: Patch = patch {

@@ -49,7 +49,10 @@ internal fun methodByShape(
         }
     }
     val (type, found, types, returns) = matches.singleOrNull()
-        ?: throw PatchException("$packageName${name ?: "*"}: expected 1 method, found ${matches.size}")
+        ?: throw PatchException(
+            "methodByShape $packageName${name ?: "*"}(${parameters.joinToString()})$returnType" +
+                "${if (body == null) "" else " with body predicate"}: expected 1 method, found ${matches.size}",
+        )
     // The return type too: a bridge method can share the name and parameters.
     return mutableClassDefBy(type).methods.first { method ->
         method.name == found && method.returnType == returns && method.parameterTypes.map { it.toString() } == types
@@ -81,7 +84,12 @@ internal fun composablesByShape(
             }
         }
     }
-    if (matches.size !in count) throw PatchException("$packageName: expected $count composables, found ${matches.size}")
+    if (matches.size !in count) {
+        throw PatchException(
+            "composablesByShape $packageName(${parameters.joinToString()}) + ints: " +
+                "expected $count in $count, found ${matches.size}",
+        )
+    }
     return matches.map { (type, match) ->
         val types = match.parameterTypes.map { it.toString() }
         mutableClassDefBy(type).methods.first { method ->

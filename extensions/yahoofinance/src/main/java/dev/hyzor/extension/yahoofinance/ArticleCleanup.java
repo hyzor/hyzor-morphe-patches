@@ -39,7 +39,8 @@ public final class ArticleCleanup {
             + "function sweep(){document.querySelectorAll('a[href*=\"coinbase.com\"]').forEach(function(a){"
             + "var e=a.parentElement;for(var i=0;e&&i<3;i++,e=e.parentElement){"
             + "if(/disclosure/i.test(e.textContent||'')){e.style.setProperty('display','none','important');return;}}"
-            + "a.style.setProperty('display','none','important');});}"
+            + "if(/trade\\s+on\\s+coinbase|trade\\s+now/i.test(a.textContent||''))"
+            + "{a.style.setProperty('display','none','important');});}"
             + "sweep();new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true});})();";
 
     public static void hideAds(WebView view, String url) {

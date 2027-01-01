@@ -9,9 +9,8 @@ import app.morphe.patcher.Fingerprint
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
-
-private const val ARBITER = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/c;"
-private const val STEP = "Lcom/yahoo/mobile/client/android/finance/onboarding/arbiter/b;"
+import dev.hyzor.patches.yahoofinance.shared.Constants.ARBITER
+import dev.hyzor.patches.yahoofinance.shared.Constants.STEP
 
 /**
  * The arbiter's `register` method: it takes a prompt step and puts it into the arbiter's map.
