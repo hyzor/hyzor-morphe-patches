@@ -133,9 +133,22 @@ class Ui:
             # A label can sit in the navigation-bar inset while its clickable row is still above it
             # (the bottom tab bar does on Chess.com 4.10.42); tap the tightest clickable row's
             # centre instead of the whole bar or screen container.
-            rows = [candidate for candidate in self.screen() if candidate.clickable and candidate.contains(node)]
-            row = min(rows, key=lambda candidate: (candidate.bounds[2] - candidate.bounds[0]) * (candidate.bounds[3] - candidate.bounds[1]), default=None)
-            if row is not None and row.center[1] < navigation_bar_top:
+            row_limit = 2 * NAVIGATION_BAR_DP * self.density() // 160
+            rows = [
+                candidate
+                for candidate in self.screen()
+                if candidate.clickable
+                and candidate.center[1] < navigation_bar_top
+                and candidate.bounds[3] - candidate.bounds[1] <= row_limit
+                and candidate.contains(node)
+            ]
+            row = min(
+                rows,
+                key=lambda candidate: (candidate.bounds[2] - candidate.bounds[0])
+                * (candidate.bounds[3] - candidate.bounds[1]),
+                default=None,
+            )
+            if row is not None:
                 node = row
         if node.center[1] >= navigation_bar_top:
             x = str(node.center[0])

@@ -37,6 +37,3 @@ internal fun Method.indexOfLast(endIndex: Int, predicate: (Instruction) -> Boole
 internal fun MutableMethod.returnString(value: String) {
     replaceInstruction(0, "const-string v0, \"$value\"")
 }
-
-/** "Lcom/x/Y;" as Class.forName wants it. */
-internal fun String.javaName() = substring(1, length - 1).replace('/', '.')
