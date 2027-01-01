@@ -87,7 +87,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install shell/YAML/typo linters
-        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2
         with:
           tool: shellcheck@0.12.0,typos@1.53.0,zizmor@1.33.1
 
