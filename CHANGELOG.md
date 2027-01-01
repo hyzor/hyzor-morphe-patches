@@ -1,3 +1,10 @@
+## [1.29.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.0-dev.1...v1.29.0-dev.2) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* **yahoofinance:** stop seeding the default watchlist ([792bd47](https://github.com/hyzor/hyzor-morphe-patches/commit/792bd47c483ddf9c23a1fbe1ad92a9601f134b0a))
+* **yahoofinance:** tighten default watchlist anchors ([bd3df91](https://github.com/hyzor/hyzor-morphe-patches/commit/bd3df91a4cc7933a7f6a8f96111ab6eca24fd3fc))
+
 ## [1.29.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.28.4...v1.29.0-dev.1) (2027-01-01)
 
 ### ✨ New Features

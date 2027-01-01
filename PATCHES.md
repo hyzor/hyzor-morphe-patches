@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.29.0-dev.1** (`dev`) · **80 patches** across **19 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.29.0-dev.2** (`dev`) · **81 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -285,6 +285,7 @@
 |---|---|
 | **Block Yahoo Finance analytics &amp; tracking** | Stops the app's analytics, ad measurement, and marketing services. |
 | **Disable AI** | Removes Yahoo Scout and its entry points, Ask AI on selected text, the AI Analyst, the AI insight cards, and the AI-written daily brief. |
+| **Disable default watchlist** | Stops the app from creating and seeding its default watchlist on new or empty accounts. |
 | **GmsCore support** | Makes signing in with Google (and push notifications) work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it. |
 | **Hide Plus upsells** | Removes the Yahoo Finance Plus banners, sheets, and cards, and the Coinbase referral button. Locked features still show the paywall when tapped. |
 | **Hide prompts and pop-ups** | Hides the prompts and pop-ups you choose in the patch options.<br><sub>Options: Pop-ups</sub> |
