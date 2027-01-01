@@ -1,3 +1,13 @@
+## [1.29.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.0...v1.29.1) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* **chesscom:** address review findings on the 4.10.42 port ([5a38988](https://github.com/hyzor/hyzor-morphe-patches/commit/5a3898806f00ec26f498a56fe33de5269c904283))
+
+### 🚀 Updated App Support
+
+* **chesscom:** support 4.10.42-googleplay ([db3b5e7](https://github.com/hyzor/hyzor-morphe-patches/commit/db3b5e70120c0b2b38062f26c343b260a56f50cb))
+
 ## [1.29.1-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.0...v1.29.1-dev.1) (2027-01-01)
 
 ### 🐛 Bug Fixes
