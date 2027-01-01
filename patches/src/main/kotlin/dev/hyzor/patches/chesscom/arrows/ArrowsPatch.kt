@@ -28,11 +28,13 @@ private const val V2_BOARD = "Lcom/chess/chessboard/v2/ChessBoardView;"
 
 private const val BUTTON_CLASS = "dev.hyzor.extension.chesscom.arrows.ArrowsButton"
 
-/** Game control bars and the two buttons Arrows goes between. */
+/**
+ * Game control bars and the two buttons Arrows goes between. 4.10.42 moved pass-and-play to
+ * Compose, so its old XML bar (pass_and_play_control_view) is gone.
+ */
 private val CONTROL_BARS = mapOf(
     "live_game_control_view" to ("chatControlView" to "analyzeControlViewContainer"),
     "daily_game_control_view" to ("chatControlView" to "analyzeControlViewContainer"),
-    "pass_and_play_control_view" to ("pauseControlView" to "analysisControlView"),
 )
 
 private fun Document.elementWithId(id: String): Element {
@@ -108,7 +110,7 @@ private val arrowsResourcePatch = patch(
 @Suppress("unused")
 val arrowsPatch = patch(
     name = "Arrows in games",
-    description = "Adds Arrows and Clear buttons to the live, daily and pass-and-play game bars, and a " +
+    description = "Adds Arrows and Clear buttons to the live and daily game bars, and a " +
         "small chip over the board in bot games. While Arrows is on, dragging on the board draws an arrow " +
         "and tapping marks a square, as on the website, and pieces don't move.",
 ) {

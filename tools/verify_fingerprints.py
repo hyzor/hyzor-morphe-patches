@@ -531,7 +531,9 @@ TARGETS = {
             ("V", True, "hyzor's Patches settings", "extension hook: Application context and lifecycle"),
         ("Lcom/chess/features/more/themes/settings/ThemeSettingsActivity;", "onCreate"):
             ("V", True, "Board colors", "the app's own theme screen: the override notice hook"),
-        ("Lcom/chess/net/v1/users/SessionStore;", "F"):
+        # 4.10.42 added a premium-status Flow getter at F() and moved the sync tier getter to G();
+        # the fingerprint matches it by return type, not name.
+        ("Lcom/chess/net/v1/users/SessionStore;", "G"):
             ("Lcom/chess/entities/PremiumStatus;", True, "Unlock Premium content",
              "account tier getter; every tier check reads it"),
         ("Lcom/chess/net/model/LoginData;", "getShow_ads"):
