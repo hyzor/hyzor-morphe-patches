@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.29.0",
+  "version": "1.29.1-dev.1",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -50,7 +50,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -121,7 +121,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -148,7 +148,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -161,7 +161,7 @@
     },
     {
       "name": "Arrows in games",
-      "description": "Adds Arrows and Clear buttons to the live, daily and pass-and-play game bars, and a small chip over the board in bot games. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move.",
+      "description": "Adds Arrows and Clear buttons to the live and daily game bars, and a small chip over the board in bot games. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -175,7 +175,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -266,7 +266,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -293,7 +293,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -320,7 +320,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -347,7 +347,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -633,7 +633,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1363,7 +1363,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1562,7 +1562,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1759,7 +1759,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1786,7 +1786,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1845,7 +1845,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -1872,7 +1872,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2104,7 +2104,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2156,7 +2156,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2183,7 +2183,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2210,7 +2210,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2528,7 +2528,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2651,7 +2651,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2678,7 +2678,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2705,7 +2705,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "4.10.40-googleplay",
+              "version": "4.10.42-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
