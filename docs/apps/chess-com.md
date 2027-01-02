@@ -9,6 +9,8 @@ This is the largest set in the bundle, and most patches are backed by the Java e
 `extensions/chesscom`. The Kotlin patches find and hook the right places and do the resource and
 manifest work; the feature logic lives in the extension.
 
+Next additions are listed in [chess-com-next.md](chess-com-next.md).
+
 The set is a port of [Noam's Morphe Patches](https://github.com/ImNoammm/Noams-Morphe-Patches)
 (GPLv3). The clone patch is derived from
 [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0). The
