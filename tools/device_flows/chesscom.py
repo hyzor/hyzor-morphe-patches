@@ -18,6 +18,8 @@ def run(ui: Ui) -> None:
     ui.check("coordinates settings", ui.find("All-square coordinates", timeout=3), "All-square coordinates is missing")
     ui.scroll_to("Disable FLAG_SECURE")
     ui.check("flag secure settings", ui.find("Disable FLAG_SECURE", timeout=0), "Disable FLAG_SECURE is missing")
+    ui.scroll_to("Prefer IPv4")
+    ui.check("prefer IPv4 settings", ui.find("Prefer IPv4", timeout=0), "Prefer IPv4 is missing")
     ui.back()
     ui.tap("Analysis")
     ui.tap("New Analysis")
