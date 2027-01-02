@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.30.0-dev.1** (`dev`) · **82 patches** across **19 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.30.0-dev.2** (`dev`) · **83 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -54,6 +54,7 @@
 |---|---|
 | **AMOLED black** | Pure black backgrounds instead of chess.com's dark grey, in the newer and the older screens. Switch it in hyzor's Patches (then restart the app). |
 | **Accent color** | Your own colour in place of chess.com's green, chosen in hyzor's Patches → Accent color: buttons, highlights, icons and text of the app. |
+| **All-square coordinates** | Adds an All-square coordinates switch in hyzor's Patches (off by default) that shows subtle a1–h8 notation in the bottom-left corner of every square, under the pieces. |
 | **Arcade animations** | Adds the chess.com website's Arcade piece animations to the classic board (live games and the Puzzle Rush, Puzzle Battle, Learning and Review puzzle modes): light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. The newer board used by bot games, the Daily Puzzle, Solve Puzzles and Lichess Puzzles is not covered yet. Switch it in hyzor's Patches. |
 | **Arrows in games** | Adds Arrows and Clear buttons to game and puzzle bars (live, daily, bots, coach, puzzles and pass and play). While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |
 | **Arrows in reviews** | Adds Arrows and Clear to Game Review's bottom bar. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. Clear joins Arrows while drawing and folds away when it is switched off, so the bar keeps its space. |

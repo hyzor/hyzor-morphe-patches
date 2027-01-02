@@ -1,3 +1,9 @@
+## [1.30.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.1...v1.30.0-dev.2) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add all-square coordinates ([302e665](https://github.com/hyzor/hyzor-morphe-patches/commit/302e66500284477620055d1e0e0c33459d2d1af1))
+
 ## [1.30.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.1...v1.30.0-dev.1) (2027-01-02)
 
 ### ✨ New Features
