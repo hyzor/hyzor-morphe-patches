@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/logo.png" alt="Hyzor patches" width="640">
+  <img src=".github/assets/logo.png" alt="Hyzor Patches" width="640">
 </p>
 
 # Hyzor Patches
