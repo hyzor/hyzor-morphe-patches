@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.30.0-dev.3",
+  "version": "1.30.0-dev.4",
   "patches": [
     {
       "name": "AMOLED Black",
@@ -1940,6 +1940,33 @@
     {
       "name": "No rating prompts",
       "description": "The app doesn't ask you to rate it on Google Play. Switch it in hyzor's Patches.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.42-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Prefer IPv4",
+      "description": "Tries IPv4 before IPv6 (keeping IPv6 as fallback) in OkHttp's system DNS lookup and Lichess requests. Prevents 10-50 second loading stalls on networks with broken IPv6 routes. Off by default in hyzor's Patches; it changes network behavior.",
       "default": true,
       "category": null,
       "compatiblePackages": [

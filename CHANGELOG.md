@@ -1,3 +1,13 @@
+## [1.30.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.3...v1.30.0-dev.4) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add Prefer IPv4 patch ([82aeb4c](https://github.com/hyzor/hyzor-morphe-patches/commit/82aeb4c3ba77f0f73f9893354e4a93c48fdc82fc))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** address Cubic findings on Prefer IPv4 patch ([6ac979d](https://github.com/hyzor/hyzor-morphe-patches/commit/6ac979d311ec562237a0d4f39a08cebe7c72457f))
+
 ## [1.30.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.2...v1.30.0-dev.3) (2027-01-02)
 
 ### ✨ New Features

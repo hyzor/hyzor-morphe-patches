@@ -21,14 +21,14 @@ by the same Morphe key keeps its data.
 [How each app's patches work](docs/app-summaries.md) covers the mechanics, limits and test records.
 
 <!-- PATCHES_START -->
-> **[v1.30.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.30.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**84 patches** across **19 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.30.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/releases/tag/v1.30.0-dev.4)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**85 patches** across **19 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | <img src="https://publicmetadata.co.uk/com.handmark.expressweather" width="24" height="24" align="absmiddle" alt=""> [**1Weather**](PATCHES.md#1weather-comhandmarkexpressweather) | 4 | `13.2.0` | [`com.handmark.expressweather`](https://play.google.com/store/apps/details?id=com.handmark.expressweather) |
 | 2 | <img src="https://publicmetadata.co.uk/dev.vodik7.atvtools" width="24" height="24" align="absmiddle" alt=""> [**atvTools**](PATCHES.md#atvtools-devvodik7atvtools) | 2 | `2.0.0` | [`dev.vodik7.atvtools`](https://play.google.com/store/apps/details?id=dev.vodik7.atvtools) |
 | 3 | <img src="https://publicmetadata.co.uk/com.calm.android" width="24" height="24" align="absmiddle" alt=""> [**Calm**](PATCHES.md#calm-comcalmandroid) | 1 | `7.8` | [`com.calm.android`](https://play.google.com/store/apps/details?id=com.calm.android) |
-| 4 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 26 | `4.10.42-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
+| 4 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 27 | `4.10.42-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
 | 5 | <img src="https://publicmetadata.co.uk/com.duolingo" width="24" height="24" align="absmiddle" alt=""> [**Duolingo**](PATCHES.md#duolingo-comduolingo) | 7 | `6.110.2`, `6.109.5` | [`com.duolingo`](https://play.google.com/store/apps/details?id=com.duolingo) |
 | 6 | <img src="https://publicmetadata.co.uk/dk.tacit.android.foldersync.lite" width="24" height="24" align="absmiddle" alt=""> [**FolderSync**](PATCHES.md#foldersync-dktacitandroidfoldersynclite) | 2 | `4.17.0` | [`dk.tacit.android.foldersync.lite`](https://play.google.com/store/apps/details?id=dk.tacit.android.foldersync.lite) |
 | 7 | <img src="https://publicmetadata.co.uk/com.imdb.mobile" width="24" height="24" align="absmiddle" alt=""> [**IMDb**](PATCHES.md#imdb-comimdbmobile) | 6 | `9.3.8.109380300` | [`com.imdb.mobile`](https://play.google.com/store/apps/details?id=com.imdb.mobile) |
