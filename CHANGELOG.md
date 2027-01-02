@@ -1,3 +1,13 @@
+## [1.30.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.2...v1.30.0-dev.3) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add Disable FLAG_SECURE patch ([0db5a51](https://github.com/hyzor/hyzor-morphe-patches/commit/0db5a51258e5f74d1c159eb93e8e9a1c149f2353))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** address Cubic findings on FLAG_SECURE patch ([e8622cc](https://github.com/hyzor/hyzor-morphe-patches/commit/e8622ccd18c1f23f8071f99b97b3d1512fae58c6))
+
 ## [1.30.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.1...v1.30.0-dev.2) (2027-01-02)
 
 ### ✨ New Features
