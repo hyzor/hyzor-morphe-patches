@@ -8,12 +8,16 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import dev.hyzor.extension.chesscom.arrows.Arrows;
+
 /**
  * The older board is a ChessBoardView with a PieceView child, whose own getParent() (a second one
  * next to View's) returns the board. Board views keep their real method names.
  */
 public final class BoardViews {
     public static final String CHESS_BOARD_VIEW = "com.chess.chessboard.view.ChessBoardView";
+    /** The older board's piece layer. */
+    public static final String PIECE_VIEW = "com.chess.chessboard.view.viewlayers.PieceView";
     /** The newer board some screens use. */
     public static final String V2_BOARD = "com.chess.chessboard.v2.ChessBoardView";
 
@@ -23,11 +27,14 @@ public final class BoardViews {
 
     private BoardViews() {}
 
-    /** v2 ChessBoardView.setBoardFlipped. */
+    /** ChessBoardView.setFlipBoard and v2 ChessBoardView.setBoardFlipped. */
     public static void onFlipped(View board, boolean flipped) {
-        synchronized (V2_FLIPPED) {
-            V2_FLIPPED.put(board, flipped);
+        if (board != null && V2_BOARD.equals(board.getClass().getName())) {
+            synchronized (V2_FLIPPED) {
+                V2_FLIPPED.put(board, flipped);
+            }
         }
+        Arrows.invalidateBoard(board);
     }
 
     /** The v2 piece layer is the v2 package's ViewGroup that takes setPiecesGraphics. */

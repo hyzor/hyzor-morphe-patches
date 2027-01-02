@@ -1,3 +1,10 @@
+/*
+ * Copyright 2026 Showshin
+ * https://github.com/Showshin/Showshin-Patches
+ *
+ * Ported into hyzor's chess.com patches (GPL-3.0).
+ */
+
 package dev.hyzor.extension.chesscom.arrows;
 
 import android.view.MotionEvent;
@@ -75,13 +82,28 @@ public final class Arrows {
 
     private Arrows() {}
 
-    public static boolean enabled() {
+    public static boolean gamesEnabled() {
         return Features.arrowsPatched() && Features.isEnabled(Features.ARROWS);
+    }
+
+    public static boolean reviewsEnabled() {
+        return Features.arrowsReviewsPatched() && Features.isEnabled(Features.ARROWS_REVIEWS);
+    }
+
+    /** Either feature: the board needs its marks layers even when only one of them is on. */
+    public static boolean enabled() {
+        return gamesEnabled() || reviewsEnabled();
     }
 
     /** The marks layers carry Stockfish's arrows and eval bar too. */
     private static boolean layersWanted() {
         return enabled() || Analysis.enabled();
+    }
+
+    public static void invalidateBoard(View board) {
+        if (board == null) return;
+        Marks marks = MARKS.get(board);
+        if (marks != null) marks.invalidate();
     }
 
     /** The newer (v2) board, once built: its piece view gets the marks layers. */
@@ -93,6 +115,28 @@ public final class Arrows {
                 attach((ViewGroup) child);
                 return;
             }
+        }
+    }
+
+    /**
+     * Gives the boards already in a window their marks layers. Screens whose board was built
+     * before the hook ran only reach the buttons without marks otherwise, and Arrows answers
+     * "open a board first".
+     */
+    public static void attachShown(View view) {
+        if (!layersWanted() || !(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (!(child instanceof ViewGroup)) continue;
+            String name = child.getClass().getName();
+            if (BoardViews.CHESS_BOARD_VIEW.equals(name) || BoardViews.V2_BOARD.equals(name)) {
+                attachBoard((ViewGroup) child);
+            }
+            if (BoardViews.PIECE_VIEW.equals(name) || BoardViews.isV2Pieces(child)) {
+                attach((ViewGroup) child);
+            }
+            attachShown(child);
         }
     }
 
@@ -206,6 +250,10 @@ public final class Arrows {
     static boolean toggleDrawing(View button) {
         Marks marks = marksNear(button);
         if (marks == null) {
+            attachShown(button.getRootView());
+            marks = marksNear(button);
+        }
+        if (marks == null) {
             Utils.toast("Open a board first");
             return false;
         }
@@ -242,5 +290,6 @@ public final class Arrows {
             if (button == null) iterator.remove();
             else button.refresh();
         }
+        ArrowsBar.changed();
     }
 }
