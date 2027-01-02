@@ -9,7 +9,10 @@ package dev.hyzor.extension.chesscom.misc;
 
 import android.os.Build;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -94,24 +97,58 @@ public final class Network {
         return ordered;
     }
 
+    /** An HTTP response: status code and the body of a 200, empty otherwise. */
+    public static final class Reply {
+        public final int code;
+        public final byte[] body;
+
+        Reply(int code, byte[] body) {
+            this.code = code;
+            this.body = body;
+        }
+    }
+
     /**
-     * Opens an HTTPS connection directly to the host's IPv4 address with full TLS SNI, strict
-     * certificate hostname verification and HTTP keep-alive reuse. Falls back to the original URL
-     * untouched when the setting is off, the host is an IP literal, or the network is IPv6-only.
+     * Sends one HTTP(S) request. With the setting on and an IPv4 address for the host, tries every
+     * resolved IPv4 address in order with full TLS SNI and strict original-host verification, then
+     * falls back to the original hostname URL (which also tries IPv6). With the setting off, or for
+     * a non-HTTPS URL, an IP literal or an IPv6-only host, only the original URL is tried.
      */
-    public static HttpURLConnection openConnection(String spec) throws IOException {
+    public static Reply request(String spec, String method, Map<String, String> headers, byte[] body,
+        int connectTimeout, int readTimeout) throws IOException {
         URL url = new URL(spec);
-        if (!enabled() || !"https".equalsIgnoreCase(url.getProtocol())) {
-            return (HttpURLConnection) url.openConnection();
-        }
         String host = url.getHost();
-        if (host == null || host.isEmpty() || isIpLiteral(host)) {
-            return (HttpURLConnection) url.openConnection();
+        IOException firstFailure = null;
+        if (enabled() && "https".equalsIgnoreCase(url.getProtocol())
+            && host != null && !host.isEmpty() && !isIpLiteral(host)) {
+            List<InetAddress> addresses = null;
+            try {
+                addresses = preferIpv4(Arrays.asList(InetAddress.getAllByName(host)));
+            } catch (IOException ignored) {
+                // Let the ordinary URL attempt report the lookup failure.
+            }
+            if (addresses != null) {
+                for (InetAddress address : addresses) {
+                    if (!(address instanceof Inet4Address)) continue;
+                    try {
+                        return send(directConnection(url, host, address.getHostAddress()),
+                            method, headers, body, connectTimeout, readTimeout);
+                    } catch (IOException e) {
+                        if (firstFailure == null) firstFailure = e;
+                    }
+                }
+            }
         }
-        String ipv4 = resolveIpv4(host);
-        if (ipv4 == null) {
-            return (HttpURLConnection) url.openConnection();
+        try {
+            return send((HttpURLConnection) url.openConnection(),
+                method, headers, body, connectTimeout, readTimeout);
+        } catch (IOException e) {
+            if (firstFailure != null) e.addSuppressed(firstFailure);
+            throw e;
         }
+    }
+
+    private static HttpsURLConnection directConnection(URL url, String host, String ipv4) throws IOException {
         int port = url.getPort();
         URL direct = new URL("https", ipv4, port, url.getFile());
         HttpsURLConnection connection = (HttpsURLConnection) direct.openConnection();
@@ -130,15 +167,39 @@ public final class Network {
         return connection;
     }
 
-    private static String resolveIpv4(String host) {
+    private static Reply send(HttpURLConnection connection, String method, Map<String, String> headers,
+        byte[] body, int connectTimeout, int readTimeout) throws IOException {
         try {
-            for (InetAddress addr : InetAddress.getAllByName(host)) {
-                if (addr instanceof Inet4Address) return addr.getHostAddress();
+            connection.setRequestMethod(method);
+            connection.setConnectTimeout(connectTimeout);
+            connection.setReadTimeout(readTimeout);
+            if (headers != null) {
+                for (Map.Entry<String, String> header : headers.entrySet()) {
+                    if (header.getValue() != null) {
+                        connection.setRequestProperty(header.getKey(), header.getValue());
+                    }
+                }
             }
-        } catch (Throwable ignored) {
-            // Let standard URL.openConnection() surface the lookup error or IPv6 route.
+            if (body != null) {
+                connection.setDoOutput(true);
+                try (OutputStream out = connection.getOutputStream()) {
+                    out.write(body);
+                }
+            }
+            int code = connection.getResponseCode();
+            byte[] response = new byte[0];
+            if (code == HttpURLConnection.HTTP_OK) {
+                try (InputStream in = connection.getInputStream()) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[16384];
+                    for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
+                    response = out.toByteArray();
+                }
+            }
+            return new Reply(code, response);
+        } finally {
+            connection.disconnect();
         }
-        return null;
     }
 
     static boolean isIpLiteral(String host) {

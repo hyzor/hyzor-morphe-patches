@@ -19,30 +19,30 @@ import java.util.List;
 import org.junit.Test;
 
 public class NetworkTest {
-    private static InetAddress v4(String host) throws Exception {
-        return InetAddress.getByAddress(host, new byte[] {1, 2, 3, 4});
+    private static InetAddress v4(String host, int lastByte) throws Exception {
+        return InetAddress.getByAddress(host, new byte[] {1, 2, 3, (byte) lastByte});
     }
 
-    private static InetAddress v6(String host) throws Exception {
+    private static InetAddress v6(String host, int lastByte) throws Exception {
         return InetAddress.getByAddress(host,
-            new byte[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1});
+            new byte[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte) lastByte});
     }
 
     @Test
     public void putsIpv4BeforeIpv6AndKeepsOrder() throws Exception {
-        InetAddress v6a = v6("v6a");
-        InetAddress v6b = v6("v6b");
-        InetAddress v4a = v4("v4a");
-        InetAddress v4b = v4("v4b");
+        InetAddress v6a = v6("v6a", 1);
+        InetAddress v6b = v6("v6b", 2);
+        InetAddress v4a = v4("v4a", 1);
+        InetAddress v4b = v4("v4b", 2);
         List<InetAddress> ordered = Network.preferIpv4(Arrays.asList(v6a, v4a, v6b, v4b));
         assertEquals(Arrays.asList(v4a, v4b, v6a, v6b), ordered);
     }
 
     @Test
     public void leavesSingleFamilyAndEmptyListsAlone() throws Exception {
-        List<InetAddress> onlyV4 = new ArrayList<>(Arrays.asList(v4("a"), v4("b")));
+        List<InetAddress> onlyV4 = new ArrayList<>(Arrays.asList(v4("a", 1), v4("b", 2)));
         assertEquals(onlyV4, Network.preferIpv4(onlyV4));
-        List<InetAddress> onlyV6 = new ArrayList<>(Arrays.asList(v6("a"), v6("b")));
+        List<InetAddress> onlyV6 = new ArrayList<>(Arrays.asList(v6("a", 1), v6("b", 2)));
         assertEquals(onlyV6, Network.preferIpv4(onlyV6));
         assertTrue(Network.preferIpv4(Collections.emptyList()).isEmpty());
     }

@@ -181,12 +181,15 @@ verification.
 it reorders `InetAddress.getAllByName(hostname)` so `Inet4Address` entries come first in their
 original order, all other entries stay after them, and the original `NullPointerException` to
 `UnknownHostException` message contract is preserved. The two Lichess HTTP calls in the extension
-(`LichessActivity.importGame` and `LichessServerReview.export`) use `Network.openConnection`:
-when the switch is on and the host has an IPv4 address, it opens HTTPS to that IPv4 literal with
-the original `Host` header, an SNI socket factory for the original hostname and the default
-hostname verifier checked against the original host; it falls back to the ordinary URL when the
-switch is off, the URL is not HTTPS, the host is an IP literal or the network is IPv6-only. The
-puzzle-pack (GitHub) and arcade-sprite (chess.com) downloads still use `URL.openConnection`.
+(`LichessActivity.importGame` and `LichessServerReview.export`) use `Network.request`: when the
+switch is on and the host has an IPv4 address, it tries every resolved IPv4 address in order over
+HTTPS with the original `Host` header, an SNI socket factory for the original hostname and the
+default hostname verifier checked against the original host, then falls back to the ordinary
+hostname URL (which also tries IPv6). It uses the ordinary URL only when the switch is off, the
+URL is not HTTPS, the host is an IP literal or the network is IPv6-only. The puzzle-pack (GitHub)
+and arcade-sprite (chess.com) downloads still use `URL.openConnection`. The patch expects the
+two raw lookup methods from 4.10.42 and fails if the count differs, so a moved lookup cannot leave
+the setting half-hooked.
 
 ## Disable FLAG_SECURE
 
@@ -577,9 +580,9 @@ Lessons that cost time:
   `settingsPatch` and the shared `arrowsCorePatch`, so selecting any of them alone still builds the
   board layers. *Disable FLAG_SECURE* skips extension classes when rewriting calls, or its own
   helpers would call themselves; the `methodCall` fingerprints avoid decoding every method.
-  *Prefer IPv4* also finds its OkHttp hook by the exception string, so the obfuscated DNS classes
-  are not pinned by name; a build with a different lookup shape fails the patch instead of
-  silently hooking the wrong method.
+  *Prefer IPv4* also finds its OkHttp hooks by the exception string, so the obfuscated DNS classes
+  are not pinned by name; a build where either of the two expected lookups moves fails the patch
+  instead of silently leaving one unhooked.
 
 ### A smali insert can lose its own guard
 
@@ -662,7 +665,7 @@ Membership row, a running `libstockfish.so` process on the analysis board, Analy
 unpatched app was not run, because replacing the installed app would erase its data.
 
 **4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
-applied with `--validate` (25 of 25, 122 of 93,964 classes mutable) and installed in place. For
+applied with `--validate` (25 of 25, 122 of 93,965 classes mutable) and installed in place. For
 *Prefer IPv4*:
 
 - `device_test.py` passed including the new settings-row check; the switch is in hyzor's Patches → Games
@@ -671,10 +674,12 @@ applied with `--validate` (25 of 25, 122 of 93,964 classes mutable) and installe
   `com.google.android.s04.lookup(String)` and
   `com.criticalblue.approvsdk.NetworkServicesAndroid$c.lookup(String)`;
   `com.chess.features.daily.challenge.g.lookup` was left untouched. The extension unit tests
-  (`NetworkTest`) cover IPv4-first ordering, single-family/empty lists and IP-literal detection.
+  (`NetworkTest`) cover IPv4-first ordering with distinct fixture addresses, single-family/empty
+  lists and IP-literal detection.
 - **Not exercised:** a real broken-IPv6 network, Lichess import/export on the device, and a
-  TCP-level check that the Lichess helper connects to the IPv4 address with valid SNI; those are
-  verified from the patched DEX and the unit tests only.
+  TCP-level check that the Lichess helper falls back across several IPv4 addresses and then the
+  original hostname with valid SNI; those are verified from the patched DEX and the unit tests
+  only.
 
 **4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
 applied with `--validate` (24 of 24, 120 of 93,953 classes mutable) and installed in place. For

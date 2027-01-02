@@ -24,6 +24,9 @@ import dev.hyzor.patches.chesscom.shared.markFeaturePatched
 private const val NETWORK = "${Constants.EXTENSION_PACKAGE}/misc/Network;"
 private const val OKHTTP_DNS_ERR = "Broken system behaviour for dns lookup of "
 
+/** 4.10.42 has two raw OkHttp system lookups: OkHttp's Dns.SYSTEM and Approov's DNS. */
+private const val EXPECTED_HOOKS = 2
+
 private fun Method.isRawSystemDnsLookup(): Boolean {
     if (AccessFlags.STATIC.isSet(accessFlags)) return false
     if (name != "lookup" || returnType != "Ljava/util/List;") return false
@@ -57,8 +60,12 @@ val preferIpv4Patch = patch(
         val targets = classDefByStrings(OKHTTP_DNS_ERR)
             .filterNot { it.type.startsWith(Constants.EXTENSION_PACKAGE) }
             .filter { classDef -> classDef.methods.any { it.isRawSystemDnsLookup() } }
-        if (targets.isEmpty()) {
-            throw PatchException("OkHttp Dns.SYSTEM lookup method was not found; the lookup shape moved in this build")
+        val matched = targets.sumOf { classDef -> classDef.methods.count { it.isRawSystemDnsLookup() } }
+        if (matched != EXPECTED_HOOKS) {
+            throw PatchException(
+                "Prefer IPv4 expected $EXPECTED_HOOKS OkHttp DNS lookup methods on 4.10.42, " +
+                    "found $matched; the lookup shape moved in this build",
+            )
         }
 
         // Insert at index 0 instead of inside the existing try block: D8/R8 reuses the hostname
@@ -80,8 +87,11 @@ val preferIpv4Patch = patch(
                 hooked++
             }
         }
-        if (hooked == 0) {
-            throw PatchException("No OkHttp Dns.SYSTEM lookup methods were hooked; check the lookup method shape")
+        if (hooked != EXPECTED_HOOKS) {
+            throw PatchException(
+                "Prefer IPv4 hooked $hooked of $EXPECTED_HOOKS OkHttp DNS lookup methods; " +
+                    "check the lookup method shape",
+            )
         }
     }
 }
