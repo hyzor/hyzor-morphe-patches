@@ -7,13 +7,11 @@
 
 package dev.hyzor.extension.chesscom.misc;
 
-import android.app.Activity;
 import android.view.SurfaceView;
 import android.view.Window;
 import android.view.WindowManager;
 
 import dev.hyzor.extension.chesscom.Features;
-import dev.hyzor.extension.chesscom.Utils;
 
 /**
  * Toggleable FLAG_SECURE bypass: strips WindowManager.LayoutParams.FLAG_SECURE and
@@ -26,19 +24,6 @@ public final class FlagSecure {
 
     public static boolean enabled() {
         return Features.flagSecurePatched() && Features.isEnabled(Features.DISABLE_FLAG_SECURE);
-    }
-
-    public static void apply(Activity activity) {
-        if (activity == null || !enabled()) return;
-        Window window = activity.getWindow();
-        if (window != null) window.clearFlags(SECURE);
-    }
-
-    public static void applyAll() {
-        if (!enabled()) return;
-        for (Activity activity : Utils.liveActivities()) {
-            apply(activity);
-        }
     }
 
     public static void setFlags(Window window, int flags, int mask) {

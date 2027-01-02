@@ -176,10 +176,13 @@ and React Native's modal only preserve the flag when the host window already has
 rewrites every `Window.setFlags`, `Window.addFlags` and `SurfaceView.setSecure` call outside the
 extension to `FlagSecure`'s pass-through helpers; while the switch is on they mask `0x2000` (and
 skip a zero `addFlags`) or pass `!enabled() && isSecure` to `setSecure`, and while off they call
-the original methods with the original arguments. `FlagSecure.applyAll` clears the flag from every
-live activity when the switch changes in hyzor's Patches, so an open game window loses it without
-a restart. The fingerprint `methodCall` filters use the patcher's reference index; only the
-matching classes are made mutable. Dialogs and modals opened on top inherit the cleared state.
+the original methods with the original arguments. Switching it takes effect after a restart (the
+settings row shows the restart bar and says so), so new activities call the helper or the original
+method according to the new setting, and an open secure window is never left half-switched. The
+fingerprint `methodCall` filters use the patcher's reference index; only the matching classes are
+made mutable, and a missing `Window.setFlags`/`Window.addFlags` call site fails the patch while
+`SurfaceView.setSecure` stays optional because 4.10.42 never calls it. Dialogs and modals opened
+on top inherit the cleared state.
 
 ## Arrows on game, puzzle and review boards
 
@@ -634,12 +637,14 @@ unpatched app was not run, because replacing the installed app would erase its d
 applied with `--validate` (24 of 24, 120 of 93,953 classes mutable) and installed in place. For
 *Disable FLAG_SECURE*:
 
-- `device_test.py` passed including the settings-row check; the switch is on by default, toggling it
-  off and back on in hyzor's Patches (which runs `FlagSecure.applyAll`) left the app on Home with no
-  crash. A scan of the patched DEX found no remaining direct calls to `Window.setFlags`,
-  `Window.addFlags` or `SurfaceView.setSecure` outside the extension's own `FlagSecure` methods.
-- **Not exercised:** a live game window's screenshot/recording (no live game was started); the
-  behavior is verified as above from the patched DEX and the settings screen.
+- `device_test.py` passed including the settings-row check; the switch is on by default, toggling
+  it off showed the restart bar ("Restart the app to apply your changes"), and toggling it back on
+  and restarting the app returned to Home with the switch still on. A scan of the patched DEX found
+  no remaining direct calls to `Window.setFlags`, `Window.addFlags` or `SurfaceView.setSecure`
+  outside the extension's own `FlagSecure` methods.
+- The operator confirmed screenshots work in the emulator (2027-01-02).
+- **Not exercised by the automated flow:** starting a live game or launching Game Review; the
+  patched DEX, settings checks and operator screenshot check cover what was run.
 
 **4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
 applied with `--validate` (23 of 23, 94 of 93,951 classes mutable) and installed in place. For

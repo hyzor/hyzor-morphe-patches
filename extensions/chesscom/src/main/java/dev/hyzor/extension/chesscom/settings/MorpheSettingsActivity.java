@@ -47,7 +47,6 @@ import dev.hyzor.extension.chesscom.gamereview.GameReview;
 import dev.hyzor.extension.chesscom.home.HomeLayout;
 import dev.hyzor.extension.chesscom.home.HomeTabs;
 import dev.hyzor.extension.chesscom.lichesspuzzle.LichessPuzzles;
-import dev.hyzor.extension.chesscom.misc.FlagSecure;
 import dev.hyzor.extension.chesscom.stockfish.Analysis;
 import dev.hyzor.extension.chesscom.theme.Accent;
 import dev.hyzor.extension.chesscom.theme.Amoled;
@@ -64,7 +63,8 @@ public final class MorpheSettingsActivity extends Activity {
     private static final int TEXT_SECONDARY = 0xFFB4B2B0;
     /** Features that take effect when the app starts. */
     private static final List<String> NEED_RESTART = Arrays.asList(
-        Features.AMOLED, Features.ACCENT, Features.NO_ADS, Features.CUSTOM_TABS, Features.THEME_UNLOCK);
+        Features.AMOLED, Features.ACCENT, Features.DISABLE_FLAG_SECURE, Features.NO_ADS,
+        Features.CUSTOM_TABS, Features.THEME_UNLOCK);
 
     /** A change waits for the app to restart; kept across these screens until it does. */
     private static boolean restartPending;
@@ -1012,7 +1012,6 @@ public final class MorpheSettingsActivity extends Activity {
 
         Switch toggle = toggle(Features.isEnabled(feature.id), checked -> {
             Features.setEnabled(feature.id, checked);
-            if (Features.DISABLE_FLAG_SECURE.equals(feature.id)) FlagSecure.applyAll();
             if (NEED_RESTART.contains(feature.id)) restartNeeded();
         });
         if (feature.page != null) {

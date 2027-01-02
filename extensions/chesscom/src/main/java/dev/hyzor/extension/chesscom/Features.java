@@ -105,7 +105,8 @@ public final class Features {
             "Pure black backgrounds instead of chess.com's dark grey. Restart the app after switching it.",
             null, Features::amoledPatched),
         new Feature(DISABLE_FLAG_SECURE, "Look", "glyph_circle_fill_contrast", "Disable FLAG_SECURE",
-            "Allows screenshots, screen recording and screen sharing, including while a live game is open.",
+            "Allows screenshots, screen recording and screen sharing, including while a live game is open. "
+                + "Restart the app after switching it.",
             null, Features::flagSecurePatched),
         new Feature(ACCENT, "Look", "glyph_element_droplet", "Accent color",
             "Your own colour in place of chess.com's green: buttons, highlights, icons and text. "

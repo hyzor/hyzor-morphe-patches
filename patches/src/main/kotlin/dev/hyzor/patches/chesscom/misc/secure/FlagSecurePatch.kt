@@ -8,6 +8,7 @@
 package dev.hyzor.patches.chesscom.misc.secure
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.Opcode
@@ -18,48 +19,23 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.hyzor.patches.chesscom.misc.settings.settingsPatch
 import dev.hyzor.patches.chesscom.shared.Constants
+import dev.hyzor.patches.chesscom.shared.Constants.FlagSecureHook
 import dev.hyzor.patches.chesscom.shared.markFeaturePatched
 
 private const val FLAG_SECURE = "${Constants.EXTENSION_PACKAGE}/misc/FlagSecure;"
 
-private data class HookTarget(
-    val definingClass: String,
-    val name: String,
-    val params: List<String>,
-    val replacement: String,
-)
-
-private val HOOKS = listOf(
-    HookTarget(
-        definingClass = "Landroid/view/Window;",
-        name = "setFlags",
-        params = listOf("I", "I"),
-        replacement = "$FLAG_SECURE->setFlags(Landroid/view/Window;II)V",
-    ),
-    HookTarget(
-        definingClass = "Landroid/view/Window;",
-        name = "addFlags",
-        params = listOf("I"),
-        replacement = "$FLAG_SECURE->addFlags(Landroid/view/Window;I)V",
-    ),
-    HookTarget(
-        definingClass = "Landroid/view/SurfaceView;",
-        name = "setSecure",
-        params = listOf("Z"),
-        replacement = "$FLAG_SECURE->setSecure(Landroid/view/SurfaceView;Z)V",
-    ),
-)
-
-private fun Instruction.matchingHook(): HookTarget? {
+private fun Instruction.matchingHook(): FlagSecureHook? {
     if (opcode != Opcode.INVOKE_VIRTUAL && opcode != Opcode.INVOKE_VIRTUAL_RANGE) return null
     val reference = (this as? ReferenceInstruction)?.reference as? MethodReference ?: return null
-    return HOOKS.firstOrNull { hook ->
+    return Constants.FLAG_SECURE_HOOKS.firstOrNull { hook ->
         reference.definingClass == hook.definingClass &&
             reference.name == hook.name &&
             reference.returnType == "V" &&
-            reference.parameterTypes.map(CharSequence::toString) == hook.params
+            reference.parameterTypes.map(CharSequence::toString) == hook.parameters
     }
 }
+
+private fun FlagSecureHook.replacement(): String = "$FLAG_SECURE->$name($definingClass${parameters.joinToString("")})V"
 
 private fun Instruction.toStaticCall(target: String): String = when (this) {
     is RegisterRangeInstruction -> {
@@ -89,15 +65,20 @@ val flagSecurePatch = patch(
     execute {
         markFeaturePatched("flagSecurePatched")
 
-        val types = listOf(
-            WindowSetFlagsFingerprint,
-            WindowAddFlagsFingerprint,
-            SurfaceViewSetSecureFingerprint,
-        ).flatMap { fingerprint ->
-            fingerprint.matchAllOrNull().orEmpty().map { it.originalClassDef.type }
+        val types = mutableSetOf<String>()
+        for (hook in Constants.FLAG_SECURE_HOOKS) {
+            val matched = hook.fingerprint().matchAllOrNull().orEmpty()
+                .map { it.originalClassDef.type }
+                .filterNot { it.startsWith(Constants.EXTENSION_PACKAGE) }
+                .toSet()
+            if (matched.isEmpty() && !hook.optional) {
+                throw PatchException(
+                    "Disable FLAG_SECURE found no ${hook.definingClass}->${hook.name} call sites; " +
+                        "the hook moved in this build, re-resolve it before enabling the patch",
+                )
+            }
+            types += matched
         }
-            .filterNot { it.startsWith(Constants.EXTENSION_PACKAGE) }
-            .toSet()
 
         for (type in types) {
             mutableClassDefBy(type).methods.forEach { method ->
@@ -105,7 +86,7 @@ val flagSecurePatch = patch(
                 val instructions = method.implementation?.instructions?.toList() ?: return@forEach
                 instructions.forEachIndexed { index, instruction ->
                     val hook = instruction.matchingHook() ?: return@forEachIndexed
-                    method.replaceInstruction(index, instruction.toStaticCall(hook.replacement))
+                    method.replaceInstruction(index, instruction.toStaticCall(hook.replacement()))
                 }
             }
         }
