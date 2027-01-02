@@ -1,4 +1,8 @@
-# 🧩 Hyzor Patches
+<p align="center">
+  <img src=".github/assets/logo.png" alt="Hyzor patches" width="640">
+</p>
+
+# Hyzor Patches
 
 Patches for apps I use, for use with [Morphe](https://morphe.software). Every patch is
 client-side only: it changes how an app decides, never what the app's server grants.
