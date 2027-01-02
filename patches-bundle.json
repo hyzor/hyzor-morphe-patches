@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T00:51:55",
-  "description": "## [1.30.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.1...v1.30.0-dev.1) (2027-01-02)\n\n### ✨ New Features\n\n* **chesscom:** add Arrows to puzzle, coach and review bars ([7d75a07](https://github.com/hyzor/hyzor-morphe-patches/commit/7d75a0705e78af05dd663f24142e72fd53b91dbb))\n\n### 🐛 Bug Fixes\n\n* **chesscom:** address Cubic findings on Arrows hooks ([368cab8](https://github.com/hyzor/hyzor-morphe-patches/commit/368cab81e0d51ed4c3c7a271d07a1020f157dca1))\n* **chesscom:** harden Compose Arrows hooks against layout drift ([2b96354](https://github.com/hyzor/hyzor-morphe-patches/commit/2b96354e2947a2ced3d740cc6f32dce72309c962))",
-  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.30.0-dev.1/patches-1.30.0-dev.1.mpp",
+  "created_at": "2027-01-02T01:09:12",
+  "description": "## [1.30.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.1...v1.30.0-dev.2) (2027-01-02)\n\n### ✨ New Features\n\n* **chesscom:** add all-square coordinates ([302e665](https://github.com/hyzor/hyzor-morphe-patches/commit/302e66500284477620055d1e0e0c33459d2d1af1))",
+  "download_url": "https://github.com/hyzor/hyzor-morphe-patches/releases/download/v1.30.0-dev.2/patches-1.30.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.30.0-dev.1"
+  "version": "1.30.0-dev.2"
 }
