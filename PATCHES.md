@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.29.1** (`main`) · **81 patches** across **19 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.30.0-dev.1** (`dev`) · **82 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -55,7 +55,8 @@
 | **AMOLED black** | Pure black backgrounds instead of chess.com's dark grey, in the newer and the older screens. Switch it in hyzor's Patches (then restart the app). |
 | **Accent color** | Your own colour in place of chess.com's green, chosen in hyzor's Patches → Accent color: buttons, highlights, icons and text of the app. |
 | **Arcade animations** | Adds the chess.com website's Arcade piece animations to the classic board (live games and the Puzzle Rush, Puzzle Battle, Learning and Review puzzle modes): light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. The newer board used by bot games, the Daily Puzzle, Solve Puzzles and Lichess Puzzles is not covered yet. Switch it in hyzor's Patches. |
-| **Arrows in games** | Adds Arrows and Clear buttons to the live and daily game bars, and a small chip over the board in bot games. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |
+| **Arrows in games** | Adds Arrows and Clear buttons to game and puzzle bars (live, daily, bots, coach, puzzles and pass and play). While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |
+| **Arrows in reviews** | Adds Arrows and Clear to Game Review's bottom bar. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. Clear joins Arrows while drawing and folds away when it is switched off, so the bar keeps its space. |
 | **Board colors** | Choose the board's square colours: your own, or one of chess.com's colour themes, on every board of the app. Switch it off to use the app's own boards (More → Theme → Board). In hyzor's Patches → Board colors. |
 | **Clone Chess.com** | Renames the app to com.chess.hyzor so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install. |
 | **Customize Home screen** | Choose which tiles and sections the Home screen shows, and the order of the tiles. |

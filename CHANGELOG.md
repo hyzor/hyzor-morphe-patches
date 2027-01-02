@@ -1,3 +1,14 @@
+## [1.30.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.1...v1.30.0-dev.1) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add Arrows to puzzle, coach and review bars ([7d75a07](https://github.com/hyzor/hyzor-morphe-patches/commit/7d75a0705e78af05dd663f24142e72fd53b91dbb))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** address Cubic findings on Arrows hooks ([368cab8](https://github.com/hyzor/hyzor-morphe-patches/commit/368cab81e0d51ed4c3c7a271d07a1020f157dca1))
+* **chesscom:** harden Compose Arrows hooks against layout drift ([2b96354](https://github.com/hyzor/hyzor-morphe-patches/commit/2b96354e2947a2ced3d740cc6f32dce72309c962))
+
 ## [1.29.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.0...v1.29.1) (2027-01-01)
 
 ### 🐛 Bug Fixes
