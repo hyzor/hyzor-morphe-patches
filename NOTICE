@@ -43,7 +43,9 @@ The chess.com patches (patches/src/main/kotlin/dev/hyzor/patches/chesscom and
 extensions/chesscom) are derived from Noam's Morphe Patches
 (https://github.com/ImNoammm/Noams-Morphe-Patches), GPLv3, with additional support in this
 repository. The chess.com clone patch is derived from
-PrathxmOp/Prathxm-Patches (https://github.com/PrathxmOp/Prathxm-Patches), GPL-3.0.
+PrathxmOp/Prathxm-Patches (https://github.com/PrathxmOp/Prathxm-Patches), GPL-3.0. The chess.com
+Arrows work on game, puzzle and review boards is ported from Showshin-Patches
+(https://github.com/Showshin/Showshin-Patches), GPL-3.0.
 
 The Sleep as Android patches (patches/src/main/kotlin/dev/hyzor/patches/sleep) descend from
 Entree3k/Morning-Entree-Patches (https://github.com/Entree3k/Morning-Entree-Patches), GPLv3,

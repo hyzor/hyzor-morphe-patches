@@ -15,6 +15,7 @@ public final class Features {
     public static final String CUSTOM_TABS = "custom_tabs";
     public static final String ARCADE = "arcade";
     public static final String ARROWS = "arrows";
+    public static final String ARROWS_REVIEWS = "arrows_reviews";
     public static final String BOARD_COLORS = "board_colors";
     public static final String THEME_UNLOCK = "theme_unlock";
     public static final String AMOLED = "amoled";
@@ -82,9 +83,15 @@ public final class Features {
                 + "boards chess.com offers in More → Theme → Board.",
             PAGE_BOARD_COLORS, Features::boardColorsPatched),
         new Feature(ARROWS, "Board", "glyph_arrow_line_diagonal_top_right", "Arrows in games",
-            "An Arrows button in games: while it is on, dragging on the board draws an arrow and "
-                + "tapping marks a square, instead of moving pieces. Clear removes them.",
+            "Arrows and Clear buttons in the game and puzzle bars, and in bot and coach games. While "
+                + "Arrows is on, dragging on the board draws an arrow and tapping marks a square "
+                + "instead of moving pieces.",
             null, Features::arrowsPatched),
+        new Feature(ARROWS_REVIEWS, "Board", "glyph_board_analysis", "Arrows in reviews",
+            "Arrows and Clear in Game Review's bottom bar. While Arrows is on, dragging on the board "
+                + "draws an arrow and tapping marks a square instead of moving pieces. Clear joins the "
+                + "bar while drawing.",
+            null, Features::arrowsReviewsPatched),
         new Feature(THEME_UNLOCK, "Look", "glyph_membership_tier_diamond", "Unlock all themes",
             "Every board theme, piece set and sound set in More → Theme can be selected, including "
                 + "the ones chess.com locks behind awards and memberships. Restart the app after switching it.",
@@ -160,6 +167,7 @@ public final class Features {
     public static boolean customTabsPatched() { return false; }
     public static boolean arcadePatched() { return false; }
     public static boolean arrowsPatched() { return false; }
+    public static boolean arrowsReviewsPatched() { return false; }
     public static boolean boardColorsPatched() { return false; }
     public static boolean themeUnlockPatched() { return false; }
     public static boolean amoledPatched() { return false; }

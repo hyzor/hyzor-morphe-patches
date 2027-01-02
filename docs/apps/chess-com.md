@@ -9,9 +9,13 @@ This is the largest set in the bundle, and most patches are backed by the Java e
 `extensions/chesscom`. The Kotlin patches find and hook the right places and do the resource and
 manifest work; the feature logic lives in the extension.
 
+Next additions are listed in [chess-com-next.md](chess-com-next.md).
+
 The set is a port of [Noam's Morphe Patches](https://github.com/ImNoammm/Noams-Morphe-Patches)
 (GPLv3). The clone patch is derived from
-[PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0).
+[PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0). The
+game, puzzle and review **Arrows** work is ported from
+[Showshin-Patches](https://github.com/Showshin/Showshin-Patches) (GPL-3.0).
 
 ## hyzor's Patches settings
 
@@ -19,7 +23,7 @@ Applying **hyzor's Patches settings** adds a *hyzor's Patches* row at the top of
 `MorpheSettingsActivity`, which is part of the extension. Settings are stored in the `morphe_chesscom`
 SharedPreferences file; keep that name, or existing toggles are lost on update.
 
-- **Board:** Arcade animations, Board colors, Arrows in games.
+- **Board:** Arcade animations, Board colors, Arrows in games, Arrows in reviews.
 - **Look:** AMOLED black, Accent color, Home screen, Bottom bar, Unlock all themes.
 - **Games:** Time controls under a minute, Stockfish analysis, Lichess Puzzles, Unlock all bots,
   Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
@@ -144,6 +148,50 @@ seem to do nothing. The Board tab is therefore made inert:
 
 The *Pieces*, *Background* and *Sounds* tabs and the *Theme* presets keep working.
 
+## Arrows on game, puzzle and review boards
+
+Two independent public patches share a private board core. *Arrows in games* puts Arrows and Clear on game
+and puzzle screens (setting `arrows`, marker `arrowsPatched`); *Arrows in reviews* adds the same two
+actions to Game Review's bottom bar (setting `arrows_reviews`, marker `arrowsReviewsPatched`). Either switch
+turns the board layers on; an applied patch adds its row to **hyzor's Patches → Board**.
+
+The shared core hooks both boards' `onTouchEvent` so a touch reaches the drawing layer before the board
+while drawing is on, adds the two `MarksLayer` views in the classic `PieceView.init` and the v2 board's
+constructor, and reports `setFlipBoard` / `setBoardFlipped` through `BoardViews.onFlipped` so marks and
+Stockfish's arrows redraw after a flip. `Arrows` keeps each board's `Marks` in a `WeakHashMap<View, Marks>`
+and `Arrows.attachShown` lazily attaches layers to a board that was built before the button was pressed.
+Drags toggle arrows, taps toggle square marks, and the board's own touch handling is skipped while drawing.
+
+The bar buttons are added in three ways:
+
+- **XML bars.** `arrowsResourcePatch` writes two `ArrowsButton` views into `live_game_control_view`,
+  `daily_game_control_view`, `view_puzzle_control`, `view_puzzle_battle_control` and
+  `activity_puzzles_rush_game`, between named neighbour IDs. `ArrowsButton` wraps chess.com's own
+  `com.chess.internal.views.BottomButton` by reflection and sets `draw` or `clear` from its XML tag.
+- **Compose bars.** Bot and Play Coach games, rated and Lichess puzzles, and pass-and-play each use a
+  `BottomActionsBar` lambda with the `$this$BottomActionsBar` string (`versusbots/ui/game`, `puzzles/rated/ui`
+  and `passandplay`). The patch finds the single such method per package, reads the button composable's
+  signature from `BottomButtonFingerprint` (`$this$BottomButton` on
+  `com.chess.palette.components.t.d`), locates the `shouldExecute(int, boolean) boolean` branch and its skip target, then
+  inserts two `t.d` calls inside a `startReplaceGroup`/`endReplaceGroup` pair at every exit jump. A Compose
+  state made with the runtime's one-argument `mutableStateOf` factory (`androidx.compose.runtime.e.h`) is
+  bound to `ArrowsBar`, so the buttons redraw their accent colour and Clear's enabled state as drawing
+  changes. This needs at least 12 local registers in the bar lambda; a mismatch fails with the class name.
+- **Review bar.** Game Review's bottom bar builds a list of action objects in
+  `com.chess.gamereview.ui.reviewing.e` (the class holding `GameReviewBottomActions`) and wraps each in
+  `a$c` before drawing. `ArrowsReviewsPatch` finds the bar calls by shape (8 parameters on 4.10.42),
+  identifies the action class as the one with `(String, Integer, Function0, Function1, Z, Z, I)` in the
+  same package, writes its binary name into `ArrowsChip.actionType()`, and inserts
+  `ArrowsChip.addActions(list)` before each bar call. `addActions` replaces `l1.a` with an `ArrayList`
+  when the bar built a singleton list, removes Clear when not drawing, and appends Arrows (and Clear while
+  drawing) wrapped the way the bar expects. A Compose state is bound into each bar method so toggling
+  drawing rebuilds the action list and folds Clear away.
+
+Both switches act when a bar next draws or a screen reopens; no restart banner is shown. The Daily Puzzle
+screen and the guided first Play Coach game use custom controls without a `BottomActionsBar`, so they have
+no Arrows buttons. Pass-and-play's Compose bar is hooked by the same injection, not separately exercised on
+the device.
+
 ## Caveats
 
 - **One target, no fallbacks.** A class or method that moves in a new build fails the patch instead of
@@ -158,9 +206,10 @@ The *Pieces*, *Background* and *Sounds* tabs and the *Theme* presets keep workin
   [Memory use while patching](../architecture.md#memory-use-while-patching). On 4.10.42, 90 of 93,947 classes are
   mutable. On a small device, an arm64-only bundle halves the input. `--striplibs` does not lower the
   peak, because it runs after the merge.
-- **Pass-and-play has no Arrows bar.** 4.10.42 moved pass-and-play to Compose and removed its XML
-  control bar (`pass_and_play_control_view`). *Arrows in games* puts its Arrows and Clear buttons on the
-  live and daily bars and its chip over bot games; there is no button in pass-and-play.
+- **Some screens have no Arrows bar.** 4.10.42 moved pass-and-play to Compose (its XML
+  `pass_and_play_control_view` is gone); it is covered by the Compose bar injection. Daily Puzzle and the
+  guided first Play Coach game have their own controls with no `BottomActionsBar`, so Arrows is not added
+  there.
 - **Clone Chess.com** changes the package to `com.chess.hyzor` and renames the app's own permissions and
   provider authorities so both installs can coexist. It is off by default.
 - **Lichess puzzles are local.** They are scored with Lichess's Glicko rating on the phone and nothing is
@@ -403,6 +452,8 @@ These are still tied to a name or shape, so check them on the next bump:
 | Game Review PGN parser | `chessboard/pgn/o.a(String, boolean, boolean, FenType)` |
 | v2 piece layer | the `chessboard/v2/` `ViewGroup` with `setPiecesGraphics()` (`v2/m0` on 4.10.42; was `PiecesView`) |
 | Classic animated piece | the `viewlayers/` `View` whose method takes an `Animator` (`viewlayers/a` on 4.10.42; was `AnimatedPiece`) |
+| Compose game/puzzle bars | the one method per package holding `$this$BottomActionsBar`: `versusbots/ui/game/l`, `puzzles/rated/ui/q`, `passandplay/x`; button `palette/components/t.d`, composer state `androidx.compose.runtime.e.h` |
+| Game Review bottom bar | the class holding `GameReviewBottomActions` (`gamereview/ui/reviewing/e`); 8-param calls to `palette/components/t.c`, action `palette/components/a$a`, wrapper `a$c`, list `l1.a` |
 
 `ChessBoardTheme`, `DarkAndLightSquares`, the palette and the path theme are found by `toString` strings or
 wide literals and have survived every rename so far.
@@ -449,8 +500,20 @@ Lessons that cost time:
   patch through `converterClass()`. Re-check the extension tables against the new DEX on every bump.
 - **4.10.42 moved pass-and-play to Compose.** `PassAndPlayActivity` now renders only an `AndroidView`
   `ChessBoardView`; `pass_and_play_control_view.xml` and `pauseControlView` are gone, and the new
-  `view_practice_play_control.xml` belongs to Practice Play. The Arrows resource patch therefore edits
-  only `live_game_control_view` and `daily_game_control_view`.
+  `view_practice_play_control.xml` belongs to Practice Play. The Arrows resource patch edits the remaining
+  XML bars (`live_game_control_view`, `daily_game_control_view`, `view_puzzle_control`,
+  `view_puzzle_battle_control`, `activity_puzzles_rush_game`) and the Compose `BottomActionsBar` injection
+  covers bots/coach, rated/Lichess puzzles and pass-and-play.
+- **The Compose bar inserts at every exit jump, not after the last button.** A `BottomActionsBar` branch
+  draws its own buttons then jumps to the shared end (`Kotlin/Unit` return). Inserting after the last
+  `t.d` call left buttonless branches without Arrows; inserting a `startReplaceGroup`/`endReplaceGroup`
+  pair in front of each jump to the end gives every branch the two buttons. The review bar is different:
+  it builds an action list passed to `t.c`, so `ArrowsChip.addActions` receives that list object (`l1`)
+  before the call and the state binding sits at the top of the composable method.
+- **A new patch needs its marker in `Features` before it can be toggled.** `markFeaturePatched` writes
+  `return true` into the extension's marker method; if the marker name does not match, the row disappears
+  from hyzor's Patches without an error. Both arrows patches also depend on `settingsPatch` and the shared
+  `arrowsCorePatch`, so selecting either alone still builds the board layers.
 
 ### A smali insert can lose its own guard
 
@@ -532,6 +595,25 @@ place over the signed-in 4.10.40 install): every check passes. It covers the pat
 Membership row, a running `libstockfish.so` process on the analysis board, Analytics and the ad permissions. The
 unpatched app was not run, because replacing the installed app would erase its data.
 
+**4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
+applied with `--validate` (22 of 22, 94 of 93,951 classes mutable) and installed in place; the earlier
+same-day 2027-01-01 round applied the previous default set with 21 of 21 and 90 of 93,947 mutable. For the
+Arrows change:
+
+- **Arrows in games** on the emulator, signed out as a guest: **Play Bots → Coach David** showed **Arrows**
+  and **Clear** in the bot bar (the Compose `BottomActionsBar` injection); tapping Arrows, dragging e2–e4
+  and tapping Clear left the pawn on e2, so drawing did not move a piece. The bot game's post-game
+  analysis bar also showed both buttons, and a rated guest puzzle showed **Arrows** and **Clear** in its
+  Compose bar and took an Arrows drag without crashing. Moving pieces again with Arrows off was not
+  re-checked on this build (last checked on 4.10.40, above).
+- **Arrows in reviews**, after signing in on the emulator: **Game Review → Local Stockfish → Start Review**
+  opened the review board; logcat said `Arrows review bar: actions 3, drawing false`, the bottom bar showed
+  **Arrows** and no **Clear**, tapping Arrows made **Clear** join the bar, dragging e2–e4 left the pawn on
+  e2, and turning Arrows off folded **Clear** away again. The actions use the app's own bottom-bar button
+  style and icons.
+- **Not exercised:** live/daily/puzzle-battle/Puzzle Rush XML buttons by tap, and pass-and-play's Compose
+  bar (applied and validated, but no safe local screen was opened for it on this pass).
+
 **4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-01, Morphe Desktop 2.9.0. The default set
 applied with `--validate` (21 of 21, 90 of 93,947 classes mutable), and so did *Clone Chess.com* on top of it (the
 same 21 plus Clone). Updated in place over 4.10.40 with a signed-in session:
@@ -573,5 +655,6 @@ sections.
 **Not exercised on 4.10.42:** a live game with *Disable tracking*, push delivery, the swipe to the next puzzle (its
 server flag was off), *Limits as toasts* on a reached limit, Google sign-in, Lichess-account reviews, *Review on
 chess.com*, Deep/Maximum depth, the effects of *No ads*, *Unlock Premium content* and *Unlock all bots* beyond their
-client gates, *Hide Premium-only content* beyond the More tab, live/daily Arrows buttons, Lichess puzzles, theme and
-board-color screens, time controls, GmsCore, and the internal-target checks listed as last checked on older versions.
+client gates, *Hide Premium-only content* beyond the More tab, live/daily/puzzle XML Arrows buttons by tap,
+pass-and-play Arrows, Lichess puzzles, theme and board-color screens, time controls, GmsCore, and the
+internal-target checks listed as last checked on older versions.
