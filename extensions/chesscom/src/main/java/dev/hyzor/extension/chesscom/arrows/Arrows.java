@@ -248,11 +248,8 @@ public final class Arrows {
 
     /** Switches the board between moving pieces and drawing; false when there is no board. */
     static boolean toggleDrawing(View button) {
+        attachShown(button.getRootView());
         Marks marks = marksNear(button);
-        if (marks == null) {
-            attachShown(button.getRootView());
-            marks = marksNear(button);
-        }
         if (marks == null) {
             Utils.toast("Open a board first");
             return false;

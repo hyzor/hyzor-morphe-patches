@@ -200,9 +200,10 @@ internal val arrowsCorePatch = patch(
         }
 
         // The older board: marks and coordinates follow its flip too.
-        mutableClassDefBy(BOARD).methods.single {
+        val flipBoard = mutableClassDefBy(BOARD).methods.singleOrNull {
             it.name == "setFlipBoard" && it.parameterTypes.map { type -> type.toString() } == listOf("Z")
-        }.apply {
+        } ?: throw PatchException("$BOARD->setFlipBoard(Z) was not found")
+        flipBoard.apply {
             instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }.map { it.index }
                 .reversed().forEach {
                     addInstructions(it, "invoke-static { p0, p1 }, $BOARD_VIEWS->onFlipped(Landroid/view/View;Z)V")
