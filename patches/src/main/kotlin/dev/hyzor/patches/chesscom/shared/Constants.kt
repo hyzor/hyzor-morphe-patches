@@ -26,4 +26,18 @@ internal object Constants {
 
     const val GAME_TIME = "Lcom/chess/entities/GameTime;"
     const val JAVA_MATH = "Ljava/lang/Math;"
+
+    /** The framework calls that can set FLAG_SECURE, shared by the matcher and the rewrite hook. */
+    internal data class FlagSecureHook(
+        val definingClass: String,
+        val name: String,
+        val parameters: List<String>,
+        val optional: Boolean = false,
+    )
+
+    internal val FLAG_SECURE_HOOKS = listOf(
+        FlagSecureHook("Landroid/view/Window;", "setFlags", listOf("I", "I")),
+        FlagSecureHook("Landroid/view/Window;", "addFlags", listOf("I")),
+        FlagSecureHook("Landroid/view/SurfaceView;", "setSecure", listOf("Z"), optional = true),
+    )
 }

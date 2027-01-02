@@ -25,7 +25,8 @@ SharedPreferences file; keep that name, or existing toggles are lost on update.
 
 - **Board:** Arcade animations, Board colors, Arrows in games, Arrows in reviews,
   All-square coordinates.
-- **Look:** AMOLED black, Accent color, Home screen, Bottom bar, Unlock all themes.
+- **Look:** AMOLED black, Accent color, Disable FLAG_SECURE, Home screen, Bottom bar,
+  Unlock all themes.
 - **Games:** Time controls under a minute, Stockfish analysis, Lichess Puzzles, Unlock all bots,
   Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
 - **Less clutter:** Limits as toasts, Hide Premium-only content, No ads, No rating prompts.
@@ -161,6 +162,27 @@ square, 40 % alpha, dark text on light squares and light text on dark squares. B
 use the same layers, so the labels follow `setFlipBoard` and `setBoardFlipped` through
 `BoardViews.onFlipped`, and pieces stay on top because the layer sits at index 0 of the piece
 view. Marks and the Stockfish eval bar are unaffected.
+
+## Disable FLAG_SECURE
+
+`FLAG_SECURE` is a window flag, not a view one. In 4.10.42 the app sets it in two game activities
+while a game is in progress: `LiveGameV6Activity` follows `LiveGameV6ViewModel.N` (phase present
+and not `Finished`; staff accounts and `FeatureFlag.L2` are exempt), and `RealGameActivity` follows
+`RealGameViewModel.y2/x2` (true until `GameEndData`). Both call `Window.addFlags(0x2000)` and
+`clearFlags(0x2000)`; `SurfaceView.setSecure` has no calls in this APK. Compose's `DialogWrapper`
+and React Native's modal only preserve the flag when the host window already has it.
+
+*Disable FLAG_SECURE* (setting `disable_flag_secure`, marker `flagSecurePatched`, on by default)
+rewrites every `Window.setFlags`, `Window.addFlags` and `SurfaceView.setSecure` call outside the
+extension to `FlagSecure`'s pass-through helpers; while the switch is on they mask `0x2000` (and
+skip a zero `addFlags`) or pass `!enabled() && isSecure` to `setSecure`, and while off they call
+the original methods with the original arguments. Switching it takes effect after a restart (the
+settings row shows the restart bar and says so), so new activities call the helper or the original
+method according to the new setting, and an open secure window is never left half-switched. The
+fingerprint `methodCall` filters use the patcher's reference index; only the matching classes are
+made mutable, and a missing `Window.setFlags`/`Window.addFlags` call site fails the patch while
+`SurfaceView.setSecure` stays optional because 4.10.42 never calls it. Dialogs and modals opened
+on top inherit the cleared state.
 
 ## Arrows on game, puzzle and review boards
 
@@ -528,7 +550,8 @@ Lessons that cost time:
   `return true` into the extension's marker method; if the marker name does not match, the row disappears
   from hyzor's Patches without an error. Both arrows patches and *All-square coordinates* depend on
   `settingsPatch` and the shared `arrowsCorePatch`, so selecting any of them alone still builds the
-  board layers.
+  board layers. *Disable FLAG_SECURE* skips extension classes when rewriting calls, or its own
+  helpers would call themselves; the `methodCall` fingerprints avoid decoding every method.
 
 ### A smali insert can lose its own guard
 
@@ -609,6 +632,19 @@ the log can come from another app, such as the Play Store.
 place over the signed-in 4.10.40 install): every check passes. It covers the patch settings row, the missing
 Membership row, a running `libstockfish.so` process on the analysis board, Analytics and the ad permissions. The
 unpatched app was not run, because replacing the installed app would erase its data.
+
+**4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
+applied with `--validate` (24 of 24, 120 of 93,953 classes mutable) and installed in place. For
+*Disable FLAG_SECURE*:
+
+- `device_test.py` passed including the settings-row check; the switch is on by default, toggling
+  it off showed the restart bar ("Restart the app to apply your changes"), and toggling it back on
+  and restarting the app returned to Home with the switch still on. A scan of the patched DEX found
+  no remaining direct calls to `Window.setFlags`, `Window.addFlags` or `SurfaceView.setSecure`
+  outside the extension's own `FlagSecure` methods.
+- The operator confirmed screenshots work in the emulator (2027-01-02).
+- **Not exercised by the automated flow:** starting a live game or launching Game Review; the
+  patched DEX, settings checks and operator screenshot check cover what was run.
 
 **4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
 applied with `--validate` (23 of 23, 94 of 93,951 classes mutable) and installed in place. For
