@@ -44,6 +44,18 @@ public final class Utils {
         return resumedActivity.get();
     }
 
+    /** The activities still alive, newest last. */
+    public static List<Activity> liveActivities() {
+        List<Activity> activities = new ArrayList<>();
+        synchronized (LIVE_ACTIVITIES) {
+            for (WeakReference<Activity> reference : LIVE_ACTIVITIES) {
+                Activity activity = reference.get();
+                if (activity != null && !activity.isFinishing()) activities.add(activity);
+            }
+        }
+        return activities;
+    }
+
     /** The resumed activity, else the newest one still alive (one being created), or null. */
     public static Activity topActivity() {
         Activity resumed = resumedActivity.get();

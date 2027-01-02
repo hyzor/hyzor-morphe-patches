@@ -16,6 +16,8 @@ def run(ui: Ui) -> None:
     ui.check("arrows settings", ui.find("Arrows in games", timeout=3), "Arrows in games is missing")
     ui.check("review arrows settings", ui.find("Arrows in reviews", timeout=3), "Arrows in reviews is missing")
     ui.check("coordinates settings", ui.find("All-square coordinates", timeout=3), "All-square coordinates is missing")
+    ui.scroll_to("Disable FLAG_SECURE")
+    ui.check("flag secure settings", ui.find("Disable FLAG_SECURE", timeout=0), "Disable FLAG_SECURE is missing")
     ui.back()
     ui.tap("Analysis")
     ui.tap("New Analysis")

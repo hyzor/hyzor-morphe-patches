@@ -18,6 +18,7 @@ public final class Features {
     public static final String ARROWS_REVIEWS = "arrows_reviews";
     public static final String BOARD_COLORS = "board_colors";
     public static final String COORDINATES = "coordinates";
+    public static final String DISABLE_FLAG_SECURE = "disable_flag_secure";
     public static final String THEME_UNLOCK = "theme_unlock";
     public static final String AMOLED = "amoled";
     public static final String ACCENT = "accent";
@@ -103,6 +104,9 @@ public final class Features {
         new Feature(AMOLED, "Look", "glyph_circle_fill_contrast", "AMOLED black",
             "Pure black backgrounds instead of chess.com's dark grey. Restart the app after switching it.",
             null, Features::amoledPatched),
+        new Feature(DISABLE_FLAG_SECURE, "Look", "glyph_circle_fill_contrast", "Disable FLAG_SECURE",
+            "Allows screenshots, screen recording and screen sharing, including while a live game is open.",
+            null, Features::flagSecurePatched),
         new Feature(ACCENT, "Look", "glyph_element_droplet", "Accent color",
             "Your own colour in place of chess.com's green: buttons, highlights, icons and text. "
                 + "Restart the app after changing it.",
@@ -174,6 +178,7 @@ public final class Features {
     public static boolean arrowsReviewsPatched() { return false; }
     public static boolean boardColorsPatched() { return false; }
     public static boolean coordinatesPatched() { return false; }
+    public static boolean flagSecurePatched() { return false; }
     public static boolean themeUnlockPatched() { return false; }
     public static boolean amoledPatched() { return false; }
     public static boolean accentPatched() { return false; }

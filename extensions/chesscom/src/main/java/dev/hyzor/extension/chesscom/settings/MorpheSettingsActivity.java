@@ -47,6 +47,7 @@ import dev.hyzor.extension.chesscom.gamereview.GameReview;
 import dev.hyzor.extension.chesscom.home.HomeLayout;
 import dev.hyzor.extension.chesscom.home.HomeTabs;
 import dev.hyzor.extension.chesscom.lichesspuzzle.LichessPuzzles;
+import dev.hyzor.extension.chesscom.misc.FlagSecure;
 import dev.hyzor.extension.chesscom.stockfish.Analysis;
 import dev.hyzor.extension.chesscom.theme.Accent;
 import dev.hyzor.extension.chesscom.theme.Amoled;
@@ -1011,6 +1012,7 @@ public final class MorpheSettingsActivity extends Activity {
 
         Switch toggle = toggle(Features.isEnabled(feature.id), checked -> {
             Features.setEnabled(feature.id, checked);
+            if (Features.DISABLE_FLAG_SECURE.equals(feature.id)) FlagSecure.applyAll();
             if (NEED_RESTART.contains(feature.id)) restartNeeded();
         });
         if (feature.page != null) {
