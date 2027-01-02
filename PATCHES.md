@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.30.0-dev.2** (`dev`) · **83 patches** across **19 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.30.0-dev.3** (`dev`) · **84 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -62,6 +62,7 @@
 | **Clone Chess.com** | Renames the app to com.chess.hyzor so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install. |
 | **Customize Home screen** | Choose which tiles and sections the Home screen shows, and the order of the tiles. |
 | **Customize bottom bar** | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train) and their order, in hyzor's Patches → Bottom bar. |
+| **Disable FLAG_SECURE** | Allows screenshots, screen recording and screen sharing, including while a live game is open. Switch it on or off in hyzor's Patches. |
 | **Disable tracking** | Stops Chess.com's own usage analytics and game metrics, Crashlytics crash reports, AppsFlyer attribution, the UID2 advertising identity, chess engine log uploads and the Firebase and Facebook collection defaults, and removes the advertising-ID and install-referrer permissions. |
 | **GmsCore support** | Makes signing in with Google work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it. |
 | **Hide Premium-only content** | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked. |
