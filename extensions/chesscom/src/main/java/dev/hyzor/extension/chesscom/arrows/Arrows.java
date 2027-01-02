@@ -95,9 +95,9 @@ public final class Arrows {
         return gamesEnabled() || reviewsEnabled();
     }
 
-    /** The marks layers carry Stockfish's arrows and eval bar too. */
+    /** The marks layers carry Stockfish's arrows, eval bar and all-square coordinates too. */
     private static boolean layersWanted() {
-        return enabled() || Analysis.enabled();
+        return enabled() || Analysis.enabled() || Features.coordinatesPatched();
     }
 
     public static void invalidateBoard(View board) {

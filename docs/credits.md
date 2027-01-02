@@ -32,7 +32,8 @@ attribution:
   support work for the current target is new here. The clone patch derives from
   [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0). The game,
   puzzle and review Arrows work, including the Compose bar and Game Review action-list hooks,
-  is ported from [Showshin-Patches](https://github.com/Showshin/Showshin-Patches) (GPL-3.0).
+  and the all-square coordinates layer are ported from
+  [Showshin-Patches](https://github.com/Showshin/Showshin-Patches) (GPL-3.0).
 - **Duolingo:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3); the AMOLED
   dark theme patch is ported from

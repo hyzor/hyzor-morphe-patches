@@ -17,6 +17,7 @@ public final class Features {
     public static final String ARROWS = "arrows";
     public static final String ARROWS_REVIEWS = "arrows_reviews";
     public static final String BOARD_COLORS = "board_colors";
+    public static final String COORDINATES = "coordinates";
     public static final String THEME_UNLOCK = "theme_unlock";
     public static final String AMOLED = "amoled";
     public static final String ACCENT = "accent";
@@ -92,6 +93,9 @@ public final class Features {
                 + "draws an arrow and tapping marks a square instead of moving pieces. Clear joins the "
                 + "bar while drawing.",
             null, Features::arrowsReviewsPatched),
+        new Feature(COORDINATES, "Board", "glyph_dots_grid_3x3", "All-square coordinates",
+            "Subtle a1–h8 notation in the bottom-left corner of every square, under the pieces.",
+            null, Features::coordinatesPatched),
         new Feature(THEME_UNLOCK, "Look", "glyph_membership_tier_diamond", "Unlock all themes",
             "Every board theme, piece set and sound set in More → Theme can be selected, including "
                 + "the ones chess.com locks behind awards and memberships. Restart the app after switching it.",
@@ -169,6 +173,7 @@ public final class Features {
     public static boolean arrowsPatched() { return false; }
     public static boolean arrowsReviewsPatched() { return false; }
     public static boolean boardColorsPatched() { return false; }
+    public static boolean coordinatesPatched() { return false; }
     public static boolean themeUnlockPatched() { return false; }
     public static boolean amoledPatched() { return false; }
     public static boolean accentPatched() { return false; }
@@ -188,8 +193,9 @@ public final class Features {
     }
 
     public static boolean isEnabled(String id) {
+        boolean fallback = !COORDINATES.equals(id);
         SharedPreferences preferences = preferences();
-        return preferences == null || preferences.getBoolean(id, true);
+        return preferences == null ? fallback : preferences.getBoolean(id, fallback);
     }
 
     public static void setEnabled(String id, boolean enabled) {

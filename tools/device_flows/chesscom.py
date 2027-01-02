@@ -15,6 +15,7 @@ def run(ui: Ui) -> None:
     ui.tap("hyzor's Patches")
     ui.check("arrows settings", ui.find("Arrows in games", timeout=3), "Arrows in games is missing")
     ui.check("review arrows settings", ui.find("Arrows in reviews", timeout=3), "Arrows in reviews is missing")
+    ui.check("coordinates settings", ui.find("All-square coordinates", timeout=3), "All-square coordinates is missing")
     ui.back()
     ui.tap("Analysis")
     ui.tap("New Analysis")
