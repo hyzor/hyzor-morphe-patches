@@ -71,7 +71,8 @@ internal fun mutableStateFactory(): ArrowsStateFactory? {
             if (parameters.size == 1 && parameters[0] == "Ljava/lang/Object;" && createsState) {
                 simple += "${classDef.type}->${method.name}(Ljava/lang/Object;)$returnType"
             }
-            if (parameters.size == 4 &&
+            if (createsState &&
+                parameters.size == 4 &&
                 parameters[0] == "Ljava/lang/Object;" &&
                 parameters[2] == "I" &&
                 parameters[3] == "Ljava/lang/Object;"

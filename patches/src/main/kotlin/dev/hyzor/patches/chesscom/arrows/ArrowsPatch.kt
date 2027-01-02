@@ -263,7 +263,9 @@ val arrowsPatch = patch(
         val colorClass = classDefByOrNull { it.type == colorType }
             ?: throw PatchException("$colorType was not found")
         val hasDirectColorCtor = colorClass.methods.any {
-            it.name == "<init>" && it.parameterTypes.joinToString("") == "J"
+            it.name == "<init>" &&
+                it.parameterTypes.joinToString("") == "J" &&
+                AccessFlags.PUBLIC.isSet(it.accessFlags)
         }
         val colorBoxSmali = if (hasDirectColorCtor) {
             """
@@ -325,6 +327,15 @@ val arrowsPatch = patch(
         var sharedEndGroup: String? = null
 
         barTargets.forEach { (barClass, barMethod, barStart) ->
+            if (AccessFlags.STATIC.isSet(barMethod.accessFlags) ||
+                barMethod.parameterTypes.map(CharSequence::toString) !=
+                listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;")
+            ) {
+                throw PatchException(
+                    "Unexpected BottomActionsBar lambda in ${barClass.type}->${barMethod.name}: " +
+                        "expected an instance (row, composer, changed) method",
+                )
+            }
             mutableClassDefBy(barClass).methods.single {
                 it.name == barMethod.name && it.parameterTypes == barMethod.parameterTypes
             }.apply {
