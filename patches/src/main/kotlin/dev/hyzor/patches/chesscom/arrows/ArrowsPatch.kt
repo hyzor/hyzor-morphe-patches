@@ -145,7 +145,7 @@ private val arrowsResourcePatch = patch(
  * selected independently with one board implementation.
  */
 internal val arrowsCorePatch = patch(
-    description = "Hooks both chess boards for Arrows drawing and marks.",
+    description = "Hooks both chess boards for Arrows drawing, marks and all-square coordinates.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
 

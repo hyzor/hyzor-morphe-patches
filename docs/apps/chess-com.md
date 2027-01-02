@@ -23,7 +23,8 @@ Applying **hyzor's Patches settings** adds a *hyzor's Patches* row at the top of
 `MorpheSettingsActivity`, which is part of the extension. Settings are stored in the `morphe_chesscom`
 SharedPreferences file; keep that name, or existing toggles are lost on update.
 
-- **Board:** Arcade animations, Board colors, Arrows in games, Arrows in reviews.
+- **Board:** Arcade animations, Board colors, Arrows in games, Arrows in reviews,
+  All-square coordinates.
 - **Look:** AMOLED black, Accent color, Home screen, Bottom bar, Unlock all themes.
 - **Games:** Time controls under a minute, Stockfish analysis, Lichess Puzzles, Unlock all bots,
   Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
@@ -147,6 +148,19 @@ seem to do nothing. The Board tab is therefore made inert:
   Board colors off in hyzor's Patches."*, except within five seconds of the opening notice.
 
 The *Pieces*, *Background* and *Sounds* tabs and the *Theme* presets keep working.
+
+## All-square coordinates
+
+*All-square coordinates* (setting `coordinates`, marker `coordinatesPatched`) is off by default,
+as Showshin's switch is. The patch only marks it patched; `CoordinatesPatch` depends on
+`settingsPatch` and the shared `arrowsCorePatch` so both boards get the `MarksLayer` views even
+when neither Arrows patch is selected. `Arrows.layersWanted()` includes
+`Features.coordinatesPatched()`, and the under-pieces `MarksLayer` draws the a1–h8 label in the
+bottom-left corner of each square while `Coordinates.enabled()` answers true: font 0.17 of a
+square, 40 % alpha, dark text on light squares and light text on dark squares. Both board views
+use the same layers, so the labels follow `setFlipBoard` and `setBoardFlipped` through
+`BoardViews.onFlipped`, and pieces stay on top because the layer sits at index 0 of the piece
+view. Marks and the Stockfish eval bar are unaffected.
 
 ## Arrows on game, puzzle and review boards
 
@@ -512,8 +526,9 @@ Lessons that cost time:
   before the call and the state binding sits at the top of the composable method.
 - **A new patch needs its marker in `Features` before it can be toggled.** `markFeaturePatched` writes
   `return true` into the extension's marker method; if the marker name does not match, the row disappears
-  from hyzor's Patches without an error. Both arrows patches also depend on `settingsPatch` and the shared
-  `arrowsCorePatch`, so selecting either alone still builds the board layers.
+  from hyzor's Patches without an error. Both arrows patches and *All-square coordinates* depend on
+  `settingsPatch` and the shared `arrowsCorePatch`, so selecting any of them alone still builds the
+  board layers.
 
 ### A smali insert can lose its own guard
 
@@ -596,8 +611,19 @@ Membership row, a running `libstockfish.so` process on the analysis board, Analy
 unpatched app was not run, because replacing the installed app would erase its data.
 
 **4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
-applied with `--validate` (22 of 22, 94 of 93,951 classes mutable) and installed in place; the earlier
-same-day 2027-01-01 round applied the previous default set with 21 of 21 and 90 of 93,947 mutable. For the
+applied with `--validate` (23 of 23, 94 of 93,951 classes mutable) and installed in place. For
+*All-square coordinates*:
+
+- The switch is in **hyzor's Patches → Board**, off on a first install. Switched on, the analysis
+  board and **Play Bots → Coach David** showed the subtle `a1`–`h8` label in the bottom-left of
+  every square under the pieces. **Flip Board** in the analysis menu and the bot game's flipped
+  start kept every label on the right square. Toggling it back off was left at the default and
+  `device_test.py` passed (including the new settings-row check).
+- **Not exercised:** live/daily/puzzle screens (both boards use the shared marks layers), and
+  stock builds of 4.10.42 other than this APKMirror APKM.
+
+The previous same-day round applied the default set with `--validate` (22 of 22, 94 of 93,951 classes
+mutable) and installed in place; the 2027-01-01 round applied 21 of 21 and 90 of 93,947 mutable. For the
 Arrows change:
 
 - **Arrows in games** on the emulator, signed out as a guest: **Play Bots → Coach David** showed **Arrows**

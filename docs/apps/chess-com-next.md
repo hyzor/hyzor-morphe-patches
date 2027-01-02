@@ -8,7 +8,6 @@ single `4.10.42-googleplay` target. Everything here is client-side; see the
 
 | Addition | Why | Size | Notes |
 |---|---|---|---|
-| **All-square coordinates** | Useful board readability; we already own the marks layer and both board views. | Small | Draw in `MarksLayer`'s under-pieces layer, follow board flip, off by default to match Showshin's switch. Needs one settings marker and one `Features` row. |
 | **Disable FLAG_SECURE** | Lets users screenshot and record the app; no gameplay interaction. | Small | Rewrite `Window.setFlags`, `Window.addFlags` and `SurfaceView.setSecure` calls across the app to a pass-through helper gated by a setting, like Showshin's patch. |
 | **Prefer IPv4** | Fixes 10–50 s loading stalls on networks with broken IPv6 routes. | Small | Hook OkHttp's system DNS lookup, IPv4 first with IPv6 fallback; Lichess requests use the same helper. Keep it off by default; it is a network behavior change. |
 | **Stockfish 19 Lite** | Cuts the patch-time 80 MB engine download and the APK size; faster and lighter for phone reviews. | Medium | Do not ship Showshin's binaries; rebuild SmallNet from Stockfish 19 with the NDK, pin the archive/engine hashes in `Engines.kt`, add an engine choice, and decide whether x86_64 gets a Lite build too. |
