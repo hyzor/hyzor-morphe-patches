@@ -19,6 +19,7 @@ public final class Features {
     public static final String BOARD_COLORS = "board_colors";
     public static final String COORDINATES = "coordinates";
     public static final String DISABLE_FLAG_SECURE = "disable_flag_secure";
+    public static final String PREFER_IPV4 = "prefer_ipv4";
     public static final String THEME_UNLOCK = "theme_unlock";
     public static final String AMOLED = "amoled";
     public static final String ACCENT = "accent";
@@ -122,6 +123,11 @@ public final class Features {
             "The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, with or "
                 + "without increment.",
             null, Features::shortTimeControlsPatched),
+        new Feature(PREFER_IPV4, "Games", "glyph_device_chip", "Prefer IPv4",
+            "Tries IPv4 before IPv6 (keeping IPv6 as fallback) in the app's OkHttp DNS lookups and "
+                + "Lichess requests, fixing 10–50 s loading stalls on networks with broken IPv6 routes. "
+                + "Off by default; changes network behavior.",
+            null, Features::preferIpv4Patched),
         new Feature(STOCKFISH, "Games", "glyph_device_chip", "Stockfish analysis",
             "Stockfish 19 on your phone, offline: best-move arrows on finished games, the analysis boards, "
                 + "the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), "
@@ -180,6 +186,7 @@ public final class Features {
     public static boolean boardColorsPatched() { return false; }
     public static boolean coordinatesPatched() { return false; }
     public static boolean flagSecurePatched() { return false; }
+    public static boolean preferIpv4Patched() { return false; }
     public static boolean themeUnlockPatched() { return false; }
     public static boolean amoledPatched() { return false; }
     public static boolean accentPatched() { return false; }
@@ -199,7 +206,7 @@ public final class Features {
     }
 
     public static boolean isEnabled(String id) {
-        boolean fallback = !COORDINATES.equals(id);
+        boolean fallback = !COORDINATES.equals(id) && !PREFER_IPV4.equals(id);
         SharedPreferences preferences = preferences();
         return preferences == null ? fallback : preferences.getBoolean(id, fallback);
     }

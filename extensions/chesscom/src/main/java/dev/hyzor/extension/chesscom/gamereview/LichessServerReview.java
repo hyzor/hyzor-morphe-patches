@@ -9,12 +9,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
 
 import dev.hyzor.extension.chesscom.lichesspuzzle.San;
+import dev.hyzor.extension.chesscom.misc.Network;
 
 /**
  * A review by Lichess's servers: the game is imported and analysed on Lichess (with the user's
@@ -53,8 +53,8 @@ final class LichessServerReview {
     }
 
     private static JSONObject export(String id) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(LichessSession.ORIGIN + "/game/export/" + id
-            + "?evals=true&accuracy=true&clocks=false&opening=false").openConnection();
+        HttpURLConnection connection = Network.openConnection(LichessSession.ORIGIN + "/game/export/" + id
+            + "?evals=true&accuracy=true&clocks=false&opening=false");
         connection.setRequestProperty("Accept", "application/json");
         // Lichess exports most older games, imported ones among them, only to a signed-in user.
         String cookies = CookieManager.getInstance().getCookie(LichessSession.ORIGIN);

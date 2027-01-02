@@ -8,7 +8,6 @@ single `4.10.42-googleplay` target. Everything here is client-side; see the
 
 | Addition | Why | Size | Notes |
 |---|---|---|---|
-| **Prefer IPv4** | Fixes 10–50 s loading stalls on networks with broken IPv6 routes. | Small | Hook OkHttp's system DNS lookup, IPv4 first with IPv6 fallback; Lichess requests use the same helper. Keep it off by default; it is a network behavior change. |
 | **Stockfish 19 Lite** | Cuts the patch-time 80 MB engine download and the APK size; faster and lighter for phone reviews. | Medium | Do not ship Showshin's binaries; rebuild SmallNet from Stockfish 19 with the NDK, pin the archive/engine hashes in `Engines.kt`, add an engine choice, and decide whether x86_64 gets a Lite build too. |
 | **Great/Brilliant/Tricky moves** | Closest thing to chess.com's paid Game Review: `!`, `!!` and `!?` marks on top of the existing local Stockfish review. | Large | Needs MultiPV 2 in `LocalAnalysisFlow`, sacrifice/trap checks, and `ReviewData`/`LichessMath` integration. Do it together with CAPS2 accuracy and Game Rating or not at all. |
 

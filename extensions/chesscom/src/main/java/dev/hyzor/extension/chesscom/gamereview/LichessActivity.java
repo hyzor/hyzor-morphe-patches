@@ -35,10 +35,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.net.URLEncoder;
 
 import dev.hyzor.extension.chesscom.Utils;
+import dev.hyzor.extension.chesscom.misc.Network;
 import dev.hyzor.extension.chesscom.theme.Accent;
 
 /**
@@ -203,7 +203,7 @@ public final class LichessActivity extends Activity {
     /** The imported game's page, or the analysis board with the PGN when the import fails. */
     private static String importGame(String pgn) {
         try {
-            HttpURLConnection connection = (HttpURLConnection) new URL("https://lichess.org/api/import").openConnection();
+            HttpURLConnection connection = Network.openConnection("https://lichess.org/api/import");
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(10_000);
             connection.setReadTimeout(20_000);

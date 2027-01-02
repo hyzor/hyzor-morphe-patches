@@ -44,8 +44,8 @@ extensions/chesscom) are derived from Noam's Morphe Patches
 (https://github.com/ImNoammm/Noams-Morphe-Patches), GPLv3, with additional support in this
 repository. The chess.com clone patch is derived from
 PrathxmOp/Prathxm-Patches (https://github.com/PrathxmOp/Prathxm-Patches), GPL-3.0. The chess.com
-Arrows work on game, puzzle and review boards, the all-square coordinates layer and the
-Disable FLAG_SECURE patch are ported from Showshin-Patches
+Arrows work on game, puzzle and review boards, the all-square coordinates layer, the
+Disable FLAG_SECURE patch and Prefer IPv4 are ported from Showshin-Patches
 (https://github.com/Showshin/Showshin-Patches), GPL-3.0.
 
 The Sleep as Android patches (patches/src/main/kotlin/dev/hyzor/patches/sleep) descend from

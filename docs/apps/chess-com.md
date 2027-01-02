@@ -27,8 +27,8 @@ SharedPreferences file; keep that name, or existing toggles are lost on update.
   All-square coordinates.
 - **Look:** AMOLED black, Accent color, Disable FLAG_SECURE, Home screen, Bottom bar,
   Unlock all themes.
-- **Games:** Time controls under a minute, Stockfish analysis, Lichess Puzzles, Unlock all bots,
-  Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
+- **Games:** Prefer IPv4, Time controls under a minute, Stockfish analysis, Lichess Puzzles,
+  Unlock all bots, Unlimited Play Coach, Unlock Premium content, Unlimited Game Review.
 - **Less clutter:** Limits as toasts, Hide Premium-only content, No ads, No rating prompts.
 
 Every feature has a marker method in `Features`. Its patch flips the marker to `true`, and the screen
@@ -162,6 +162,31 @@ square, 40 % alpha, dark text on light squares and light text on dark squares. B
 use the same layers, so the labels follow `setFlipBoard` and `setBoardFlipped` through
 `BoardViews.onFlipped`, and pieces stay on top because the layer sits at index 0 of the piece
 view. Marks and the Stockfish eval bar are unaffected.
+
+## Prefer IPv4
+
+*Prefer IPv4* (setting `prefer_ipv4`, marker `preferIpv4Patched`, off by default because it changes
+network behavior) fixes stalls on networks whose IPv6 routes blackhole traffic. The patch finds
+the classes holding `"Broken system behaviour for dns lookup of "` through `classDefByStrings`,
+matches instance `lookup(String)` methods returning `List` that contain that string and do **not**
+reference `Inet6Address`, and rewrites them at index 0 to `Network.lookup`:
+`com.google.android.s04` (OkHttp's `Dns.SYSTEM`) and
+`com.criticalblue.approvsdk.NetworkServicesAndroid$c` (Approov's DNS). Chess.com's own PubSub DNS
+wrapper (`com.chess.features.daily.challenge.g`) mentions `Inet6Address`, so it is skipped. The
+rewrite goes at index 0 because D8/R8 reuses the hostname parameter register for the list result
+right before `return-object`, and a throwing invoke after `move-result-object` would fail ART
+verification.
+
+`Network.lookup` returns the system addresses unchanged while the switch is off. While it is on,
+it reorders `InetAddress.getAllByName(hostname)` so `Inet4Address` entries come first in their
+original order, all other entries stay after them, and the original `NullPointerException` to
+`UnknownHostException` message contract is preserved. The two Lichess HTTP calls in the extension
+(`LichessActivity.importGame` and `LichessServerReview.export`) use `Network.openConnection`:
+when the switch is on and the host has an IPv4 address, it opens HTTPS to that IPv4 literal with
+the original `Host` header, an SNI socket factory for the original hostname and the default
+hostname verifier checked against the original host; it falls back to the ordinary URL when the
+switch is off, the URL is not HTTPS, the host is an IP literal or the network is IPv6-only. The
+puzzle-pack (GitHub) and arcade-sprite (chess.com) downloads still use `URL.openConnection`.
 
 ## Disable FLAG_SECURE
 
@@ -552,6 +577,9 @@ Lessons that cost time:
   `settingsPatch` and the shared `arrowsCorePatch`, so selecting any of them alone still builds the
   board layers. *Disable FLAG_SECURE* skips extension classes when rewriting calls, or its own
   helpers would call themselves; the `methodCall` fingerprints avoid decoding every method.
+  *Prefer IPv4* also finds its OkHttp hook by the exception string, so the obfuscated DNS classes
+  are not pinned by name; a build with a different lookup shape fails the patch instead of
+  silently hooking the wrong method.
 
 ### A smali insert can lose its own guard
 
@@ -632,6 +660,21 @@ the log can come from another app, such as the Play Store.
 place over the signed-in 4.10.40 install): every check passes. It covers the patch settings row, the missing
 Membership row, a running `libstockfish.so` process on the analysis board, Analytics and the ad permissions. The
 unpatched app was not run, because replacing the installed app would erase its data.
+
+**4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
+applied with `--validate` (25 of 25, 122 of 93,964 classes mutable) and installed in place. For
+*Prefer IPv4*:
+
+- `device_test.py` passed including the new settings-row check; the switch is in hyzor's Patches → Games
+  and off by default. Toggling it on and back off left the app on Home with no crash.
+- A patched-DEX scan found `Network.lookup` called at index 0 in exactly two methods:
+  `com.google.android.s04.lookup(String)` and
+  `com.criticalblue.approvsdk.NetworkServicesAndroid$c.lookup(String)`;
+  `com.chess.features.daily.challenge.g.lookup` was left untouched. The extension unit tests
+  (`NetworkTest`) cover IPv4-first ordering, single-family/empty lists and IP-literal detection.
+- **Not exercised:** a real broken-IPv6 network, Lichess import/export on the device, and a
+  TCP-level check that the Lichess helper connects to the IPv4 address with valid SNI; those are
+  verified from the patched DEX and the unit tests only.
 
 **4.10.42, `Pixel_9_20GB` emulator** (Android 16, x86_64), 2027-01-02, Morphe Desktop 2.9.0. The default set
 applied with `--validate` (24 of 24, 120 of 93,953 classes mutable) and installed in place. For
