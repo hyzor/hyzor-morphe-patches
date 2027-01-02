@@ -1,3 +1,40 @@
+## [1.30.0-dev.4](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.3...v1.30.0-dev.4) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add Prefer IPv4 patch ([82aeb4c](https://github.com/hyzor/hyzor-morphe-patches/commit/82aeb4c3ba77f0f73f9893354e4a93c48fdc82fc))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** address Cubic findings on Prefer IPv4 patch ([6ac979d](https://github.com/hyzor/hyzor-morphe-patches/commit/6ac979d311ec562237a0d4f39a08cebe7c72457f))
+
+## [1.30.0-dev.3](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.2...v1.30.0-dev.3) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add Disable FLAG_SECURE patch ([0db5a51](https://github.com/hyzor/hyzor-morphe-patches/commit/0db5a51258e5f74d1c159eb93e8e9a1c149f2353))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** address Cubic findings on FLAG_SECURE patch ([e8622cc](https://github.com/hyzor/hyzor-morphe-patches/commit/e8622ccd18c1f23f8071f99b97b3d1512fae58c6))
+
+## [1.30.0-dev.2](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.30.0-dev.1...v1.30.0-dev.2) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add all-square coordinates ([302e665](https://github.com/hyzor/hyzor-morphe-patches/commit/302e66500284477620055d1e0e0c33459d2d1af1))
+
+## [1.30.0-dev.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.1...v1.30.0-dev.1) (2027-01-02)
+
+### ✨ New Features
+
+* **chesscom:** add Arrows to puzzle, coach and review bars ([7d75a07](https://github.com/hyzor/hyzor-morphe-patches/commit/7d75a0705e78af05dd663f24142e72fd53b91dbb))
+
+### 🐛 Bug Fixes
+
+* **chesscom:** address Cubic findings on Arrows hooks ([368cab8](https://github.com/hyzor/hyzor-morphe-patches/commit/368cab81e0d51ed4c3c7a271d07a1020f157dca1))
+* **chesscom:** harden Compose Arrows hooks against layout drift ([2b96354](https://github.com/hyzor/hyzor-morphe-patches/commit/2b96354e2947a2ced3d740cc6f32dce72309c962))
+
 ## [1.29.1](https://github.com/hyzor/hyzor-morphe-patches/compare/v1.29.0...v1.29.1) (2027-01-01)
 
 ### 🐛 Bug Fixes

@@ -45,10 +45,13 @@ arm64 XAPK.
 
 ## Chess.com
 
-Twenty-three patches, most of them on the bundle's Java extension: the **hyzor's Patches** row switches features
+Twenty-seven patches, most of them on the bundle's Java extension: the **hyzor's Patches** row switches features
 on and off, Stockfish downloads its engine while patching (arm64-v8a and armeabi-v7a from
 upstream, x86_64 built from the same source for emulators and Windows Subsystem for Android),
-and Clone installs alongside the stock app as `com.chess.hyzor`. The tracking patch stops the app's own
+Arrows draws on game, puzzle and review boards (the review bar is its own switch), all-square
+coordinates label every square, Disable FLAG_SECURE allows screenshots during live games,
+Prefer IPv4 reorders OkHttp and Lichess DNS answers off by default, and Clone installs alongside
+the stock app as `com.chess.hyzor`. The tracking patch stops the app's own
 analytics, Crashlytics, AppsFlyer and the Google and Facebook collection defaults. Only the current
 target is supported.
 

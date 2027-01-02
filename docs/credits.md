@@ -30,7 +30,10 @@ attribution:
 - **Chess.com:** port of
   [Noam's Morphe Patches](https://github.com/ImNoammm/Noams-Morphe-Patches) (GPLv3); the
   support work for the current target is new here. The clone patch derives from
-  [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0).
+  [PrathxmOp/Prathxm-Patches](https://github.com/PrathxmOp/Prathxm-Patches) (GPL-3.0). The game,
+  puzzle and review Arrows work, including the Compose bar and Game Review action-list hooks,
+  the all-square coordinates layer, the Disable FLAG_SECURE patch and Prefer IPv4 are ported from
+  [Showshin-Patches](https://github.com/Showshin/Showshin-Patches) (GPL-3.0).
 - **Duolingo:** port of
   [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) (GPLv3); the AMOLED
   dark theme patch is ported from
@@ -84,7 +87,7 @@ attribution:
 
 Original patch code is © the upstream authors and contributors — ImNoammm, hoo-dles,
 rushiranpise, Entree3k, PrathxmOp, arandomhooman, ineednotitle, HSlightsteel, rushiforai, hxreborn,
-semicoloncolonel, ajstrick81 and their contributors. New code in this repository is © hyzor.
+semicoloncolonel, ajstrick81, Showshin and their contributors. New code in this repository is © hyzor.
 
 Not affiliated with Calm, Urbandroid, SnoreLab, The New York Times, Chess.com, Duolingo, Nova
 Launcher, TeslaCoil Software, Tacit Dynamics, OneLouder Apps (1Weather), tvDev (atvTools),

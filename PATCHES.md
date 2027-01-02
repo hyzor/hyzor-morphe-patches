@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.29.1** (`main`) · **81 patches** across **19 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.30.0-dev.4** (`dev`) · **85 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -54,12 +54,15 @@
 |---|---|
 | **AMOLED black** | Pure black backgrounds instead of chess.com's dark grey, in the newer and the older screens. Switch it in hyzor's Patches (then restart the app). |
 | **Accent color** | Your own colour in place of chess.com's green, chosen in hyzor's Patches → Accent color: buttons, highlights, icons and text of the app. |
+| **All-square coordinates** | Adds an All-square coordinates switch in hyzor's Patches (off by default) that shows subtle a1–h8 notation in the bottom-left corner of every square, under the pieces. |
 | **Arcade animations** | Adds the chess.com website's Arcade piece animations to the classic board (live games and the Puzzle Rush, Puzzle Battle, Learning and Review puzzle modes): light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. The newer board used by bot games, the Daily Puzzle, Solve Puzzles and Lichess Puzzles is not covered yet. Switch it in hyzor's Patches. |
-| **Arrows in games** | Adds Arrows and Clear buttons to the live and daily game bars, and a small chip over the board in bot games. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |
+| **Arrows in games** | Adds Arrows and Clear buttons to game and puzzle bars (live, daily, bots, coach, puzzles and pass and play). While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |
+| **Arrows in reviews** | Adds Arrows and Clear to Game Review's bottom bar. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. Clear joins Arrows while drawing and folds away when it is switched off, so the bar keeps its space. |
 | **Board colors** | Choose the board's square colours: your own, or one of chess.com's colour themes, on every board of the app. Switch it off to use the app's own boards (More → Theme → Board). In hyzor's Patches → Board colors. |
 | **Clone Chess.com** | Renames the app to com.chess.hyzor so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install. |
 | **Customize Home screen** | Choose which tiles and sections the Home screen shows, and the order of the tiles. |
 | **Customize bottom bar** | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train) and their order, in hyzor's Patches → Bottom bar. |
+| **Disable FLAG_SECURE** | Allows screenshots, screen recording and screen sharing, including while a live game is open. Switch it on or off in hyzor's Patches. |
 | **Disable tracking** | Stops Chess.com's own usage analytics and game metrics, Crashlytics crash reports, AppsFlyer attribution, the UID2 advertising identity, chess engine log uploads and the Firebase and Facebook collection defaults, and removes the advertising-ID and install-referrer permissions. |
 | **GmsCore support** | Makes signing in with Google work through Morphe MicroG instead of Google Play services, which refuse a patched app. Needs Morphe MicroG 8.0 or newer (app.morphe.android.gms) installed, with your Google account added to it. |
 | **Hide Premium-only content** | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked. |
@@ -67,6 +70,7 @@
 | **Limits as toasts** | When a free limit is reached (Game Review, puzzles, lessons, drills, videos…) a short toast says so instead of a full-screen Premium offer, and promotional pop-ups are not shown. Nothing is unlocked: the limits stay exactly as they are. |
 | **No ads** | Banner, full-screen and game-over ads are not loaded or shown, and neither are their Remove Ads links: the app's own "ads enabled" state and the account's show-ads flag, which are off for members, stay off. |
 | **No rating prompts** | The app doesn't ask you to rate it on Google Play. Switch it in hyzor's Patches. |
+| **Prefer IPv4** | Tries IPv4 before IPv6 (keeping IPv6 as fallback) in OkHttp's system DNS lookup and Lichess requests. Prevents 10-50 second loading stalls on networks with broken IPv6 routes. Off by default in hyzor's Patches; it changes network behavior. |
 | **Stockfish analysis** | Stockfish 19 on your phone, offline (arm64-v8a, armeabi-v7a and x86_64): best-move arrows on finished games, the analysis boards, the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), and an eval bar where chess.com has none of its own. It never shows while a game is being played or in puzzles. Patching downloads Stockfish 19 (80 MB per engine) while it runs, so it needs internet.<br><sub>Options: Engine build, Downloaded Stockfish archive</sub> |
 | **Time controls under a minute** | The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, with or without increment, the way the website allows. Labels read "30 sec" and "0:30+1". |
 | **Unlimited Game Review** | Game Review asks who reviews the game: chess.com, Lichess's servers (online, with your Lichess account) or, with the Stockfish analysis patch, Stockfish on your phone (offline, no daily limit). A Lichess or phone review is scored the Lichess way (accuracy, centipawn loss, and inaccuracies, mistakes and blunders) and shown in chess.com's own review screen. Finished games only; a live game on screen is never analysed. |
